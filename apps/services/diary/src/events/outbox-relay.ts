@@ -5,7 +5,9 @@ import {
 } from '@nestjs/common';
 import {
   context,
+  type BatchObservableCallback,
   type Link,
+  metrics,
   propagation,
   type Span,
   SpanKind,
@@ -48,6 +50,10 @@ interface OutboxRow {
  * Each batch is a `send` span of its own, linked to the `create` span of every event
  * it carries: one send serves many requests, so it can't be a child of all of them.
  * The events' own trace context goes along as Kafka headers (ADR-0013).
+ *
+ * Two gauges show the backlog: how many events are unsent, and how old the oldest one
+ * is (seconds). Read from the table whenever metrics are collected, so they stay true
+ * when the relay itself is stuck.
  */
 export class OutboxRelay implements OnApplicationBootstrap, OnModuleDestroy {
   private readonly logger = new Logger(OutboxRelay.name);
@@ -58,6 +64,29 @@ export class OutboxRelay implements OnApplicationBootstrap, OnModuleDestroy {
   private failures = 0;
   private producer?: Producer;
   private readonly tracer = trace.getTracer('diary');
+  private readonly meter = metrics.getMeter('diary');
+  private readonly unpublished = this.meter.createObservableGauge(
+    'outbox.events.unpublished',
+    { description: 'Events recorded but not sent to Kafka yet', unit: '{event}' },
+  );
+  private readonly oldestAge = this.meter.createObservableGauge(
+    'outbox.events.oldest_age',
+    { description: 'How long the oldest unsent event has waited', unit: 's' },
+  );
+  private readonly observeBacklog: BatchObservableCallback = async (result) => {
+    try {
+      const [backlog] = await this.prisma.$queryRaw<
+        { count: number; oldest: number | null }[]
+      >`
+        SELECT count(*)::int AS count,
+               extract(epoch FROM now() - min(created_at))::float8 AS oldest
+        FROM outbox_event WHERE published_at IS NULL`;
+      result.observe(this.unpublished, backlog.count);
+      result.observe(this.oldestAge, backlog.oldest ?? 0);
+    } catch {
+      // No values this time: a gap in the graph, not a made-up zero
+    }
+  };
 
   constructor(
     private readonly prisma: PrismaService,
@@ -65,6 +94,10 @@ export class OutboxRelay implements OnApplicationBootstrap, OnModuleDestroy {
   ) {}
 
   onApplicationBootstrap() {
+    this.meter.addBatchObservableCallback(this.observeBacklog, [
+      this.unpublished,
+      this.oldestAge,
+    ]);
     this.schedule(0);
     // unref: a pending cleanup never keeps the process alive on shutdown
     this.cleanupTimer = setInterval(
@@ -74,6 +107,10 @@ export class OutboxRelay implements OnApplicationBootstrap, OnModuleDestroy {
   }
 
   async onModuleDestroy() {
+    this.meter.removeBatchObservableCallback(this.observeBacklog, [
+      this.unpublished,
+      this.oldestAge,
+    ]);
     this.stopped = true;
     clearTimeout(this.timer);
     clearInterval(this.cleanupTimer);
