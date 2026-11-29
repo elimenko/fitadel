@@ -30,10 +30,10 @@ UI/UX is designed mobile-first on every platform.
 
 ### Phase 3: Goals and diary
 
-- [ ] Goals with a deficit or surplus in % or kcal → daily calorie budget
-- [ ] Food diary with daily totals
-- [ ] Event-driven integration between services (Kafka)
-- [ ] Distributed tracing across services and Kafka; dashboards and alert rules
+- [x] Goals with a deficit or surplus in % or kcal → daily calorie budget
+- [x] Food diary with daily totals
+- [x] Event-driven integration between services (Kafka)
+- [x] Distributed tracing across services and Kafka; dashboards and alert rules
 
 ### Phase 4: Web
 
