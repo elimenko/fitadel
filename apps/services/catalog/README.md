@@ -124,6 +124,11 @@ found.
 | `UNAUTHENTICATED`  | a token that isn't valid (never treated as "no token") |
 | `UNAVAILABLE`      | identity's signing keys can't be fetched; try again    |
 
+**SLOs** for `GetFood`, over 28 days: 99.9% of calls succeed (client errors count as
+successes) and 99% finish within 100 ms, well below the diary's 1 s deadline. Every gRPC
+call is measured (`rpc.server.call.duration`, by method and status); dashboard, rules
+and alerts are in [tools/observability](../../../tools/observability/README.md#slos-and-alerts).
+
 ## Events from the diary
 
 The catalog counts how often each food is logged in Fitadel, from the diary's

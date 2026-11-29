@@ -859,6 +859,7 @@ describe('service', () => {
     const getFood = (
       request: { id: string; languages?: string[] },
       token?: string,
+      deadlineMs = 5000,
     ) =>
       new Promise<{ food: GrpcFood }>((resolve, reject) => {
         const metadata = new Metadata();
@@ -866,7 +867,7 @@ describe('service', () => {
         client.getFood(
           { languages: [], ...request },
           metadata,
-          { deadline: Date.now() + 5000 },
+          { deadline: Date.now() + deadlineMs },
           (error, response) =>
             error || !response
               ? reject(error)
@@ -954,6 +955,52 @@ describe('service', () => {
 
     it('answers INVALID_ARGUMENT for an id that is not a UUID', async () => {
       expect(await failure(getFood({ id: 'kefir' }))).toBe('INVALID_ARGUMENT');
+    });
+
+    const calls = async () =>
+      Object.fromEntries(
+        (
+          await telemetry.points<{ count: number }>('rpc.server.call.duration')
+        ).map((point) => [
+          `${point.attributes['rpc.method']} ${point.attributes['rpc.response.status_code']}`,
+          point.value.count,
+        ]),
+      ) as Record<string, number | undefined>;
+
+    it('measures every call, by method and status: what the SLOs use', async () => {
+      const before = await calls();
+      await getFood({ id: kefir }, await identity.token(BOB));
+      await failure(getFood({ id: kefir }));
+      await failure(getFood({ id: 'kefir' }));
+      await failure(getFood({ id: kefir }, 'not-a-jwt'));
+
+      const after = await calls();
+      const method = 'fitadel.catalog.v1.FoodService/GetFood';
+      for (const code of [
+        'OK',
+        'NOT_FOUND',
+        'INVALID_ARGUMENT',
+        'UNAUTHENTICATED',
+      ]) {
+        const key = `${method} ${code}`;
+        expect((after[key] ?? 0) - (before[key] ?? 0)).toBe(1);
+      }
+    });
+
+    it('counts a call that outlives its deadline, while the handler still waits', async () => {
+      const key = 'fitadel.catalog.v1.FoodService/GetFood DEADLINE_EXCEEDED';
+      const before = (await calls())[key] ?? 0;
+      // Postgres stops answering: the catalog's query hangs, the caller gives up
+      execFileSync('docker', ['pause', container.getId()]);
+      try {
+        expect(await failure(getFood({ id: kefir }, undefined, 300))).toBe(
+          'DEADLINE_EXCEEDED',
+        );
+        await new Promise((resolve) => setTimeout(resolve, 100));
+        expect(((await calls())[key] ?? 0) - before).toBe(1);
+      } finally {
+        execFileSync('docker', ['unpause', container.getId()]);
+      }
     });
   });
 

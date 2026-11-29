@@ -10,11 +10,12 @@ import {
   type Viewer,
 } from '@fitadel/shared-auth';
 import { type Metadata, status } from '@grpc/grpc-js';
-import { Controller, Logger } from '@nestjs/common';
+import { Controller, Logger, UseInterceptors } from '@nestjs/common';
 import { RpcException } from '@nestjs/microservices';
 import { z } from 'zod';
 import { CustomFoodService } from '../food/custom-food.service';
 import { toGrpcFood } from './food-grpc.mapper';
+import { RpcMetricsInterceptor } from './rpc-metrics.interceptor';
 
 const FoodId = z.uuid();
 
@@ -23,9 +24,11 @@ const FoodId = z.uuid();
  * the token is optional, and without one only public foods are found.
  *
  * Nest's global guard, pipes and filters apply to HTTP only, so this controller
- * checks the token itself and answers with gRPC status codes.
+ * checks the token itself and answers with gRPC status codes. Every call is measured
+ * (RpcMetricsInterceptor): the GetFood SLOs are computed from it.
  */
 @Controller()
+@UseInterceptors(RpcMetricsInterceptor)
 @FoodServiceControllerMethods()
 export class FoodGrpcController implements FoodServiceController {
   private readonly logger = new Logger(FoodGrpcController.name);
