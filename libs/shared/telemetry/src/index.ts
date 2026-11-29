@@ -11,6 +11,7 @@ import {
   ExpressInstrumentation,
   ExpressLayerType,
 } from '@opentelemetry/instrumentation-express';
+import { GrpcInstrumentation } from '@opentelemetry/instrumentation-grpc';
 import { HttpInstrumentation } from '@opentelemetry/instrumentation-http';
 import { NestInstrumentation } from '@opentelemetry/instrumentation-nestjs-core';
 import { PgInstrumentation } from '@opentelemetry/instrumentation-pg';
@@ -39,6 +40,10 @@ export const telemetry = new NodeSDK({
       ignoreLayersType: [ExpressLayerType.MIDDLEWARE],
     }),
     new NestInstrumentation(),
+    // gRPC calls between services (@grpc/grpc-js, client and server): the caller's
+    // trace context travels in the call's metadata (traceparent), so the callee's spans
+    // join the caller's trace
+    new GrpcInstrumentation(),
     // Only trace queries inside a traced operation, e.g. not the readiness ping
     new PgInstrumentation({ requireParentSpan: true }),
     // Adds trace_id/span_id to log lines and sends logs over OTLP
