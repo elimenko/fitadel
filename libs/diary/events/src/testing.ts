@@ -109,7 +109,8 @@ export class TestKafka {
   /** Publishes messages to the diary's topic as they are, valid FoodLogged or not */
   async publish(
     messages: {
-      key: string;
+      /** None: Kafka picks the partition */
+      key?: string;
       value: Uint8Array;
       headers?: Record<string, string>;
     }[],
@@ -123,7 +124,7 @@ export class TestKafka {
         acks: ProduceAcks.ALL,
         messages: messages.map(({ key, value, headers = {} }) => ({
           topic: FOOD_LOGGED_TOPIC,
-          key: Buffer.from(key),
+          ...(key !== undefined && { key: Buffer.from(key) }),
           value: Buffer.from(value),
           headers: new Map(
             Object.entries(headers).map(([name, text]) => [
