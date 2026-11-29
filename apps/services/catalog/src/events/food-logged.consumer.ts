@@ -4,6 +4,7 @@ import {
   type OnModuleDestroy,
 } from '@nestjs/common';
 import {
+  metrics,
   propagation,
   ROOT_CONTEXT,
   SpanKind,
@@ -35,6 +36,11 @@ const uuid = z.uuid();
  * Each message is a `process` span, a child of the `create` span the diary recorded
  * when the food was logged (its context comes in the Kafka headers), so the count
  * joins the trace of the request that logged it (ADR-0013).
+ *
+ * Metrics: `events.processed` counts messages by outcome (`failed` when handling threw
+ * and the message comes again), `events.age` how long after logging an event was
+ * counted. Lag, events not yet read, is measured outside, from Kafka: a consumer that
+ * stopped can't report it.
  */
 export class FoodLoggedConsumer
   implements OnApplicationBootstrap, OnModuleDestroy
@@ -45,6 +51,20 @@ export class FoodLoggedConsumer
   private stopped = false;
   private running: Promise<void> = Promise.resolve();
   private readonly tracer = trace.getTracer('catalog');
+  private readonly meter = metrics.getMeter('catalog');
+  private readonly processed = this.meter.createCounter('events.processed', {
+    description: 'Messages handled, by outcome',
+    unit: '{event}',
+  });
+  private readonly age = this.meter.createHistogram('events.age', {
+    description: 'How long after it was logged an event was counted',
+    unit: 's',
+    advice: {
+      explicitBucketBoundaries: [
+        0.1, 0.25, 0.5, 1, 2.5, 5, 10, 30, 60, 300, 900, 3600,
+      ],
+    },
+  });
 
   constructor(
     private readonly prisma: PrismaService,
@@ -101,6 +121,11 @@ export class FoodLoggedConsumer
         return counted === 0 ? 'unknown-food' : 'counted';
       },
     );
+    if (outcome === 'counted' && event.loggedAt) {
+      this.age.record((Date.now() - event.loggedAt.getTime()) / 1000, {
+        'messaging.destination.name': FOOD_LOGGED_TOPIC,
+      });
+    }
     if (outcome === 'unknown-food') {
       this.logger.warn(
         { foodId: event.foodId },
@@ -112,10 +137,13 @@ export class FoodLoggedConsumer
 
   /** handle(), as a `process` span in the trace of the request that logged the food */
   async process(message: Message, group: string): Promise<Outcome> {
+    // Anything here that throws would stop the partition: the client types the key
+    // and header values as Buffers, but a message without them has none
+    const key = (message.key as Buffer | undefined)?.toString();
     const headers = Object.fromEntries(
       message.headerEntries.map(([name, value]) => [
         name.toString(),
-        value.toString(),
+        (value as Buffer | undefined)?.toString() ?? '',
       ]),
     );
     // Without trace headers (e.g. events recorded untraced), a trace of its own
@@ -132,7 +160,7 @@ export class FoodLoggedConsumer
           'messaging.destination.partition.id': String(message.partition),
           'messaging.consumer.group.name': group,
           'messaging.kafka.offset': Number(message.offset),
-          'messaging.kafka.message.key': message.key.toString(),
+          ...(key !== undefined && { 'messaging.kafka.message.key': key }),
         },
       },
       created,
@@ -140,8 +168,10 @@ export class FoodLoggedConsumer
         try {
           const outcome = await this.handle(message.value);
           span.setAttribute('fitadel.event.outcome', outcome);
+          this.count(message.topic, outcome);
           return outcome;
         } catch (error) {
+          this.count(message.topic, 'failed');
           span.recordException(error as Error);
           span.setStatus({
             code: SpanStatusCode.ERROR,
@@ -153,6 +183,10 @@ export class FoodLoggedConsumer
         }
       },
     );
+  }
+
+  private count(topic: string, outcome: Outcome | 'failed') {
+    this.processed.add(1, { 'messaging.destination.name': topic, outcome });
   }
 
   /** Deletes processed ids older than Kafka's retention; replicas may all run it */

@@ -147,7 +147,19 @@ barcode matches; `popularity` stays what Open Food Facts reports.
 - **Off switch:** `EVENTS_ENABLED=false` (the default when unset) starts no consumer
   and needs no Kafka; counts stop growing, nothing else changes.
 
-Health checks don't involve Kafka. The group's lag, events not yet counted:
+Health checks don't involve Kafka. Metrics:
+
+| Metric (Prometheus)                  | What it shows                                                           |
+| ------------------------------------ | ----------------------------------------------------------------------- |
+| `events_processed_total{outcome}`    | messages handled, by outcome (`failed`: handling threw, it comes again) |
+| `events_age_seconds`                 | how long after it was logged an event was counted (histogram)           |
+| `kafka_consumer_group_lag_sum_ratio` | the group's lag, events not read yet, per topic                         |
+
+The lag is read from Kafka by the collector in the `lgtm` container
+([otelcol-kafka.yaml](../../../tools/observability/otelcol-kafka.yaml)), not by the
+service: a consumer that stopped can't report how far behind it is. (`_ratio`: the
+receiver gives offsets the unit `1`, which Prometheus names that way.) The same, by
+hand:
 
 ```sh
 docker compose exec kafka /opt/kafka/bin/kafka-consumer-groups.sh \
