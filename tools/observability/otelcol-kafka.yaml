@@ -1,0 +1,23 @@
+# Kafka metrics for the local otel-lgtm container (compose.yaml), read from the broker.
+# A second collector config: the collector merges it with the image's own
+# (OTELCOL_EXTRA_ARGS), so this file only adds a receiver and a pipeline of its own.
+#
+# Consumer lag is measured here, outside the services (ADR-0013): a consumer that
+# stopped can't report how far behind it is, but the broker knows its group's
+# committed offsets and the partitions' latest ones.
+receivers:
+  kafka_metrics:
+    brokers: [kafka:19092]
+    # Becomes kafka.cluster.alias, which Prometheus keeps as a label
+    cluster_alias: local
+    scrapers: [topics, consumers]
+    collection_interval: 15s
+    # Kafka's own groups and test readers aren't ours
+    group_match: ^catalog$
+
+service:
+  pipelines:
+    metrics/kafka:
+      receivers: [kafka_metrics]
+      processors: [batch]
+      exporters: [otlp_http/metrics]

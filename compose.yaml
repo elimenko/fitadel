@@ -42,6 +42,8 @@ services:
       GF_AUTH_ANONYMOUS_ENABLED: 'true'
       GF_AUTH_ANONYMOUS_ORG_ROLE: Admin
       GF_AUTH_DISABLE_LOGIN_FORM: 'true'
+      # A second collector config, merged with the image's: Kafka's consumer lag
+      OTELCOL_EXTRA_ARGS: --config=file:/otel-lgtm/fitadel/otelcol-kafka.yaml
     ports:
       - '127.0.0.1:3001:3000' # Grafana UI (3000 is the catalog service)
       - '127.0.0.1:4317:4317' # OTLP gRPC
@@ -49,6 +51,7 @@ services:
     volumes:
       - lgtm-data:/data
       - ./tools/observability/grafana-datasources.yaml:/otel-lgtm/grafana/conf/provisioning/datasources/grafana-datasources.yaml:ro
+      - ./tools/observability/otelcol-kafka.yaml:/otel-lgtm/fitadel/otelcol-kafka.yaml:ro
 
   # Message broker for events between services (ADR-0012): one node in KRaft mode, the
   # broker and its controller in one process (no ZooKeeper). Two listeners, because a
