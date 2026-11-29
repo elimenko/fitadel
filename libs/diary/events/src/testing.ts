@@ -28,6 +28,8 @@ const SETTLE_MS = 1_000;
 export interface ReceivedFoodLogged {
   key: string;
   partition: number;
+  /** Kafka headers, as text (e.g. the trace context) */
+  headers: Record<string, string>;
   event: FoodLogged;
 }
 
@@ -105,7 +107,13 @@ export class TestKafka {
   }
 
   /** Publishes messages to the diary's topic as they are, valid FoodLogged or not */
-  async publish(messages: { key: string; value: Uint8Array }[]): Promise<void> {
+  async publish(
+    messages: {
+      key: string;
+      value: Uint8Array;
+      headers?: Record<string, string>;
+    }[],
+  ): Promise<void> {
     const producer = new Producer({
       clientId: 'test-publisher',
       bootstrapBrokers: this.brokers,
@@ -113,10 +121,16 @@ export class TestKafka {
     try {
       await producer.send({
         acks: ProduceAcks.ALL,
-        messages: messages.map(({ key, value }) => ({
+        messages: messages.map(({ key, value, headers = {} }) => ({
           topic: FOOD_LOGGED_TOPIC,
           key: Buffer.from(key),
           value: Buffer.from(value),
+          headers: new Map(
+            Object.entries(headers).map(([name, text]) => [
+              Buffer.from(name),
+              Buffer.from(text),
+            ]),
+          ),
         })),
       });
     } finally {
@@ -157,6 +171,12 @@ export class TestKafka {
           received.push({
             key: message.key.toString(),
             partition: message.partition,
+            headers: Object.fromEntries(
+              message.headerEntries.map(([name, value]) => [
+                name.toString(),
+                value.toString(),
+              ]),
+            ),
             event,
           });
           if (received.length === expected) {

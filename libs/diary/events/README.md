@@ -16,6 +16,9 @@ message bytes.
   `event_id` they have already processed.
 - Events from one food arrive in order (one key, one partition); events from different
   foods may interleave.
+- **Trace context** comes in the W3C `traceparent` header, from the request that
+  logged the food (ADR-0013). A consumer continues that trace; a message without it
+  starts a trace of its own.
 
 ```ts
 import { FOOD_LOGGED_TOPIC, FoodLogged } from '@fitadel/diary-events';
