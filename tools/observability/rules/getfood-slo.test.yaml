@@ -1,0 +1,57 @@
+# Unit tests for getfood-slo.rules.yaml (promtool test rules; see ../README.md).
+# Counters grow by a fixed number of calls per minute, so the ratios are known. Rates
+# per second (85/60) aren't exact in floating point: ratios are compared in per mille,
+# rounded.
+rule_files:
+  - getfood-slo.rules.yaml
+
+evaluation_interval: 30s
+
+tests:
+  # Per minute: 90 OK, 8 NOT_FOUND (a client error: good), 2 UNAVAILABLE (bad).
+  # 95 of the 100 finished within 100 ms.
+  - interval: 1m
+    input_series:
+      - series: 'rpc_server_call_duration_seconds_count{job="catalog", rpc_method="fitadel.catalog.v1.FoodService/GetFood", rpc_response_status_code="OK"}'
+        values: '0+90x420'
+      - series: 'rpc_server_call_duration_seconds_count{job="catalog", rpc_method="fitadel.catalog.v1.FoodService/GetFood", rpc_response_status_code="NOT_FOUND"}'
+        values: '0+8x420'
+      - series: 'rpc_server_call_duration_seconds_count{job="catalog", rpc_method="fitadel.catalog.v1.FoodService/GetFood", rpc_response_status_code="UNAVAILABLE"}'
+        values: '0+2x420'
+      - series: 'rpc_server_call_duration_seconds_bucket{job="catalog", rpc_method="fitadel.catalog.v1.FoodService/GetFood", rpc_response_status_code="OK", le="0.1"}'
+        values: '0+85x420'
+      - series: 'rpc_server_call_duration_seconds_bucket{job="catalog", rpc_method="fitadel.catalog.v1.FoodService/GetFood", rpc_response_status_code="NOT_FOUND", le="0.1"}'
+        values: '0+8x420'
+      - series: 'rpc_server_call_duration_seconds_bucket{job="catalog", rpc_method="fitadel.catalog.v1.FoodService/GetFood", rpc_response_status_code="UNAVAILABLE", le="0.1"}'
+        values: '0+2x420'
+      # Another method's failures don't count against GetFood
+      - series: 'rpc_server_call_duration_seconds_count{job="catalog", rpc_method="fitadel.catalog.v1.FoodService/Other", rpc_response_status_code="INTERNAL"}'
+        values: '0+50x420'
+    promql_expr_test:
+      - expr: round(catalog_getfood:error_ratio:rate5m * 1000)
+        eval_time: 30m
+        exp_samples:
+          - labels: '{}'
+            value: 20
+      - expr: round(catalog_getfood:error_ratio:rate6h * 1000)
+        eval_time: 7h
+        exp_samples:
+          - labels: '{}'
+            value: 20
+      - expr: round(catalog_getfood:slow_ratio:rate1h * 1000)
+        eval_time: 2h
+        exp_samples:
+          - labels: '{}'
+            value: 50
+
+  # No server errors at all: the ratio is 0, not missing
+  - interval: 1m
+    input_series:
+      - series: 'rpc_server_call_duration_seconds_count{job="catalog", rpc_method="fitadel.catalog.v1.FoodService/GetFood", rpc_response_status_code="OK"}'
+        values: '0+10x60'
+    promql_expr_test:
+      - expr: catalog_getfood:error_ratio:rate5m
+        eval_time: 30m
+        exp_samples:
+          - labels: 'catalog_getfood:error_ratio:rate5m'
+            value: 0
