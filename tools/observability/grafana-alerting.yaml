@@ -1,0 +1,231 @@
+# Grafana alerting for the local otel-lgtm container (compose.yaml): the alert rules, an
+# email contact point (Mailpit catches it) and the notification policy (ADR-0013).
+# Mounted next to the image's own (empty) sample file.
+#
+# The rules alert on symptoms: users' calls failing or slow, events not flowing. The
+# SLO rules read the recording rules in rules/getfood-slo.rules.yaml.
+apiVersion: 1
+
+contactPoints:
+  - orgId: 1
+    name: Fitadel email
+    receivers:
+      - uid: fitadel-email
+        type: email
+        settings:
+          addresses: alerts@fitadel.local
+          singleEmail: true
+
+policies:
+  - orgId: 1
+    receiver: Fitadel email
+    group_by: [grafana_folder, alertname]
+    # Wait for related alerts before the first email, then batch changes
+    group_wait: 30s
+    group_interval: 5m
+    repeat_interval: 4h
+
+# Each rule: A is the PromQL query (instant), B fires when A returns anything above 0.
+# The query itself holds the comparison, so A's value is what the email shows.
+# No data (no traffic, no metric yet) is OK: nothing is known to be wrong.
+groups:
+  - orgId: 1
+    name: GetFood SLOs
+    folder: Fitadel
+    interval: 1m
+    rules:
+      # Multi-window burn rates (Google SRE workbook). A burn rate of 1 spends the
+      # error budget in exactly the SLO's 28 days.
+      # - Fast: 14.4x over 1h spends 2% of the budget in an hour; the 5m window makes
+      #   it stop firing soon after the problem stops.
+      # - Slow: 6x over 6h spends 5% in six hours; the 30m window the same way.
+      - uid: getfood-availability-fast
+        title: 'GetFood availability: fast burn'
+        condition: B
+        for: 2m
+        labels: { severity: page, slo: getfood-availability }
+        annotations:
+          summary: GetFood fails on the catalog's side, spending the error budget fast
+          description: >-
+            Burn rate {{ printf "%.1f" $values.A.Value }} over the last hour (alert
+            at 14.4): at 14.4, the 28-day budget of 0.1% failed calls is gone in two
+            days. Look at UNAVAILABLE/INTERNAL calls on the SLO dashboard, then their
+            traces.
+          __dashboardUid__: fitadel-getfood-slo
+          __panelId__: '4'
+        data:
+          - &query
+            refId: A
+            datasourceUid: prometheus
+            relativeTimeRange: { from: 600, to: 0 }
+            model:
+              refId: A
+              instant: true
+              expr: >-
+                catalog_getfood:error_ratio:rate1h / 0.001 > 14.4
+                and catalog_getfood:error_ratio:rate5m / 0.001 > 14.4
+          - &above-zero
+            refId: B
+            datasourceUid: __expr__
+            relativeTimeRange: { from: 0, to: 0 }
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              conditions: [{ evaluator: { type: gt, params: [0] } }]
+        noDataState: OK
+        execErrState: Error
+
+      - uid: getfood-availability-slow
+        title: 'GetFood availability: slow burn'
+        condition: B
+        for: 15m
+        labels: { severity: ticket, slo: getfood-availability }
+        annotations:
+          summary: GetFood fails on the catalog's side more than its budget allows
+          description: >-
+            Burn rate {{ printf "%.1f" $values.A.Value }} over the last 6 hours (alert
+            at 6). Not urgent, but the budget won't last the 28 days.
+          __dashboardUid__: fitadel-getfood-slo
+          __panelId__: '4'
+        data:
+          - <<: *query
+            model:
+              refId: A
+              instant: true
+              expr: >-
+                catalog_getfood:error_ratio:rate6h / 0.001 > 6
+                and catalog_getfood:error_ratio:rate30m / 0.001 > 6
+          - *above-zero
+        noDataState: OK
+        execErrState: Error
+
+      - uid: getfood-latency-fast
+        title: 'GetFood latency: fast burn'
+        condition: B
+        for: 2m
+        labels: { severity: page, slo: getfood-latency }
+        annotations:
+          summary: GetFood is slower than 100 ms too often, spending the budget fast
+          description: >-
+            Burn rate {{ printf "%.1f" $values.A.Value }} over the last hour (alert
+            at 14.4) against the 1% of calls allowed over 100 ms. The diary waits
+            at most 1 s, so callers may soon see timeouts.
+          __dashboardUid__: fitadel-getfood-slo
+          __panelId__: '8'
+        data:
+          - <<: *query
+            model:
+              refId: A
+              instant: true
+              expr: >-
+                catalog_getfood:slow_ratio:rate1h / 0.01 > 14.4
+                and catalog_getfood:slow_ratio:rate5m / 0.01 > 14.4
+          - *above-zero
+        noDataState: OK
+        execErrState: Error
+
+      - uid: getfood-latency-slow
+        title: 'GetFood latency: slow burn'
+        condition: B
+        for: 15m
+        labels: { severity: ticket, slo: getfood-latency }
+        annotations:
+          summary: GetFood is slower than 100 ms more often than its budget allows
+          description: >-
+            Burn rate {{ printf "%.1f" $values.A.Value }} over the last 6 hours (alert
+            at 6).
+          __dashboardUid__: fitadel-getfood-slo
+          __panelId__: '8'
+        data:
+          - <<: *query
+            model:
+              refId: A
+              instant: true
+              expr: >-
+                catalog_getfood:slow_ratio:rate6h / 0.01 > 6
+                and catalog_getfood:slow_ratio:rate30m / 0.01 > 6
+          - *above-zero
+        noDataState: OK
+        execErrState: Error
+
+  - orgId: 1
+    name: Events and services
+    folder: Fitadel
+    interval: 1m
+    rules:
+      - uid: outbox-stuck
+        title: Diary events are not leaving the outbox
+        condition: B
+        for: 5m
+        labels: { severity: ticket }
+        annotations:
+          summary: The oldest unsent FoodLogged has waited over 5 minutes
+          description: >-
+            Oldest unsent event: {{ printf "%.0f" $values.A.Value }} s. Kafka may be
+            down, or the relay failing: see its warnings in the diary's logs. Logging
+            still works; the catalog's counts fall behind.
+          __dashboardUid__: fitadel-events
+          __panelId__: '3'
+        data:
+          - <<: *query
+            model:
+              refId: A
+              instant: true
+              expr: max(outbox_events_oldest_age_seconds) > 300
+          - *above-zero
+        noDataState: OK
+        execErrState: Error
+
+      - uid: consumer-lagging
+        title: The catalog is not catching up with FoodLogged
+        condition: B
+        labels: { severity: ticket }
+        annotations:
+          summary: The catalog's lag hasn't been zero for 15 minutes
+          description: >-
+            At least {{ printf "%.0f" $values.A.Value }} events unread the whole time:
+            the consumer is stopped, stuck on a message, or slower than the diary.
+          __dashboardUid__: fitadel-events
+          __panelId__: '6'
+        data:
+          - <<: *query
+            relativeTimeRange: { from: 900, to: 0 }
+            model:
+              refId: A
+              instant: true
+              # The window is the condition: lag above zero at every point in it
+              expr: >-
+                min_over_time(kafka_consumer_group_lag_sum_ratio{group="catalog",
+                topic="diary.food-logged"}[15m]) > 0
+          - *above-zero
+        noDataState: OK
+        execErrState: Error
+
+      - uid: server-errors
+        title: A service answers with server errors
+        condition: B
+        for: 10m
+        labels: { severity: ticket }
+        annotations:
+          summary: '{{ $labels.job }} answers over 5% of its requests with 5xx'
+          description: >-
+            {{ humanizePercentage $values.A.Value }} of {{ $labels.job }}'s
+            requests failed with 5xx over the last 5 minutes. See its traces with
+            errors in Tempo.
+          __dashboardUid__: fitadel-services
+          __panelId__: '3'
+        data:
+          - <<: *query
+            model:
+              refId: A
+              instant: true
+              # Only with some traffic (6 requests a minute): one failure in two
+              # requests is no trend
+              expr: >-
+                sum by (job) (rate(http_server_request_duration_seconds_count{http_response_status_code=~"5.."}[5m]))
+                / sum by (job) (rate(http_server_request_duration_seconds_count[5m])) > 0.05
+                and sum by (job) (rate(http_server_request_duration_seconds_count[5m])) > 0.1
+          - *above-zero
+        noDataState: OK
+        execErrState: Error

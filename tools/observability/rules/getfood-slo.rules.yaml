@@ -1,0 +1,78 @@
+# Recording rules for the catalog's GetFood SLOs (ADR-0013), over 28 days:
+#
+# - Availability 99.9%: calls that failed on the server's side. Client errors count as
+#   good: NOT_FOUND, INVALID_ARGUMENT and UNAUTHENTICATED are right answers.
+# - Latency 99% within 100 ms: calls slower than 0.1 s, a bucket boundary of the
+#   histogram (a histogram only knows how many calls were below its boundaries).
+#
+# Each SLI is an error ratio (bad calls / all calls) over the windows the burn-rate
+# alerts compare: 5m and 1h for a fast burn, 30m and 6h for a slow one. Burn rate =
+# error ratio / error budget (1 - target): at 1, the budget lasts exactly 28 days.
+#
+# From the catalog's own histogram, rpc.server.call.duration (RpcMetricsInterceptor).
+# `or vector(0)`: with no bad calls the numerator has no series at all, and the ratio
+# would be missing instead of 0. With no calls at all it stays missing: no data.
+groups:
+  - name: getfood-slo
+    interval: 30s
+    rules:
+      # Availability: the share of calls that failed on the server's side
+      - record: catalog_getfood:error_ratio:rate5m
+        expr: |
+          (
+            sum(rate(rpc_server_call_duration_seconds_count{job="catalog", rpc_method="fitadel.catalog.v1.FoodService/GetFood", rpc_response_status_code!~"OK|NOT_FOUND|INVALID_ARGUMENT|UNAUTHENTICATED"}[5m]))
+            or vector(0)
+          )
+          / sum(rate(rpc_server_call_duration_seconds_count{job="catalog", rpc_method="fitadel.catalog.v1.FoodService/GetFood"}[5m]))
+      - record: catalog_getfood:error_ratio:rate30m
+        expr: |
+          (
+            sum(rate(rpc_server_call_duration_seconds_count{job="catalog", rpc_method="fitadel.catalog.v1.FoodService/GetFood", rpc_response_status_code!~"OK|NOT_FOUND|INVALID_ARGUMENT|UNAUTHENTICATED"}[30m]))
+            or vector(0)
+          )
+          / sum(rate(rpc_server_call_duration_seconds_count{job="catalog", rpc_method="fitadel.catalog.v1.FoodService/GetFood"}[30m]))
+      - record: catalog_getfood:error_ratio:rate1h
+        expr: |
+          (
+            sum(rate(rpc_server_call_duration_seconds_count{job="catalog", rpc_method="fitadel.catalog.v1.FoodService/GetFood", rpc_response_status_code!~"OK|NOT_FOUND|INVALID_ARGUMENT|UNAUTHENTICATED"}[1h]))
+            or vector(0)
+          )
+          / sum(rate(rpc_server_call_duration_seconds_count{job="catalog", rpc_method="fitadel.catalog.v1.FoodService/GetFood"}[1h]))
+      - record: catalog_getfood:error_ratio:rate6h
+        expr: |
+          (
+            sum(rate(rpc_server_call_duration_seconds_count{job="catalog", rpc_method="fitadel.catalog.v1.FoodService/GetFood", rpc_response_status_code!~"OK|NOT_FOUND|INVALID_ARGUMENT|UNAUTHENTICATED"}[6h]))
+            or vector(0)
+          )
+          / sum(rate(rpc_server_call_duration_seconds_count{job="catalog", rpc_method="fitadel.catalog.v1.FoodService/GetFood"}[6h]))
+
+      # Latency: the share of calls slower than 100 ms (all calls, failed ones too):
+      # all calls minus those in the 0.1 s bucket
+      - record: catalog_getfood:slow_ratio:rate5m
+        expr: |
+          (
+            sum(rate(rpc_server_call_duration_seconds_count{job="catalog", rpc_method="fitadel.catalog.v1.FoodService/GetFood"}[5m]))
+            - sum(rate(rpc_server_call_duration_seconds_bucket{job="catalog", rpc_method="fitadel.catalog.v1.FoodService/GetFood", le="0.1"}[5m]))
+          )
+          / sum(rate(rpc_server_call_duration_seconds_count{job="catalog", rpc_method="fitadel.catalog.v1.FoodService/GetFood"}[5m]))
+      - record: catalog_getfood:slow_ratio:rate30m
+        expr: |
+          (
+            sum(rate(rpc_server_call_duration_seconds_count{job="catalog", rpc_method="fitadel.catalog.v1.FoodService/GetFood"}[30m]))
+            - sum(rate(rpc_server_call_duration_seconds_bucket{job="catalog", rpc_method="fitadel.catalog.v1.FoodService/GetFood", le="0.1"}[30m]))
+          )
+          / sum(rate(rpc_server_call_duration_seconds_count{job="catalog", rpc_method="fitadel.catalog.v1.FoodService/GetFood"}[30m]))
+      - record: catalog_getfood:slow_ratio:rate1h
+        expr: |
+          (
+            sum(rate(rpc_server_call_duration_seconds_count{job="catalog", rpc_method="fitadel.catalog.v1.FoodService/GetFood"}[1h]))
+            - sum(rate(rpc_server_call_duration_seconds_bucket{job="catalog", rpc_method="fitadel.catalog.v1.FoodService/GetFood", le="0.1"}[1h]))
+          )
+          / sum(rate(rpc_server_call_duration_seconds_count{job="catalog", rpc_method="fitadel.catalog.v1.FoodService/GetFood"}[1h]))
+      - record: catalog_getfood:slow_ratio:rate6h
+        expr: |
+          (
+            sum(rate(rpc_server_call_duration_seconds_count{job="catalog", rpc_method="fitadel.catalog.v1.FoodService/GetFood"}[6h]))
+            - sum(rate(rpc_server_call_duration_seconds_bucket{job="catalog", rpc_method="fitadel.catalog.v1.FoodService/GetFood", le="0.1"}[6h]))
+          )
+          / sum(rate(rpc_server_call_duration_seconds_count{job="catalog", rpc_method="fitadel.catalog.v1.FoodService/GetFood"}[6h]))
