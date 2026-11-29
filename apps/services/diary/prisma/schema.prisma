@@ -131,6 +131,8 @@ model OutboxEvent {
   key         String
   /// The encoded Protobuf message
   payload     Bytes
+  /// Kafka headers to send with it: the trace context of the request that recorded it
+  headers     Json?
   createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz
   /// Null until the relay has published it
   publishedAt DateTime? @map("published_at") @db.Timestamptz

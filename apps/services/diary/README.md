@@ -120,6 +120,10 @@ requests publish nothing.
   off up to 30 s, and events wait in the outbox. Sent rows are deleted after a day.
 - **At least once:** a crash between publishing and marking publishes again, so
   consumers must skip events they have seen.
+- **Traced:** each event is a `create diary.food-logged` span in the request's trace,
+  and its context is stored in the row (`headers`) and sent as the Kafka headers. The
+  relay's `send` span links to the events of its batch
+  ([ADR-0013](../../../docs/adr/0013-monitoring-with-slos-and-alerts-as-code.md)).
 - **Off switch:** `EVENTS_ENABLED=false` (the default when unset) records nothing and
   starts no relay or Kafka client. Events only feed hints, so the diary works the same.
 

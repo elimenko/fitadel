@@ -3,6 +3,15 @@ import {
   type OnApplicationBootstrap,
   type OnModuleDestroy,
 } from '@nestjs/common';
+import {
+  context,
+  type Link,
+  propagation,
+  type Span,
+  SpanKind,
+  SpanStatusCode,
+  trace,
+} from '@opentelemetry/api';
 import type { Producer } from '@platformatic/kafka';
 import { PrismaService } from '../prisma/prisma.service';
 
@@ -23,6 +32,8 @@ interface OutboxRow {
   topic: string;
   key: string;
   payload: Uint8Array;
+  /** The trace context of the request that recorded the event */
+  headers: Record<string, string> | null;
 }
 
 /**
@@ -33,6 +44,10 @@ interface OutboxRow {
  * A send to a broker that went away may never settle, whatever the client's own
  * timeouts, so every send has a deadline. A send that misses it or fails discards its
  * producer: closing it aborts the send, and the next attempt starts with a new one.
+ *
+ * Each batch is a `send` span of its own, linked to the `create` span of every event
+ * it carries: one send serves many requests, so it can't be a child of all of them.
+ * The events' own trace context goes along as Kafka headers (ADR-0013).
  */
 export class OutboxRelay implements OnApplicationBootstrap, OnModuleDestroy {
   private readonly logger = new Logger(OutboxRelay.name);
@@ -42,6 +57,7 @@ export class OutboxRelay implements OnApplicationBootstrap, OnModuleDestroy {
   private stopped = false;
   private failures = 0;
   private producer?: Producer;
+  private readonly tracer = trace.getTracer('diary');
 
   constructor(
     private readonly prisma: PrismaService,
@@ -76,19 +92,42 @@ export class OutboxRelay implements OnApplicationBootstrap, OnModuleDestroy {
     return this.prisma.$transaction(
       async (tx) => {
         const rows = await tx.$queryRaw<OutboxRow[]>`
-          SELECT id, topic, key, payload FROM outbox_event
+          SELECT id, topic, key, payload, headers FROM outbox_event
           WHERE published_at IS NULL
           ORDER BY id
           LIMIT ${BATCH_SIZE}
           FOR UPDATE SKIP LOCKED`;
         if (rows.length === 0) return 0;
 
-        await this.send(rows);
-        await tx.outboxEvent.updateMany({
-          where: { id: { in: rows.map((row) => row.id) } },
-          data: { publishedAt: new Date() },
-        });
-        return rows.length;
+        return this.tracer.startActiveSpan(
+          `send ${rows[0].topic}`,
+          {
+            kind: SpanKind.PRODUCER,
+            attributes: {
+              'messaging.system': 'kafka',
+              'messaging.operation.type': 'send',
+              'messaging.operation.name': 'send',
+              'messaging.destination.name': rows[0].topic,
+              'messaging.batch.message_count': rows.length,
+            },
+            links: rows.flatMap(linkTo),
+          },
+          async (span) => {
+            try {
+              await this.send(rows);
+              await tx.outboxEvent.updateMany({
+                where: { id: { in: rows.map((row) => row.id) } },
+                data: { publishedAt: new Date() },
+              });
+              return rows.length;
+            } catch (error) {
+              failed(span, error);
+              throw error;
+            } finally {
+              span.end();
+            }
+          },
+        );
       },
       // Kafka gets up to SEND_DEADLINE_MS; the rows stay locked meanwhile
       { maxWait: 2_000, timeout: 10_000 },
@@ -129,6 +168,12 @@ export class OutboxRelay implements OnApplicationBootstrap, OnModuleDestroy {
             topic: row.topic,
             key: Buffer.from(row.key),
             value: Buffer.from(row.payload),
+            headers: new Map(
+              Object.entries(row.headers ?? {}).map(([name, value]) => [
+                Buffer.from(name),
+                Buffer.from(value),
+              ]),
+            ),
           })),
         }),
         deadline,
@@ -167,4 +212,20 @@ export class OutboxRelay implements OnApplicationBootstrap, OnModuleDestroy {
     }
     this.schedule(next);
   }
+}
+
+/** A link to the span that recorded the event, if it was traced */
+function linkTo(row: OutboxRow): Link[] {
+  const created = trace.getSpanContext(
+    propagation.extract(context.active(), row.headers ?? {}),
+  );
+  return created ? [{ context: created }] : [];
+}
+
+function failed(span: Span, error: unknown) {
+  span.recordException(error as Error);
+  span.setStatus({
+    code: SpanStatusCode.ERROR,
+    message: (error as Error).message,
+  });
 }

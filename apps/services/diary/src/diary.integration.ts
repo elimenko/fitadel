@@ -27,9 +27,14 @@ import {
   routesOpenWithoutToken,
 } from '@fitadel/shared-auth/testing';
 import { configureHttp, type ProblemDetails } from '@fitadel/shared-http';
+import { recordTelemetry } from '@fitadel/shared-telemetry/testing';
+import { SpanKind } from '@opentelemetry/api';
 import type { Day, Entry } from './day/day.dto';
 import type { Goal } from './goal/goal.dto';
 import { IdempotencyService } from './idempotency/idempotency.service';
+
+// Spans and metrics the service makes itself; before AppModule creates its meters
+const telemetry = recordTelemetry();
 
 const workspaceRoot = join(__dirname, '../../../..');
 const projectRoot = join(__dirname, '..');
@@ -1208,6 +1213,43 @@ describe('service', () => {
         expect(received.event.eventId).toBe(row.id);
         expect(row.published_at).not.toBeNull();
         expect(entry.food?.id).toBe(foodId);
+      });
+
+      it("sends each event's trace context, and links the batch's send span to it", async () => {
+        const foodId = newFood();
+        await logEntry('2026-11-22', food(foodId));
+        const [received] = await kafka.foodLogged(
+          1,
+          (event) => event.foodId === foodId,
+        );
+
+        // The create span recorded with the entry, as the outbox row stored it
+        const created = telemetry
+          .spans()
+          .find(
+            (span) =>
+              span.name === 'create diary.food-logged' &&
+              span.attributes['messaging.message.id'] ===
+                received.event.eventId,
+          );
+        if (!created) throw new Error('No create span for the event');
+        const { traceId, spanId } = created.spanContext();
+        expect(received.headers).toEqual({
+          traceparent: `00-${traceId}-${spanId}-01`,
+        });
+
+        const send = telemetry
+          .spans()
+          .find(
+            (span) =>
+              span.name === 'send diary.food-logged' &&
+              span.links.some((link) => link.context.spanId === spanId),
+          );
+        if (!send) throw new Error('No send span links to the event');
+        expect(send.kind).toBe(SpanKind.PRODUCER);
+        expect(send.attributes['messaging.batch.message_count']).toBe(
+          send.links.length,
+        );
       });
 
       it('records nothing for manual entries, replays and failed logs', async () => {
