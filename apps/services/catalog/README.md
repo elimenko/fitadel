@@ -141,6 +141,9 @@ barcode matches; `popularity` stays what Open Food Facts reports.
 - **Skipped, with a warning:** a message that isn't a `FoodLogged`, and an event for a
   food the catalog doesn't have. They can't succeed later, and retrying them would stop
   the partition behind them.
+- **Traced:** each event is a `process diary.food-logged` span in the trace of the
+  diary request that logged the food (its context comes in the Kafka headers), with the
+  outcome (`counted`, `duplicate`, …) as an attribute.
 - **Off switch:** `EVENTS_ENABLED=false` (the default when unset) starts no consumer
   and needs no Kafka; counts stop growing, nothing else changes.
 
