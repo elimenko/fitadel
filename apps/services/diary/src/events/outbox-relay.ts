@@ -67,7 +67,10 @@ export class OutboxRelay implements OnApplicationBootstrap, OnModuleDestroy {
   private readonly meter = metrics.getMeter('diary');
   private readonly unpublished = this.meter.createObservableGauge(
     'outbox.events.unpublished',
-    { description: 'Events recorded but not sent to Kafka yet', unit: '{event}' },
+    {
+      description: 'Events recorded but not sent to Kafka yet',
+      unit: '{event}',
+    },
   );
   private readonly oldestAge = this.meter.createObservableGauge(
     'outbox.events.oldest_age',
