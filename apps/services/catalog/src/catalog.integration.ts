@@ -1109,7 +1109,24 @@ describe('service', () => {
       expect(root.spanContext().traceId).not.toBe(traceId);
     });
 
+    /** events.processed so far, by outcome */
+    const outcomes = async () =>
+      Object.fromEntries(
+        (await telemetry.points('events.processed')).map((point) => [
+          point.attributes.outcome,
+          point.value,
+        ]),
+      ) as Record<string, number | undefined>;
+    /** How much each outcome grew since `before` */
+    const grown = async (before: Record<string, number | undefined>) =>
+      Object.fromEntries(
+        Object.entries(await outcomes())
+          .map(([outcome, n]) => [outcome, (n ?? 0) - (before[outcome] ?? 0)])
+          .filter(([, n]) => n !== 0),
+      );
+
     it('counts each event once, even when it arrives twice', async () => {
+      const before = await outcomes();
       const foodId = await insertFood('04006381333931', 0);
       const twice = event(foodId);
       const marker = event(foodId);
@@ -1121,9 +1138,30 @@ describe('service', () => {
       ]);
       await processedEventually(marker.eventId);
       expect(await countOf(foodId)).toBe(2);
+      expect(await grown(before)).toEqual({ counted: 2, duplicate: 1 });
+    });
+
+    it('skips a message without a key or headers, and keeps going', async () => {
+      const before = await outcomes();
+      const foodId = await insertFood('04006381333979', 0);
+      const valid = event(foodId);
+      // As kafka-console-producer sends a line: no key, a partition of Kafka's choice
+      await kafka.publish([{ value: new TextEncoder().encode('lag-check') }]);
+      await kafka.publish([{ key: foodId, value: encoded(valid) }]);
+      await processedEventually(valid.eventId);
+      // Waits for the keyless one too, wherever it landed
+      const deadline = Date.now() + 20_000;
+      while (!(await grown(before)).undecodable && Date.now() < deadline) {
+        await new Promise((resolve) => setTimeout(resolve, 200));
+      }
+      expect(await grown(before)).toEqual({ undecodable: 1, counted: 1 });
     });
 
     it("skips messages it can't use, and keeps going", async () => {
+      const before = await outcomes();
+      const [ageBefore] = await telemetry.points<{ count: number }>(
+        'events.age',
+      );
       const foodId = await insertFood('04006381333948', 0);
       const unknownFood = event(randomUUID());
       const valid = event(foodId);
@@ -1138,6 +1176,14 @@ describe('service', () => {
       expect(await countOf(foodId)).toBe(1);
       // Recorded as processed, so a redelivery is skipped quickly too
       expect(await processed(unknownFood.eventId)).toBe(true);
+      expect(await grown(before)).toEqual({
+        undecodable: 2,
+        'unknown-food': 1,
+        counted: 1,
+      });
+      // Only counted events have an age
+      const [age] = await telemetry.points<{ count: number }>('events.age');
+      expect(age.value.count - (ageBefore?.value.count ?? 0)).toBe(1);
     });
 
     it('stops promptly when Kafka is unreachable', async () => {
