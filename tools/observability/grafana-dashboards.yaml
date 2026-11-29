@@ -1,0 +1,17 @@
+# Fitadel's dashboards for the local otel-lgtm container (compose.yaml), from the JSON in
+# dashboards/ (ADR-0013). Mounted next to the image's own provider file, which keeps
+# its sample dashboards.
+#
+# To change one: edit it in Grafana, then "Export" → "Export as JSON" and replace the
+# file here. Grafana refuses to save a provisioned dashboard itself, so the files stay
+# the source.
+apiVersion: 1
+
+providers:
+  - name: Fitadel
+    type: file
+    folder: Fitadel
+    allowUiUpdates: false
+    updateIntervalSeconds: 30
+    options:
+      path: /otel-lgtm/fitadel/dashboards

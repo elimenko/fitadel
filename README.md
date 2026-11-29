@@ -49,7 +49,8 @@ docker compose down     # stop; add -v to also delete the data volumes
 ```
 
 Grafana runs at http://localhost:3001, with traces (Tempo), metrics (Prometheus)
-and logs (Loki) from the services. Mailpit's inbox is at http://localhost:8025.
+and logs (Loki) from the services, and dashboards kept as code
+([tools/observability](tools/observability/README.md)). Mailpit's inbox is at http://localhost:8025.
 Kafka, for events between services ([ADR-0012](docs/adr/0012-kafka-events-with-outbox.md)),
 listens on `localhost:9092`; `kafka-init` creates its topics and exits.
 
