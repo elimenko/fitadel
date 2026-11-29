@@ -52,6 +52,8 @@ services:
       - lgtm-data:/data
       - ./tools/observability/grafana-datasources.yaml:/otel-lgtm/grafana/conf/provisioning/datasources/grafana-datasources.yaml:ro
       - ./tools/observability/otelcol-kafka.yaml:/otel-lgtm/fitadel/otelcol-kafka.yaml:ro
+      - ./tools/observability/grafana-dashboards.yaml:/otel-lgtm/grafana/conf/provisioning/dashboards/fitadel.yaml:ro
+      - ./tools/observability/dashboards:/otel-lgtm/fitadel/dashboards:ro
 
   # Message broker for events between services (ADR-0012): one node in KRaft mode, the
   # broker and its controller in one process (no ZooKeeper). Two listeners, because a
