@@ -3,6 +3,13 @@ import {
   type OnApplicationBootstrap,
   type OnModuleDestroy,
 } from '@nestjs/common';
+import {
+  propagation,
+  ROOT_CONTEXT,
+  SpanKind,
+  SpanStatusCode,
+  trace,
+} from '@opentelemetry/api';
 import type { Consumer, Message } from '@platformatic/kafka';
 import { z } from 'zod';
 import { FOOD_LOGGED_TOPIC, FoodLogged } from '@fitadel/diary-events';
@@ -24,6 +31,10 @@ const uuid = z.uuid();
  * recorded in the same transaction as the count, and an id seen before is skipped. The
  * offset is committed only after that transaction: a crash in between redelivers the
  * event, and the id check skips it.
+ *
+ * Each message is a `process` span, a child of the `create` span the diary recorded
+ * when the food was logged (its context comes in the Kafka headers), so the count
+ * joins the trace of the request that logged it (ADR-0013).
  */
 export class FoodLoggedConsumer
   implements OnApplicationBootstrap, OnModuleDestroy
@@ -33,6 +44,7 @@ export class FoodLoggedConsumer
   private cleanupTimer?: NodeJS.Timeout;
   private stopped = false;
   private running: Promise<void> = Promise.resolve();
+  private readonly tracer = trace.getTracer('catalog');
 
   constructor(
     private readonly prisma: PrismaService,
@@ -98,6 +110,51 @@ export class FoodLoggedConsumer
     return outcome;
   }
 
+  /** handle(), as a `process` span in the trace of the request that logged the food */
+  async process(message: Message, group: string): Promise<Outcome> {
+    const headers = Object.fromEntries(
+      message.headerEntries.map(([name, value]) => [
+        name.toString(),
+        value.toString(),
+      ]),
+    );
+    // Without trace headers (e.g. events recorded untraced), a trace of its own
+    const created = propagation.extract(ROOT_CONTEXT, headers);
+    return this.tracer.startActiveSpan(
+      `process ${message.topic}`,
+      {
+        kind: SpanKind.CONSUMER,
+        attributes: {
+          'messaging.system': 'kafka',
+          'messaging.operation.type': 'process',
+          'messaging.operation.name': 'process',
+          'messaging.destination.name': message.topic,
+          'messaging.destination.partition.id': String(message.partition),
+          'messaging.consumer.group.name': group,
+          'messaging.kafka.offset': Number(message.offset),
+          'messaging.kafka.message.key': message.key.toString(),
+        },
+      },
+      created,
+      async (span) => {
+        try {
+          const outcome = await this.handle(message.value);
+          span.setAttribute('fitadel.event.outcome', outcome);
+          return outcome;
+        } catch (error) {
+          span.recordException(error as Error);
+          span.setStatus({
+            code: SpanStatusCode.ERROR,
+            message: (error as Error).message,
+          });
+          throw error;
+        } finally {
+          span.end();
+        }
+      },
+    );
+  }
+
   /** Deletes processed ids older than Kafka's retention; replicas may all run it */
   async deleteProcessed(now = new Date()): Promise<number> {
     try {
@@ -126,7 +183,7 @@ export class FoodLoggedConsumer
           autocommit: false,
         });
         for await (const message of stream as AsyncIterable<Message>) {
-          await this.handle(message.value);
+          await this.process(message, consumer.groupId);
           await message.commit();
         }
       } catch (error) {

@@ -38,8 +38,13 @@ import {
   routesOpenWithoutToken,
 } from '@fitadel/shared-auth/testing';
 import { configureHttp, type ProblemDetails } from '@fitadel/shared-http';
+import { recordTelemetry } from '@fitadel/shared-telemetry/testing';
+import { SpanKind } from '@opentelemetry/api';
 import { importOffDump } from './import/off-import';
 import { WHEY_BARCODE, wheyProtein } from './off/off-api-product.fixture';
+
+// Spans and metrics the service makes itself; before AppModule creates its meters
+const telemetry = recordTelemetry();
 
 const workspaceRoot = join(__dirname, '../../../..');
 /** The gRPC contract's .proto files, as the build copies them */
@@ -1067,6 +1072,42 @@ describe('service', () => {
         await new Promise((resolve) => setTimeout(resolve, 200));
       }
     };
+
+    it('continues the trace of the request that logged the food', async () => {
+      const foodId = await insertFood('04006381333962', 0);
+      // As the diary sends it: the context of its create span
+      const traceId = randomBytes(16).toString('hex');
+      const createSpanId = randomBytes(8).toString('hex');
+      const traced = event(foodId);
+      const untraced = event(foodId);
+      await kafka.publish([
+        {
+          key: foodId,
+          value: encoded(traced),
+          headers: { traceparent: `00-${traceId}-${createSpanId}-01` },
+        },
+        { key: foodId, value: encoded(untraced) },
+      ]);
+      await processedEventually(untraced.eventId);
+
+      const processSpans = telemetry
+        .spans()
+        .filter(
+          (span) =>
+            span.name === 'process diary.food-logged' &&
+            span.attributes['messaging.kafka.message.key'] === foodId,
+        );
+      expect(processSpans).toHaveLength(2);
+      const [child, root] = processSpans;
+      expect(child.kind).toBe(SpanKind.CONSUMER);
+      expect(child.spanContext().traceId).toBe(traceId);
+      expect(child.parentSpanContext?.spanId).toBe(createSpanId);
+      expect(child.attributes['fitadel.event.outcome']).toBe('counted');
+      expect(child.attributes['messaging.consumer.group.name']).toBe('catalog');
+      // Without trace headers: a trace of its own
+      expect(root.parentSpanContext).toBeUndefined();
+      expect(root.spanContext().traceId).not.toBe(traceId);
+    });
 
     it('counts each event once, even when it arrives twice', async () => {
       const foodId = await insertFood('04006381333931', 0);
