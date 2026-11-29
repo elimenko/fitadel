@@ -1323,6 +1323,11 @@ describe('service', () => {
           expect(await outbox(foodId)).toEqual([
             { id: expect.any(String), published_at: null },
           ]);
+          // The backlog, as the gauges report it
+          const [unsent] = await telemetry.points('outbox.events.unpublished');
+          const [oldest] = await telemetry.points('outbox.events.oldest_age');
+          expect(unsent.value).toBeGreaterThanOrEqual(1);
+          expect(oldest.value).toBeGreaterThan(5);
         } finally {
           await kafka.startBroker();
         }
@@ -1333,6 +1338,8 @@ describe('service', () => {
         );
         expect(received).toHaveLength(1);
         expect((await outbox(foodId))[0].published_at).not.toBeNull();
+        const [unsent] = await telemetry.points('outbox.events.unpublished');
+        expect(unsent.value).toBe(0);
       });
     });
   });

@@ -127,8 +127,13 @@ requests publish nothing.
 - **Off switch:** `EVENTS_ENABLED=false` (the default when unset) records nothing and
   starts no relay or Kafka client. Events only feed hints, so the diary works the same.
 
-Health checks don't involve Kafka. Unsent events, to see a backlog:
-`SELECT count(*), min(created_at) FROM outbox_event WHERE published_at IS NULL;`
+Health checks don't involve Kafka. The backlog, read from the table whenever metrics are
+collected (so it stays true when the relay is stuck):
+
+| Metric (Prometheus)                | What it shows                               |
+| ---------------------------------- | ------------------------------------------- |
+| `outbox_events_unpublished`        | events recorded but not sent to Kafka yet   |
+| `outbox_events_oldest_age_seconds` | how long the oldest unsent event has waited |
 
 ## Running it
 
