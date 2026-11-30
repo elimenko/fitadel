@@ -1,6 +1,6 @@
 # Roadmap
 
-Fitadel is built in phases. Phases 0–5 make up the MVP.
+Fitadel is built in phases. Phases 0–8 make up the MVP.
 UI/UX is designed mobile-first on every platform.
 
 ## MVP
@@ -35,15 +35,44 @@ UI/UX is designed mobile-first on every platform.
 - [x] Event-driven integration between services (Kafka)
 - [x] Distributed tracing across services and Kafka; dashboards and alert rules
 
-### Phase 4: Web
+### Phase 4: Spec-driven development
+
+- [ ] Spec-driven development with OpenSpec: every change starts as a proposal with
+      specs, a design and tasks, and the specs stay current as the system changes
+- [ ] Agent guardrails: hooks, review and verification agents, security checklists
+
+### Phase 5: Web
 
 - [ ] Design system (tokens, components), wireframes and example pages; shared by the
       web, Android and the sign-in screens
 - [ ] Module Federation shell and micro-frontends
 - [ ] English and Russian localization
-- [ ] Infrastructure as code on AWS (Terraform)
 
-### Phase 5: Android
+### Phase 6: Infrastructure as code
+
+- [ ] AWS account with guardrails: single sign-on, budgets
+- [ ] Terraform: remote state, modules, plans on pull requests
+- [ ] Deployments from GitHub Actions to AWS through OpenID Connect, with no stored keys
+- [ ] Cloud environment: network, PostgreSQL, Kafka, the services and the web apps
+- [ ] Continuous delivery on merge; running cost and teardown documented
+- [ ] Monitoring and alerting for the cloud environment: the Phase 3 SLO alerts, with
+      real notifications
+- [ ] Backups with a tested restore
+- [ ] Portable by design: open standards and a thin AWS-specific layer, so the stack
+      can move to another cloud if AWS costs too much to run
+
+### Phase 7: AI assistant
+
+- [ ] Model access: users bring their own Anthropic or OpenAI key, or use the app's key
+      within per-user limits
+- [ ] Generic foods from USDA FoodData Central, with translated names
+- [ ] The assistant proposes diary entries; the user confirms them.
+      The app stays the system of record.
+- [ ] Assistant screen in the web app: describe a meal, then review and confirm the
+      proposed entries
+- [ ] Evaluations: meal descriptions with the expected entries, to measure accuracy
+
+### Phase 8: Android
 
 - [ ] React Native app sharing domain libraries with the web
 - [ ] Barcode scanning with the camera
@@ -51,21 +80,40 @@ UI/UX is designed mobile-first on every platform.
 
 ## After the MVP
 
-### Phase 6: AI assistant
+### Phase 9: AI software factory
 
-- [ ] Bring-your-own-key support for Anthropic and OpenAI
-- [ ] Generic foods from USDA FoodData Central, with translated names
-- [ ] The assistant proposes diary entries; the user confirms them.
-      The app stays the system of record.
+- [ ] "Report a problem" in the web and Android apps
+- [ ] Reports become GitHub issues; a triage agent classifies them
+- [ ] An agent implements approved issues and opens a pull request
+- [ ] A person approves the merge; continuous delivery deploys it
+- [ ] Notifications and approvals through a Telegram bot
 
-### Phase 7: Wearables and engagement
+### Phase 10: AI development tools
+
+- [ ] Superpowers skills on top of the OpenSpec workflow
+- [ ] Codebase knowledge graph (Graphify), measured against plain search
+- [ ] AI pipelines in Dagu, compared with GitHub Actions
+
+### Phase 11: Wearables and engagement
 
 - [ ] Activity sync via Android Health Connect (Garmin, Oura)
 - [ ] Activity-adjusted calorie budget
 - [ ] Push notifications and progress charts
 
-### Phase 8: Production
+### Phase 12: Kubernetes and production hardening
 
-- [ ] Kubernetes on AWS (EKS), continuous delivery
-- [ ] Production monitoring and alerting (SLOs, notifications)
+- [ ] Kubernetes on AWS (EKS)
 - [ ] Security hardening, cost controls
+
+## Phase numbers
+
+The phases were renumbered on 2026-11-30. Documents written before then, such as
+ADRs 0009, 0010 and 0013, use the old numbers:
+
+| Old                                 | New                                     |
+| ----------------------------------- | --------------------------------------- |
+| 4: Web, with infrastructure as code | 5: Web and 6: Infrastructure as code    |
+| 5: Android                          | 8: Android                              |
+| 6: AI assistant                     | 7: AI assistant                         |
+| 7: Wearables and engagement         | 11: Wearables and engagement            |
+| 8: Production                       | 12: Kubernetes and production hardening |
