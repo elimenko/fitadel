@@ -6,8 +6,8 @@
 --   diary_reader    reads rows only; for people inspecting data (SQL clients)
 --
 -- diary_reader sees every table by default, like the catalog: the diary holds no secrets.
--- Diaries are personal (possibly health) data, though: in production, people get no
--- standing access (Phase 8).
+-- Diaries are personal (possibly health) data, though: in the cloud, where other people's
+-- diaries live, people get no standing access (Phase 6).
 
 -- Postgres has no CREATE ROLE IF NOT EXISTS: build the statement, then \gexec runs it
 SELECT format('CREATE ROLE diary_migrator LOGIN PASSWORD %L', :'migrator_password')
