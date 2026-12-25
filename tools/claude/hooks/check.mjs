@@ -1,11 +1,12 @@
-// Stop: before Claude hands the turn back, lints and typechecks the projects that
-// uncommitted changes affect. A failure keeps Claude working on it; after 3 failed
-// attempts in a row it stops and leaves the failure to the user (the retry cap).
+// Stop: before Claude hands the turn back, formats the changed files, then lints and
+// typechecks the projects they affect. A failure keeps Claude working on it; after 3
+// failed attempts in a row it stops and leaves the failure to the user (the retry cap).
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { readInput, refuse, root } from './input.mjs';
+import { formatFile } from './prettier-file.mjs';
 
 const MAX_ATTEMPTS = 3;
 const { session_id: session = 'unknown' } = await readInput();
@@ -23,6 +24,10 @@ const files = [
   ]),
 ].filter((file) => existsSync(join(root, file)));
 if (files.length === 0) process.exit(0);
+
+// Edits made through the shell (sed, redirects, scripts) never reach the PostToolUse
+// formatter, so every changed file is formatted here, before lint looks at it
+for (const file of files) await formatFile(file);
 
 // The files go on stdin: a long list could pass Windows' command-line limit.
 // pnpm is a .cmd file on Windows, which only a shell can start.
