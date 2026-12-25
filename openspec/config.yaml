@@ -24,6 +24,8 @@ rules:
     - A group that changes behavior includes its tests.
     - The last group runs `pnpm nx affected -t lint test build`, `openspec validate --strict`
       and `node tools/docs/check-mermaid.mjs`.
+    - The last group's final task asks the change-reviewer subagent to review the change,
+      next to `openspec-verify-change`, and fixes or records every finding.
 
 operations:
   apply:
