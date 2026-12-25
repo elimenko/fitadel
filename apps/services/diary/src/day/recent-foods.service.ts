@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma, type Meal } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
-import { DEFAULT_RECENT_FOODS, type Entry } from './day.dto';
+import { DEFAULT_FOODS_LIMIT, type Entry } from './day.dto';
 import { toEntry } from './entry.service';
 
 export interface RecentFoodsQuery {
@@ -22,7 +22,7 @@ export class RecentFoodsService {
 
   async list(
     userId: string,
-    { meal, limit = DEFAULT_RECENT_FOODS }: RecentFoodsQuery = {},
+    { meal, limit = DEFAULT_FOODS_LIMIT }: RecentFoodsQuery = {},
   ): Promise<Entry[]> {
     // The CASE groups manual entries by name and food entries by id alone: a food
     // entry's name is the food's name when it was logged, which can change.

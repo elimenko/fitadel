@@ -151,21 +151,24 @@ export class CopiedEntriesDto extends createZodDto(
   }),
 ) {}
 
-export const DEFAULT_RECENT_FOODS = 20;
-export const MAX_RECENT_FOODS = 50;
+/** How many foods a list of foods (recent, frequent) answers */
+export const DEFAULT_FOODS_LIMIT = 20;
+export const MAX_FOODS_LIMIT = 50;
+
+const FoodsLimitSchema = z.coerce
+  .number()
+  .int()
+  .min(1)
+  .max(MAX_FOODS_LIMIT)
+  .default(DEFAULT_FOODS_LIMIT)
+  .describe('How many foods at most');
 
 export class RecentFoodsQueryDto extends createZodDto(
   z.object({
     meal: MealSchema.optional().describe(
       'Only foods logged in this meal, each with its latest entry in it',
     ),
-    limit: z.coerce
-      .number()
-      .int()
-      .min(1)
-      .max(MAX_RECENT_FOODS)
-      .default(DEFAULT_RECENT_FOODS)
-      .describe('How many foods at most'),
+    limit: FoodsLimitSchema,
   }),
 ) {}
 
@@ -194,13 +197,7 @@ export class FrequentFoodsQueryDto extends createZodDto(
     meal: MealSchema.optional().describe(
       "Count only this meal's entries; each food comes with its latest entry in it",
     ),
-    limit: z.coerce
-      .number()
-      .int()
-      .min(1)
-      .max(MAX_RECENT_FOODS)
-      .default(DEFAULT_RECENT_FOODS)
-      .describe('How many foods at most'),
+    limit: FoodsLimitSchema,
   }),
 ) {}
 

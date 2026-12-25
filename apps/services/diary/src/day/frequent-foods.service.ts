@@ -3,7 +3,7 @@ import { Prisma, type Meal } from '../generated/prisma/client';
 import { fromDbDate } from '../calendar-date';
 import { PrismaService } from '../prisma/prisma.service';
 import {
-  DEFAULT_RECENT_FOODS,
+  DEFAULT_FOODS_LIMIT,
   FREQUENT_FOODS_MIN_DAYS,
   FREQUENT_FOODS_WINDOW_DAYS,
   type Entry,
@@ -40,7 +40,7 @@ export class FrequentFoodsService {
 
   async list(
     userId: string,
-    { date, meal, limit = DEFAULT_RECENT_FOODS }: FrequentFoodsQuery,
+    { date, meal, limit = DEFAULT_FOODS_LIMIT }: FrequentFoodsQuery,
   ): Promise<FrequentFood[]> {
     // count(DISTINCT date): more entries of a food on one date, in any meals, count it
     // once. array_agg(...)[1] is the entry with the latest date, then the latest id
