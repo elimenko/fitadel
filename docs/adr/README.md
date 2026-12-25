@@ -32,3 +32,4 @@ Write it before significant work depends on the decision, not after the fact.
 | [0011](0011-grpc-between-services.md)                   | Use gRPC for synchronous calls between services                   | Accepted |
 | [0012](0012-kafka-events-with-outbox.md)                | Use Kafka with a transactional outbox for events between services | Accepted |
 | [0013](0013-monitoring-with-slos-and-alerts-as-code.md) | Monitor with OpenTelemetry and SLO burn-rate alerts kept as code  | Accepted |
+| [0014](0014-spec-driven-development-with-openspec.md)   | Use spec-driven development with OpenSpec                         | Accepted |
