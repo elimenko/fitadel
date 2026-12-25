@@ -11,7 +11,6 @@ context: |
 rules:
   proposal:
     - Name the roadmap item the change delivers, if any.
-    - Keep a change to about 30 tasks; split a larger one into several changes.
     - List under "Assumptions" every choice made while writing the change that the user
       didn't state, each pointing to the requirement or decision it affects.
   design:
@@ -20,6 +19,8 @@ rules:
       repeating its rationale. The user approves an ADR's text before it is committed.
     - Risks / Trade-offs covers cost, failure modes and scaling; security has its own section.
   tasks:
+    - At most about 30 tasks. A change that needs more is too big; propose to the user how
+      to split it into several changes instead of writing the tasks.
     - Each numbered task group is one commit (Conventional Commits, scope = Nx project).
     - A group that changes behavior includes its tests.
     - The last group runs `pnpm nx affected -t lint test build`, `openspec validate --strict`
@@ -31,6 +32,9 @@ operations:
   apply:
     guidance:
       - Commit after each completed task group, not per task.
+      - When a check still fails after 3 attempts to fix the same failure, stop and report
+        to the user what fails, what was tried and what you suspect, instead of trying
+        again.
   archive:
     guidance:
       - Tick the roadmap item in docs/roadmap.md when its last change is archived.
