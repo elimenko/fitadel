@@ -6,6 +6,7 @@ import { IdempotencyModule } from '../idempotency/idempotency.module';
 import { PrismaModule } from '../prisma/prisma.module';
 import { DayController, EntryController } from './day.controller';
 import { EntryService } from './entry.service';
+import { FrequentFoodsService } from './frequent-foods.service';
 import { RecentFoodsController } from './recent-foods.controller';
 import { RecentFoodsService } from './recent-foods.service';
 
@@ -18,6 +19,6 @@ import { RecentFoodsService } from './recent-foods.service';
     EventsModule,
   ],
   controllers: [DayController, EntryController, RecentFoodsController],
-  providers: [EntryService, RecentFoodsService],
+  providers: [EntryService, RecentFoodsService, FrequentFoodsService],
 })
 export class DayModule {}
