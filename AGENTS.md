@@ -25,6 +25,8 @@ versioned files, commit messages or pull requests.
 - `apps/web/*`, `apps/mobile`, `apps/services/*`: deployable applications
 - `libs/<domain>/<lib>`: libraries grouped by domain; cross-domain code in `libs/shared`
 - `docs/adr`: architecture decision records; `docs/roadmap.md`: phases
+- `docs/architecture`: architecture docs; `overview.md` is the system diagram that changes
+  start from (`architecture-diagrams` skill)
 
 ## Conventions
 
