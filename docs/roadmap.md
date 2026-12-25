@@ -37,9 +37,9 @@ UI/UX is designed mobile-first on every platform.
 
 ### Phase 4: Spec-driven development
 
-- [ ] Spec-driven development with OpenSpec: every change starts as a proposal with
+- [x] Spec-driven development with OpenSpec: every change starts as a proposal with
       specs, a design and tasks, and the specs stay current as the system changes
-- [ ] Agent guardrails: hooks, review and verification agents, security checklists
+- [x] Agent guardrails: hooks, review and verification agents, security checklists
 
 ### Phase 5: Web
 
