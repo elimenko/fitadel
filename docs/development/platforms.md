@@ -60,3 +60,5 @@ only what's specific to one OS.
 | `apps/services/catalog/src/catalog.integration.ts` | The SIGTERM shutdown test is skipped on Windows                                                           |
 | `.gitattributes`                                   | LF everywhere, CRLF for Windows scripts                                                                   |
 | `.claude/skills/openspec*`                         | Symlinks (see Windows set-up)                                                                             |
+| `tools/claude/hooks/check.mjs`                     | Starts `pnpm` through a shell on Windows, where it is a `.cmd` file                                       |
+| `.claude/settings.json` (hooks)                    | Commands are run by a shell: Git Bash on Windows expands `$CLAUDE_PROJECT_DIR`                            |
