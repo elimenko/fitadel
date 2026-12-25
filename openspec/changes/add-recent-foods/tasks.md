@@ -34,9 +34,9 @@
 
 ## 3. Checks
 
-- [ ] 3.1 Run `pnpm nx affected -t lint test typecheck build`,
+- [x] 3.1 Run `pnpm nx affected -t lint test typecheck build`,
       `pnpm nx run diary:integration`, `pnpm exec openspec validate add-recent-foods --strict`,
       `node tools/docs/check-mermaid.mjs` and `pnpm exec prettier --check .`. Verify: all
       pass.
-- [ ] 3.2 Run `openspec-verify-change add-recent-foods` and fix or record every finding.
+- [x] 3.2 Run `openspec-verify-change add-recent-foods` and fix or record every finding.
       Verify: no unresolved critical findings.
