@@ -38,6 +38,8 @@ versioned files, commit messages or pull requests.
   Rspack for web.
 - Dependencies with install scripts must be reviewed and approved in
   `pnpm-workspace.yaml` (`allowBuilds`).
+- A change that behaves differently on macOS, Windows or Linux updates
+  `docs/development/platforms.md` in the same change (`platform-notes` skill).
 
 ## Changes with OpenSpec
 
