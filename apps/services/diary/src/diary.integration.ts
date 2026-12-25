@@ -1109,6 +1109,20 @@ describe('service', () => {
         expect(await listed()).toEqual([dinnerEggs.id]);
       });
 
+      it('has no time window: an entry logged two years ago is listed', async () => {
+        // uuidv7 with a shift: the id, which orders the list, says two years ago
+        await query(
+          urls.app,
+          `INSERT INTO diary_entry (id, user_id, date, meal, name, kcal, updated_at)
+           VALUES (uuidv7(interval '-2 years'), '${user}', DATE '2024-12-25',
+             'lunch', 'Christmas pierogi', 600, now())`,
+        );
+        const entries = await recent.list(user);
+        expect(entries.map((entry) => entry.name)).toEqual([
+          'Christmas pierogi',
+        ]);
+      });
+
       it('leaves out foods never logged in that meal', async () => {
         await logFood('2026-11-16', BANANA, 100, 'snack');
         expect(await listed({ meal: 'breakfast' })).toEqual([]);
