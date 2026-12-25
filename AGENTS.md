@@ -45,6 +45,20 @@ versioned files, commit messages or pull requests.
 - A change that behaves differently on macOS, Windows or Linux updates
   `docs/development/platforms.md` in the same change (`platform-notes` skill).
 
+## Claude Code hooks
+
+`.claude/settings.json` runs the scripts in `tools/claude/hooks`:
+
+- before a tool call (`guard.mjs`): refuses edits to `.env` files and accepted ADRs (only
+  their Status line may change, to supersede them), and staging `.env` files or the
+  local learning folder with git;
+- after an edit (`format.mjs`): formats the file with Prettier;
+- at the end of a turn (`check.mjs`): lints and typechecks the projects uncommitted
+  changes affect, and keeps the turn going while that fails, for up to 3 attempts.
+
+Changes made through the shell (`sed -i`, redirects) aren't seen by the hooks; the rules
+still apply to them.
+
 ## Changes with OpenSpec
 
 Changes to behavior go through OpenSpec ([ADR-0014](docs/adr/0014-spec-driven-development-with-openspec.md)):
