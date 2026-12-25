@@ -1114,6 +1114,88 @@ describe('service', () => {
         expect(await listed({ meal: 'breakfast' })).toEqual([]);
       });
 
+      describe('GET /v1/recent-foods', () => {
+        const get = (query = '', asUser = user) =>
+          api(asUser, 'GET', `/v1/recent-foods${query}`);
+
+        it('answers the 20 most recent foods by default, at most 50 when asked', async () => {
+          for (let n = 1; n <= 25; n++) await logManual(`Meal ${n}`, 100 + n);
+
+          const response = await get();
+          expect(response.status).toBe(200);
+          const { entries } = (await response.json()) as { entries: Entry[] };
+          expect(entries.map((entry) => entry.name)).toEqual(
+            Array.from({ length: 20 }, (_, i) => `Meal ${25 - i}`),
+          );
+
+          const all = (await (await get('?limit=50')).json()) as {
+            entries: Entry[];
+          };
+          expect(all.entries).toHaveLength(25);
+        });
+
+        it('rejects a limit outside 1 to 50 and an unknown meal', async () => {
+          for (const query of ['?limit=0', '?limit=51', '?limit=two']) {
+            expect((await get(query)).status).toBe(400);
+          }
+          const brunch = await get('?meal=brunch');
+          expect(brunch.status).toBe(400);
+          const problem = (await brunch.json()) as ProblemDetails;
+          expect(JSON.stringify(problem)).toMatch(
+            /breakfast.*lunch.*dinner.*snack/,
+          );
+        });
+
+        it('filters by meal', async () => {
+          await logFood('2026-11-16', BANANA, 100, 'snack');
+          const eggs = await logFood('2026-11-16', EGGS);
+          const { entries } = (await (await get('?meal=breakfast')).json()) as {
+            entries: Entry[];
+          };
+          expect(entries.map((entry) => entry.id)).toEqual([eggs.id]);
+        });
+
+        it('refuses a request without an access token', async () => {
+          const response = await fetch(`${await app.getUrl()}/v1/recent-foods`);
+          expect(response.status).toBe(401);
+        });
+
+        it('logs an item again by copying its entry, which moves the food to the top', async () => {
+          const oatmeal = await logFood('2026-11-16', OATS, 80);
+          await logFood('2026-11-17', BANANA);
+
+          const [, item] = (
+            (await (await get()).json()) as { entries: Entry[] }
+          ).entries;
+          expect(item.id).toBe(oatmeal.id);
+
+          const copied = await api(
+            user,
+            'POST',
+            '/v1/days/2026-11-18/entries/copies',
+            { entryIds: [item.id], meal: 'breakfast' },
+          );
+          expect(copied.status).toBe(201);
+          const {
+            entries: [copy],
+          } = (await copied.json()) as { entries: Entry[] };
+          expect(copy).toEqual({
+            ...oatmeal,
+            id: expect.any(String),
+            date: '2026-11-18',
+          });
+
+          const { entries } = (await (await get()).json()) as {
+            entries: Entry[];
+          };
+          expect(entries.map((entry) => entry.id)).toEqual([
+            copy.id,
+            expect.any(String),
+          ]);
+          expect(entries[1].name).toBe('Banana');
+        });
+      });
+
       it('answers within 50 ms for a user with 10,000 entries', async () => {
         // About three years of logging: 300 distinct catalog foods and 50 manual names,
         // spread over the meals. Inserted directly, in one statement.

@@ -62,6 +62,7 @@ dinner, snack). It stores its values for the whole entry, and an unknown macro i
 | `GET /v1/entries/{id}`                | one entry                                                                    |
 | `PUT /v1/entries/{id}`                | replace it; a new `date` or `meal` moves it; a new `foodId` copies that food |
 | `DELETE /v1/entries/{id}`             | delete it                                                                    |
+| `GET /v1/recent-foods?meal=&limit=`   | recently logged foods, newest first, to log again                            |
 
 The day view adds up the day's entries when it is read. `remaining` is the targets of
 the goal in effect minus the totals, negative when over, and `null` without a goal.
@@ -75,6 +76,20 @@ in the path: into `meal` if given, otherwise each into its own meal. A copy has 
 values of its source, and a food entry keeps its copy of the food, so copying never
 calls the catalog. It is all or nothing: if any id isn't one of the user's entries, the
 answer is `422` with those ids, and nothing is copied.
+
+### Recent foods
+
+`GET /v1/recent-foods` lists the foods the user logged recently, newest first, each as
+its latest entry. A catalog food is the same food by its id, whatever the amount; a
+manual entry by its exact name (case included), and one without a name isn't listed.
+Recency is when an entry was logged, not its day: logging yesterday's dinner today puts
+it first, and editing an entry doesn't move it. `meal` narrows the list to that meal's
+entries; `limit` is 1 to 50, 20 by default. There's no time window.
+
+To log one again, copy its entry (`POST /v1/days/{date}/entries/copies` with its `id`):
+the new entry has the same amount and values, and moves that food to the top. The list
+is read from the entries each time, so nothing else needs updating when entries change
+([spec](../../../openspec/specs/diary/recent-foods/spec.md)).
 
 ### Retries: `Idempotency-Key`
 

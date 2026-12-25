@@ -151,6 +151,35 @@ export class CopiedEntriesDto extends createZodDto(
   }),
 ) {}
 
+export const DEFAULT_RECENT_FOODS = 20;
+export const MAX_RECENT_FOODS = 50;
+
+export class RecentFoodsQueryDto extends createZodDto(
+  z.object({
+    meal: MealSchema.optional().describe(
+      'Only foods logged in this meal, each with its latest entry in it',
+    ),
+    limit: z.coerce
+      .number()
+      .int()
+      .min(1)
+      .max(MAX_RECENT_FOODS)
+      .default(DEFAULT_RECENT_FOODS)
+      .describe('How many foods at most'),
+  }),
+) {}
+
+export class RecentFoodsDto extends createZodDto(
+  z.object({
+    entries: z
+      .array(EntrySchema)
+      .describe(
+        'The latest entry of each food, newest first. Copy one with ' +
+          'POST /v1/days/{date}/entries/copies to log that food again.',
+      ),
+  }),
+) {}
+
 const NutrientsSchema = z.object({
   kcal: z.number(),
   proteinG: z.number(),

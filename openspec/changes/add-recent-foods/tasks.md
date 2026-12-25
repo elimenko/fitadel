@@ -17,17 +17,17 @@
 
 ## 2. `GET /v1/recent-foods` endpoint
 
-- [ ] 2.1 Add `RecentFoodsController` (`@Controller({ path: 'recent-foods', version: '1' })`)
+- [x] 2.1 Add `RecentFoodsController` (`@Controller({ path: 'recent-foods', version: '1' })`)
       with a query DTO: optional `meal` (the diary's meals) and optional `limit` (integer
       1–50, default 20); the response `RecentFoodsDto` = `{ entries: EntryDto[] }`; bearer
       auth and the 400/401 problem responses like the other diary routes. Verify:
       `pnpm nx typecheck diary` and `pnpm nx lint diary` pass.
-- [ ] 2.2 Integration tests over HTTP for the "Limit", "Logging a recent food again" and
+- [x] 2.2 Integration tests over HTTP for the "Limit", "Logging a recent food again" and
       "Signed-in users only" requirements: default 20 of 25 foods, limit 51 and meal
       "brunch" rejected with 400, no token rejected with 401, an item's entry id copied
       with the copy endpoint moves that food to the top. Verify:
       `pnpm nx run diary:integration` passes.
-- [ ] 2.3 Regenerate the OpenAPI document (`pnpm nx run diary:openapi`) and add the route
+- [x] 2.3 Regenerate the OpenAPI document (`pnpm nx run diary:openapi`) and add the route
       to the API table in `apps/services/diary/README.md`, with a short "Recent foods"
       section on what counts as the same food and how to log one again. Verify: a second
       run of `diary:openapi` leaves `openapi.json` unchanged, as CI checks.
