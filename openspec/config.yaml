@@ -1,4 +1,4 @@
-schema: spec-driven
+schema: fitadel
 skillsScope: project
 
 # Facts an agent can't infer from the code. Conventions, commands and boundaries live
@@ -20,7 +20,8 @@ rules:
   tasks:
     - Each numbered task group is one commit (Conventional Commits, scope = Nx project).
     - A group that changes behavior includes its tests.
-    - The last group runs `pnpm nx affected -t lint test build` and `openspec validate --strict`.
+    - The last group runs `pnpm nx affected -t lint test build`, `openspec validate --strict`
+      and `node tools/docs/check-mermaid.mjs`.
 
 operations:
   apply:
@@ -29,3 +30,5 @@ operations:
   archive:
     guidance:
       - Tick the roadmap item in docs/roadmap.md when its last change is archived.
+      - If the change added, changed or removed components or connections, update the
+        diagram in docs/architecture/overview.md to the new state.
