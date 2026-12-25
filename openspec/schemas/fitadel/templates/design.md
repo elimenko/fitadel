@@ -20,6 +20,10 @@
 
 <!-- Key design decisions with rationale and alternatives considered -->
 
+## Security
+
+<!-- Each area of docs/security/checklist.md: how the change meets it, or "not applicable" and why -->
+
 ## Risks / Trade-offs
 
 <!-- Known risks and trade-offs -->

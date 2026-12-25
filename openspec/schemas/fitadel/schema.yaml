@@ -218,6 +218,9 @@ artifacts:
         the screens in prototype.md instead of describing them again.
       - **Goals / Non-Goals**: What this design achieves and explicitly excludes. Don't restate the proposal's scope - add only design-level boundaries.
       - **Decisions**: Key technical choices with rationale (why X over Y?). Include alternatives considered for each decision.
+      - **Security**: Go through every area of docs/security/checklist.md. For each,
+        one line: how the change meets it, or "not applicable" and why. Name the test
+        that proves access control when the change reads or writes a user's data.
       - **Risks / Trade-offs**: Known limitations, things that could go wrong. Format: [Risk] → Mitigation
       - **Migration Plan**: Steps to deploy, rollback strategy (if applicable)
       - **Open Questions**: Unknowns that can safely be answered later without
