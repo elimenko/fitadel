@@ -325,7 +325,8 @@ function storedSnapshot(row: DiaryEntry): Snapshot | null {
 const decimal = (value: DiaryEntry['proteinG']) =>
   value === null ? null : value.toNumber();
 
-function toEntry(row: DiaryEntry): Entry {
+/** A row as the API shows an entry */
+export function toEntry(row: DiaryEntry): Entry {
   const snapshot = storedSnapshot(row);
   return {
     id: row.id,

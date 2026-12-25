@@ -2,16 +2,16 @@
 
 ## 1. Recent foods query in the diary
 
-- [ ] 1.1 Add `RecentFoodsService` in `apps/services/diary/src/day/` (registered in
+- [x] 1.1 Add `RecentFoodsService` in `apps/services/diary/src/day/` (registered in
       `DayModule`): the `DISTINCT ON` query from design.md as a bound `$queryRaw` that
       returns entry ids, then `findMany` by those ids, returned in the ids' order through
       the existing mapping to `Entry`. Verify: it compiles and `pnpm nx typecheck diary` passes.
-- [ ] 1.2 Integration tests in `diary.integration.ts` (`describe('recent foods')`), one per
+- [x] 1.2 Integration tests in `diary.integration.ts` (`describe('recent foods')`), one per
       scenario of the spec's "Recent foods list", "Distinct foods", "Recency is when an
       entry was logged" and "Filter by meal" requirements, calling the service against
       the test database. Verify: `pnpm nx run diary:integration` passes, and a test fails
       when the `CASE` in the query is removed.
-- [ ] 1.3 Measure the query on 10,000 entries of one user (a test that seeds them in one
+- [x] 1.3 Measure the query on 10,000 entries of one user (a test that seeds them in one
       `INSERT … SELECT generate_series`) and assert it answers in under 50 ms. Verify:
       the test passes; record the measured time in the commit message.
 

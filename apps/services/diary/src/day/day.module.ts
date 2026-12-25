@@ -6,6 +6,7 @@ import { IdempotencyModule } from '../idempotency/idempotency.module';
 import { PrismaModule } from '../prisma/prisma.module';
 import { DayController, EntryController } from './day.controller';
 import { EntryService } from './entry.service';
+import { RecentFoodsService } from './recent-foods.service';
 
 @Module({
   imports: [
@@ -16,6 +17,6 @@ import { EntryService } from './entry.service';
     EventsModule,
   ],
   controllers: [DayController, EntryController],
-  providers: [EntryService],
+  providers: [EntryService, RecentFoodsService],
 })
 export class DayModule {}
