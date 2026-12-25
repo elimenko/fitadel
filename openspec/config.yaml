@@ -15,7 +15,7 @@ rules:
   design:
     - Keep only decisions local to this change here. A decision that is expensive to
       reverse or spans changes gets an ADR (docs/adr, new-adr skill); link it instead of
-      repeating its rationale.
+      repeating its rationale. The user approves an ADR's text before it is committed.
     - Risks / Trade-offs covers cost, failure modes, scaling and security.
   tasks:
     - Each numbered task group is one commit (Conventional Commits, scope = Nx project).

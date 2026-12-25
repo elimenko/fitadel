@@ -34,8 +34,9 @@ Name the file `NNNN-<short-kebab-title>.md` and start from `template.md`.
 ## 4. Review before writing
 
 Show the full draft to the user and wait for approval. Write the file only after that.
-If the decision was already approved in a reviewed proposal (an OpenSpec change or a
-phase plan), write it directly; the user reviews it with the rest of that work.
+This holds even when the decision itself was already approved, for example in an
+OpenSpec change or a plan: the ADR's text is reviewed on its own, before it is
+committed and before any work relies on it.
 
 ## 5. Index
 
@@ -50,5 +51,4 @@ an accepted ADR allows: set the old ADR's Status to
 
 ## 7. Commit
 
-Propose `docs: add ADR-NNNN on <topic>` and commit once the user agrees, or with the
-rest of an approved change.
+Propose `docs: add ADR-NNNN on <topic>` and commit once the user agrees.

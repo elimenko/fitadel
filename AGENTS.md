@@ -38,6 +38,8 @@ versioned files, commit messages or pull requests.
   Rspack for web.
 - Dependencies with install scripts must be reviewed and approved in
   `pnpm-workspace.yaml` (`allowBuilds`).
+- An ADR is committed only after the user has approved its text, even when the
+  decision was agreed earlier.
 - A change that behaves differently on macOS, Windows or Linux updates
   `docs/development/platforms.md` in the same change (`platform-notes` skill).
 
