@@ -23,6 +23,9 @@ rules:
       to split it into several changes instead of writing the tasks.
     - Each numbered task group is one commit (Conventional Commits, scope = Nx project).
     - A group that changes behavior includes its tests.
+    - For each requirement whose rule lives in one expression of code (a condition, a
+      grouping, a boundary, a scope), the group names one mutation (a deliberate one-line
+      bug) and the test it must fail; its Verify runs them with the mutation-check skill.
     - The last group runs `pnpm nx affected -t lint test build`, `openspec validate --strict`
       and `node tools/docs/check-mermaid.mjs`.
     - The last group's final task asks the change-reviewer subagent to review the change,
