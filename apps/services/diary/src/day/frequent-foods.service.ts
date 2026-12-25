@@ -2,13 +2,13 @@ import { Injectable } from '@nestjs/common';
 import { Prisma, type Meal } from '../generated/prisma/client';
 import { fromDbDate } from '../calendar-date';
 import { PrismaService } from '../prisma/prisma.service';
-import { DEFAULT_RECENT_FOODS, type Entry } from './day.dto';
+import {
+  DEFAULT_RECENT_FOODS,
+  FREQUENT_FOODS_MIN_DAYS,
+  FREQUENT_FOODS_WINDOW_DAYS,
+  type Entry,
+} from './day.dto';
 import { toEntry } from './entry.service';
-
-/** The window counts the days ending on the requested date, both ends included */
-export const FREQUENT_FOODS_WINDOW_DAYS = 90;
-/** A food logged on fewer days in the window isn't listed */
-export const FREQUENT_FOODS_MIN_DAYS = 2;
 
 export interface FrequentFoodsQuery {
   /** The window's last day, a calendar date (YYYY-MM-DD) */
