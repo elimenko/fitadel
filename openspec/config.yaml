@@ -1,0 +1,31 @@
+schema: spec-driven
+skillsScope: project
+
+# Facts an agent can't infer from the code. Conventions, commands and boundaries live
+# in AGENTS.md: follow it, don't restate it here or in artifacts.
+context: |
+  Fitadel: a calorie tracker in an Nx monorepo (pnpm). AGENTS.md holds the conventions.
+  Architecture decision records are in docs/adr; architecture docs in docs/architecture.
+  The roadmap (docs/roadmap.md) orders the work in phases; a change delivers part of an item.
+
+rules:
+  proposal:
+    - Name the roadmap item the change delivers, if any.
+    - Keep a change to about 30 tasks; split a larger one into several changes.
+  design:
+    - Keep only decisions local to this change here. A decision that is expensive to
+      reverse or spans changes gets an ADR (docs/adr, new-adr skill); link it instead of
+      repeating its rationale.
+    - Risks / Trade-offs covers cost, failure modes, scaling and security.
+  tasks:
+    - Each numbered task group is one commit (Conventional Commits, scope = Nx project).
+    - A group that changes behavior includes its tests.
+    - The last group runs `pnpm nx affected -t lint test build` and `openspec validate --strict`.
+
+operations:
+  apply:
+    guidance:
+      - Commit after each completed task group, not per task.
+  archive:
+    guidance:
+      - Tick the roadmap item in docs/roadmap.md when its last change is archived.

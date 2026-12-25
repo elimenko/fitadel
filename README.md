@@ -89,7 +89,11 @@ with Git Bash):
 5. For each service: copy its `.env.example` to `.env`, then
    `pnpm nx run <service>:prisma migrate deploy`.
 6. Identity only: `pnpm nx run identity:generate-keys` (signing and cookie keys).
-7. Optional: import foods into the catalog ([catalog README](apps/services/catalog/README.md)),
+7. OpenSpec settings live per machine: `pnpm exec openspec config set telemetry.enabled false`,
+   then `pnpm exec openspec config profile` and pick the core workflows plus `verify`.
+   On Windows, `.claude/skills/openspec*` are symlinks: enable Developer Mode and
+   `git config core.symlinks true` before cloning.
+8. Optional: import foods into the catalog ([catalog README](apps/services/catalog/README.md)),
    register an account through identity's sign-in page, then
    `pnpm nx run fitadel-dev:login` ([fitadel-dev](tools/fitadel-dev/README.md)).
 
@@ -102,6 +106,9 @@ apps/
   services/   backend services
 libs/
   <domain>/   libraries grouped by domain (food, diary, ...), plus shared/
+openspec/
+  specs/      the system's behavior, one spec per capability
+  changes/    proposed and in-progress changes; archive/ keeps finished ones
 ```
 
 ## Data
