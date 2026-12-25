@@ -56,6 +56,8 @@ need no change.
 - `openspec/specs/` describes current behavior; a change carries deltas until archived.
 - Decisions local to a change go in its `design.md`; decisions that are expensive to
   reverse get an ADR, linked from the design.
+- A change's artifacts (proposal, specs, prototype, design, tasks) stay uncommitted until
+  the user has reviewed them; the same goes for later revisions of them.
 - Run the CLI through pnpm: `pnpm exec openspec <command>`.
 
 ## Boundaries
