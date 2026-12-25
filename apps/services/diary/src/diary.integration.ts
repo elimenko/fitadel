@@ -429,6 +429,11 @@ describe('service', () => {
     it('rejects dates that are not calendar dates, and invalid settings', async () => {
       expect((await putGoal('2026-02-30')).status).toBe(400);
       expect((await putGoal('15.11.2026')).status).toBe(400);
+      // PostgreSQL has no year 0: refused as a bad request, never sent to the database
+      expect((await putGoal('0000-01-01')).status).toBe(400);
+      expect(
+        (await api(user, 'GET', '/v1/goals/effective?date=0000-01-01')).status,
+      ).toBe(400);
       expect(
         (await api(user, 'GET', '/v1/goals/effective?date=tomorrow')).status,
       ).toBe(400);
@@ -676,6 +681,16 @@ describe('service', () => {
         (await api(user, 'POST', '/v1/days/2026-13-01/entries', breakfast))
           .status,
       ).toBe(400);
+      // PostgreSQL has no year 0: refused as a bad request, never sent to the database
+      for (const [method, path] of [
+        ['GET', '/v1/days/0000-01-01'],
+        ['POST', '/v1/days/0000-01-01/entries'],
+        ['GET', '/v1/frequent-foods?date=0000-01-01'],
+      ] as const) {
+        const body = method === 'POST' ? breakfast : undefined;
+        const { status } = await api(user, method, path, body);
+        expect({ method, path, status }).toEqual({ method, path, status: 400 });
+      }
       expect((await api(user, 'GET', '/v1/entries/not-an-id')).status).toBe(
         400,
       );
