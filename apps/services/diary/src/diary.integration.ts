@@ -1032,7 +1032,26 @@ describe('service', () => {
       });
 
       it("never lists another user's foods", async () => {
-        await logFood('2026-11-16', OATS);
+        const mine = await logFood('2026-11-16', OATS);
+        // Someone else logs the same food later, and another one: neither may take
+        // the place of the user's own entry
+        const other = randomUUID();
+        for (const foodId of [OATS, BANANA]) {
+          const response = await api(
+            other,
+            'POST',
+            '/v1/days/2026-11-17/entries',
+            {
+              kind: 'food',
+              meal: 'breakfast',
+              foodId,
+              amount: 100,
+            },
+          );
+          expect(response.status).toBe(201);
+        }
+
+        expect(await listed()).toEqual([mine.id]);
         expect(await listed({}, randomUUID())).toEqual([]);
       });
 
@@ -1047,6 +1066,15 @@ describe('service', () => {
         const entries = await recent.list(user);
         expect(entries.map((entry) => entry.id)).toEqual([later.id]);
         expect(entries[0].food?.amount).toBe(80);
+      });
+
+      it('lists a catalog food once even after the catalog renames it', async () => {
+        await logFood('2026-11-16', OATS);
+        // Entries keep the name the food had when they were logged
+        catalog.foods.set(OATS, food(OATS, 'Rolled oats'));
+        const later = await logFood('2026-11-17', OATS);
+
+        expect(await listed()).toEqual([later.id]);
       });
 
       it('lists manual entries once per exact name, case included', async () => {
@@ -1227,21 +1255,26 @@ describe('service', () => {
              now()
            FROM generate_series(1, 10000) AS i`,
         );
-        // The first call also prepares the query and warms the cache
-        await recent.list(user);
-
-        const runs = [];
-        for (let run = 0; run < 5; run++) {
-          const start = performance.now();
-          const entries = await recent.list(user, { meal: 'lunch' });
-          runs.push(performance.now() - start);
-          expect(entries).toHaveLength(20);
+        // Without a meal every entry is sorted: the slowest case. With one, a quarter.
+        for (const [label, meal] of [
+          ['all meals', undefined],
+          ['lunch', 'lunch'],
+        ] as const) {
+          // The first call also prepares the query and warms the cache
+          await recent.list(user, { meal });
+          const runs = [];
+          for (let run = 0; run < 5; run++) {
+            const start = performance.now();
+            const entries = await recent.list(user, { meal });
+            runs.push(performance.now() - start);
+            expect(entries).toHaveLength(20);
+          }
+          const median = runs.sort((a, b) => a - b)[2];
+          console.log(
+            `recent foods, 10,000 entries, ${label}: median ${median.toFixed(1)} ms`,
+          );
+          expect(median).toBeLessThan(50);
         }
-        const median = runs.sort((a, b) => a - b)[2];
-        console.log(
-          `recent foods, 10,000 entries: median ${median.toFixed(1)} ms`,
-        );
-        expect(median).toBeLessThan(50);
       });
     });
 
