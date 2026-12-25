@@ -40,11 +40,11 @@
 
 ## 3. Checks and review
 
-- [ ] 3.1 Run `pnpm nx affected -t lint test typecheck build`,
+- [x] 3.1 Run `pnpm nx affected -t lint test typecheck build`,
       `pnpm nx run diary:integration`,
       `pnpm exec openspec validate add-frequent-foods --strict`,
       `node tools/docs/check-mermaid.mjs` and `pnpm exec prettier --check .`. Verify: all
       pass.
-- [ ] 3.2 Run `openspec-verify-change add-frequent-foods` and ask the change-reviewer
+- [x] 3.2 Run `openspec-verify-change add-frequent-foods` and ask the change-reviewer
       subagent to review `add-frequent-foods`; fix or record every finding. Verify: no
       unresolved blocker or critical finding.
