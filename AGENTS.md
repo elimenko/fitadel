@@ -39,6 +39,19 @@ versioned files, commit messages or pull requests.
 - Dependencies with install scripts must be reviewed and approved in
   `pnpm-workspace.yaml` (`allowBuilds`).
 
+## Changes with OpenSpec
+
+Changes to behavior go through OpenSpec ([ADR-0014](docs/adr/0014-spec-driven-development-with-openspec.md)):
+`openspec-explore` → `openspec-propose` → review → `openspec-apply-change` →
+`openspec-verify-change` → `openspec-archive-change`. `openspec/config.yaml` holds the rules
+for writing artifacts. Fixes with no behavior change (typos, dependency bumps, tooling)
+need no change.
+
+- `openspec/specs/` describes current behavior; a change carries deltas until archived.
+- Decisions local to a change go in its `design.md`; decisions that are expensive to
+  reverse get an ADR, linked from the design.
+- Run the CLI through pnpm: `pnpm exec openspec <command>`.
+
 ## Boundaries
 
 - Never commit secrets (`.env`, keys, kubeconfigs, Terraform state). Commit `*.example`
