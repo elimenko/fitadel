@@ -1189,6 +1189,73 @@
         ],
         "tags": ["diary"]
       }
+    },
+    "/v1/recent-foods": {
+      "get": {
+        "operationId": "RecentFoodsController_list_v1",
+        "parameters": [
+          {
+            "name": "meal",
+            "required": false,
+            "in": "query",
+            "description": "Only foods logged in this meal, each with its latest entry in it",
+            "schema": {
+              "type": "string",
+              "enum": ["breakfast", "lunch", "dinner", "snack"]
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "How many foods at most",
+            "schema": {
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Your recently logged foods, newest first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecentFoodsDto_Output"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Unknown meal, or a limit outside 1 to 50",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetailsDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No access token, or an invalid or expired one",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetailsDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": ["diary"]
+      }
     }
   },
   "info": {
@@ -2864,6 +2931,143 @@
             "required": ["kind", "meal", "foodId", "amount", "date"]
           }
         ]
+      },
+      "RecentFoodsDto_Output": {
+        "type": "object",
+        "properties": {
+          "entries": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": ["manual", "food"]
+                },
+                "date": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+                  "description": "A calendar date, YYYY-MM-DD"
+                },
+                "meal": {
+                  "type": "string",
+                  "enum": ["breakfast", "lunch", "dinner", "snack"]
+                },
+                "name": {
+                  "description": "For a food entry, the food's name",
+                  "type": ["string", "null"]
+                },
+                "kcal": {
+                  "type": "number"
+                },
+                "proteinG": {
+                  "description": "Grams; null when unknown (not 0)",
+                  "type": ["number", "null"]
+                },
+                "fatG": {
+                  "description": "Grams; null when unknown (not 0)",
+                  "type": ["number", "null"]
+                },
+                "carbsG": {
+                  "description": "Grams; null when unknown (not 0)",
+                  "type": ["number", "null"]
+                },
+                "fiberG": {
+                  "description": "Grams; null when unknown (not 0)",
+                  "type": ["number", "null"]
+                },
+                "food": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "amount": {
+                          "type": "number",
+                          "description": "In the basis unit"
+                        },
+                        "basis": {
+                          "type": "string",
+                          "enum": ["g", "ml"]
+                        },
+                        "brand": {
+                          "type": ["string", "null"]
+                        },
+                        "per100": {
+                          "type": "object",
+                          "properties": {
+                            "kcal": {
+                              "type": "number"
+                            },
+                            "proteinG": {
+                              "description": "Grams; null when unknown (not 0)",
+                              "type": ["number", "null"]
+                            },
+                            "fatG": {
+                              "description": "Grams; null when unknown (not 0)",
+                              "type": ["number", "null"]
+                            },
+                            "carbsG": {
+                              "description": "Grams; null when unknown (not 0)",
+                              "type": ["number", "null"]
+                            },
+                            "fiberG": {
+                              "description": "Grams; null when unknown (not 0)",
+                              "type": ["number", "null"]
+                            }
+                          },
+                          "required": [
+                            "kcal",
+                            "proteinG",
+                            "fatG",
+                            "carbsG",
+                            "fiberG"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": ["id", "amount", "basis", "brand", "per100"],
+                      "additionalProperties": false,
+                      "description": "The food as it was when logged; later catalog changes leave it alone"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "Null for a manual entry"
+                }
+              },
+              "required": [
+                "id",
+                "kind",
+                "date",
+                "meal",
+                "name",
+                "kcal",
+                "proteinG",
+                "fatG",
+                "carbsG",
+                "fiberG",
+                "food"
+              ],
+              "additionalProperties": false,
+              "description": "Something the user ate, with values for the whole entry"
+            },
+            "description": "The latest entry of each food, newest first. Copy one with POST /v1/days/{date}/entries/copies to log that food again."
+          }
+        },
+        "required": ["entries"],
+        "additionalProperties": false
       }
     }
   }

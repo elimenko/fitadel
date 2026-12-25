@@ -1,11 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma, type Meal } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
-import type { Entry } from './day.dto';
+import { DEFAULT_RECENT_FOODS, type Entry } from './day.dto';
 import { toEntry } from './entry.service';
-
-export const DEFAULT_RECENT_FOODS = 20;
-export const MAX_RECENT_FOODS = 50;
 
 export interface RecentFoodsQuery {
   /** Only entries in this meal */
