@@ -37,7 +37,7 @@ sequenceDiagram
     G-->>C: 400
   else valid
     D->>P: per food in the 90-day window: days, latest date, latest entry id (one query)
-    P-->>D: up to 20 rows, most days first
+    P-->>D: up to limit rows (20 by default), most days first
     D->>P: those entries
     P-->>D: rows
     D-->>G: 200 foods (entry, days, lastLoggedOn), windowDays 90, minDays 2
