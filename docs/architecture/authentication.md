@@ -162,7 +162,7 @@ sequenceDiagram
     B->>G: sign in, consent
     G-->>B: 302 to /interaction/google/callback?code&state
     B->>I: GET callback (state cookie)
-    I->>I: state matches the cookie; delete the attempt (works once)
+    I->>I: state matches the cookie, then delete the attempt (works once)
     I->>G: POST /token with code and code_verifier
     G-->>I: ID token
     I->>I: verify signature, iss, aud, exp, nonce<br/>(iss, sub) → account: linked, new, or needs a link
