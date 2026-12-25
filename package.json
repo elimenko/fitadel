@@ -80,6 +80,7 @@
     "jest": "~30.5.2",
     "jest-environment-node": "~30.5.2",
     "jest-util": "~30.5.1",
+    "mermaid": "13.0.0",
     "nx": "24.0.0",
     "pino-pretty": "13.2.0",
     "prettier": "^3.8.1",

@@ -38,6 +38,8 @@ jobs:
       - uses: nrwl/nx-set-shas@e602fada7ad5987b0f7b1905e7a99ea1c661514c # v5.1.0
 
       - run: pnpm exec prettier --check .
+      - name: Check that Mermaid diagrams parse
+        run: node tools/docs/check-mermaid.mjs
       - run: pnpm nx sync:check
       - run: pnpm nx affected -t lint test typecheck build proto-breaking --output-style=static
 
