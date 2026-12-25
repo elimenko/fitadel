@@ -12,6 +12,8 @@ rules:
   proposal:
     - Name the roadmap item the change delivers, if any.
     - Keep a change to about 30 tasks; split a larger one into several changes.
+    - List under "Assumptions" every choice made while writing the change that the user
+      didn't state, each pointing to the requirement or decision it affects.
   design:
     - Keep only decisions local to this change here. A decision that is expensive to
       reverse or spans changes gets an ADR (docs/adr, new-adr skill); link it instead of
