@@ -6,6 +6,8 @@ import { z } from 'zod';
  */
 export const CalendarDateSchema = z.iso
   .date('Use a date like 2026-11-15')
+  // ISO 8601 has a year 0000, PostgreSQL's DATE doesn't: it would fail in the query
+  .refine((date) => !date.startsWith('0000-'), 'Use a year from 0001')
   .describe('A calendar date, YYYY-MM-DD');
 
 /** Postgres DATE values travel through Prisma as Dates at midnight UTC */
