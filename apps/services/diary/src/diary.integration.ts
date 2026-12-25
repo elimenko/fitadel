@@ -1528,6 +1528,121 @@ describe('service', () => {
         });
       });
 
+      describe('GET /v1/frequent-foods', () => {
+        interface FrequentFoods {
+          foods: { entry: Entry; days: number; lastLoggedOn: string }[];
+          windowDays: number;
+          minDays: number;
+        }
+        const get = (query: string, asUser = user) =>
+          api(asUser, 'GET', `/v1/frequent-foods${query}`);
+        const foods = async (query: string) => {
+          const response = await get(query);
+          expect(response.status).toBe(200);
+          return (await response.json()) as FrequentFoods;
+        };
+
+        it('answers the 20 first foods by default, at most 50 when asked, with the rule', async () => {
+          for (let n = 1; n <= 25; n++) {
+            await logManual('2026-12-01', `Meal ${n}`);
+            await logManual('2026-12-02', `Meal ${n}`);
+          }
+
+          const answer = await foods(`?date=${END}`);
+          expect(answer.windowDays).toBe(90);
+          expect(answer.minDays).toBe(2);
+          // Equal days and dates: the entry logged last first
+          expect(answer.foods.map((item) => item.entry.name)).toEqual(
+            Array.from({ length: 20 }, (_, i) => `Meal ${25 - i}`),
+          );
+          expect(answer.foods[0]).toMatchObject({
+            days: 2,
+            lastLoggedOn: '2026-12-02',
+          });
+
+          expect((await foods(`?date=${END}&limit=50`)).foods).toHaveLength(25);
+        });
+
+        it('states the rule for an empty list too', async () => {
+          expect(await foods(`?date=${END}`)).toEqual({
+            foods: [],
+            windowDays: 90,
+            minDays: 2,
+          });
+        });
+
+        it('rejects a missing or invalid date, a bad limit and an unknown meal', async () => {
+          for (const query of [
+            '',
+            '?date=2026-02-30',
+            '?date=25.12.2026',
+            `?date=${END}&limit=0`,
+            `?date=${END}&limit=51`,
+            `?date=${END}&limit=two`,
+          ]) {
+            expect({ query, status: (await get(query)).status }).toEqual({
+              query,
+              status: 400,
+            });
+          }
+          const brunch = await get(`?date=${END}&meal=brunch`);
+          expect(brunch.status).toBe(400);
+          const problem = (await brunch.json()) as ProblemDetails;
+          expect(JSON.stringify(problem)).toMatch(
+            /breakfast.*lunch.*dinner.*snack/,
+          );
+        });
+
+        it('filters by meal', async () => {
+          await logOn(OATS, ['2026-12-01', '2026-12-02'], 'lunch');
+          await logOn(BANANA, ['2026-12-01', '2026-12-02'], 'snack');
+
+          const answer = await foods(`?date=${END}&meal=lunch`);
+          expect(answer.foods.map((item) => item.entry.name)).toEqual([
+            'Oatmeal',
+          ]);
+        });
+
+        it('refuses a request without an access token', async () => {
+          const response = await fetch(
+            `${await app.getUrl()}/v1/frequent-foods?date=${END}`,
+          );
+          expect(response.status).toBe(401);
+        });
+
+        it("logs an item again by copying its entry, with the entry's amount and values", async () => {
+          await logFood('2026-12-01', OATS, { amount: 80 });
+          const latest = await logFood('2026-12-03', OATS, { amount: 50 });
+
+          const [item] = (await foods(`?date=${END}`)).foods;
+          expect(item.entry).toEqual(latest);
+
+          const copied = await api(
+            user,
+            'POST',
+            '/v1/days/2026-12-26/entries/copies',
+            { entryIds: [item.entry.id] },
+          );
+          expect(copied.status).toBe(201);
+          const {
+            entries: [copy],
+          } = (await copied.json()) as { entries: Entry[] };
+          expect(copy).toEqual({
+            ...latest,
+            id: expect.any(String),
+            date: '2026-12-26',
+          });
+
+          // Counted on the next day's window
+          const [next] = (await foods('?date=2026-12-26')).foods;
+          expect(next).toMatchObject({
+            days: 3,
+            lastLoggedOn: '2026-12-26',
+            entry: { id: copy.id },
+          });
+        });
+      });
+
       it('answers within 50 ms for a user with 10,000 entries', async () => {
         // About three years of logging, 10 entries a day from 2024-01-01 to 2026-09-26:
         // 50 catalog foods and 10 manual names, meals spread independently of foods.

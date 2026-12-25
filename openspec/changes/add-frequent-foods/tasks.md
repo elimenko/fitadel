@@ -22,17 +22,17 @@
 
 ## 2. `GET /v1/frequent-foods` endpoint
 
-- [ ] 2.1 Add `FrequentFoodsController` (path `frequent-foods`, version 1) with a query
+- [x] 2.1 Add `FrequentFoodsController` (path `frequent-foods`, version 1) with a query
       DTO: required `date` (`CalendarDateSchema`), optional `meal` and `limit` (as
       recent foods); the response `FrequentFoodsDto` is
       `{ foods: [{ entry, days, lastLoggedOn }], windowDays, minDays }`; bearer auth and
       the 400/401 problem responses. Verify: `pnpm nx typecheck diary` and
       `pnpm nx lint diary` pass.
-- [ ] 2.2 Integration tests over HTTP for "Counting window" (missing date, 2026-02-30),
+- [x] 2.2 Integration tests over HTTP for "Counting window" (missing date, 2026-02-30),
       "Filter by meal" (unknown meal names the allowed meals), "Limit", "Logging a
       frequent food again" and "Signed-in users only", plus the response's `windowDays`
       and `minDays`. Verify: `pnpm nx run diary:integration` passes.
-- [ ] 2.3 Regenerate the OpenAPI document (`diary:openapi`) and add the route to the API
+- [x] 2.3 Regenerate the OpenAPI document (`diary:openapi`) and add the route to the API
       table in `apps/services/diary/README.md`, with a short "Frequent foods" section:
       what counts, the window and the minimum, why a food may be missing (brand
       variants, below the minimum or the limit), and how to log one again. Verify: a

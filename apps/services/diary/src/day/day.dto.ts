@@ -180,6 +180,60 @@ export class RecentFoodsDto extends createZodDto(
   }),
 ) {}
 
+/** The window counts the days ending on the requested date, both ends included */
+export const FREQUENT_FOODS_WINDOW_DAYS = 90;
+/** A food logged on fewer days in the window isn't listed */
+export const FREQUENT_FOODS_MIN_DAYS = 2;
+
+export class FrequentFoodsQueryDto extends createZodDto(
+  z.object({
+    date: CalendarDateSchema.describe(
+      `The window's last day: the ${FREQUENT_FOODS_WINDOW_DAYS} days ending on it count, ` +
+        "and entries after it do not. Usually the client's today.",
+    ),
+    meal: MealSchema.optional().describe(
+      "Count only this meal's entries; each food comes with its latest entry in it",
+    ),
+    limit: z.coerce
+      .number()
+      .int()
+      .min(1)
+      .max(MAX_RECENT_FOODS)
+      .default(DEFAULT_RECENT_FOODS)
+      .describe('How many foods at most'),
+  }),
+) {}
+
+export class FrequentFoodsDto extends createZodDto(
+  z.object({
+    foods: z
+      .array(
+        z.object({
+          entry: EntrySchema.describe(
+            "The food's latest entry in the window. Copy it with " +
+              'POST /v1/days/{date}/entries/copies to log that food again.',
+          ),
+          days: z
+            .number()
+            .int()
+            .describe('Distinct days the food was logged on in the window'),
+          lastLoggedOn: CalendarDateSchema.describe('The latest of those days'),
+        }),
+      )
+      .describe(
+        'Most days first, then the latest day, then the entry logged last',
+      ),
+    windowDays: z
+      .number()
+      .int()
+      .describe('How many days, ending on the date asked, are counted'),
+    minDays: z
+      .number()
+      .int()
+      .describe('A food logged on fewer days in the window is not listed'),
+  }),
+) {}
+
 const NutrientsSchema = z.object({
   kcal: z.number(),
   proteinG: z.number(),

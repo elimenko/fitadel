@@ -54,15 +54,16 @@ dinner, snack). It stores its values for the whole entry, and an unknown macro i
 - **manual** (`{ kind: 'manual', meal, kcal, … }`): typed in by the user. Only `kcal`
   is required; the name and macros are optional.
 
-| Route                                 | Does                                                                         |
-| ------------------------------------- | ---------------------------------------------------------------------------- |
-| `GET /v1/days/{date}`                 | the day: entries by meal, totals, targets and remaining                      |
-| `POST /v1/days/{date}/entries`        | log a food or a manual entry                                                 |
-| `POST /v1/days/{date}/entries/copies` | copy entries to that day, e.g. yesterday's breakfast                         |
-| `GET /v1/entries/{id}`                | one entry                                                                    |
-| `PUT /v1/entries/{id}`                | replace it; a new `date` or `meal` moves it; a new `foodId` copies that food |
-| `DELETE /v1/entries/{id}`             | delete it                                                                    |
-| `GET /v1/recent-foods?meal=&limit=`   | recently logged foods, newest first, to log again                            |
+| Route                                       | Does                                                                         |
+| ------------------------------------------- | ---------------------------------------------------------------------------- |
+| `GET /v1/days/{date}`                       | the day: entries by meal, totals, targets and remaining                      |
+| `POST /v1/days/{date}/entries`              | log a food or a manual entry                                                 |
+| `POST /v1/days/{date}/entries/copies`       | copy entries to that day, e.g. yesterday's breakfast                         |
+| `GET /v1/entries/{id}`                      | one entry                                                                    |
+| `PUT /v1/entries/{id}`                      | replace it; a new `date` or `meal` moves it; a new `foodId` copies that food |
+| `DELETE /v1/entries/{id}`                   | delete it                                                                    |
+| `GET /v1/recent-foods?meal=&limit=`         | recently logged foods, newest first, to log again                            |
+| `GET /v1/frequent-foods?date=&meal=&limit=` | foods logged on the most days lately, with why each is listed                |
 
 The day view adds up the day's entries when it is read. `remaining` is the targets of
 the goal in effect minus the totals, negative when over, and `null` without a goal.
@@ -90,6 +91,25 @@ To log one again, copy its entry (`POST /v1/days/{date}/entries/copies` with its
 the new entry has the same amount and values, and moves that food to the top. The list
 is read from the entries each time, so nothing else needs updating when entries change
 ([spec](../../../openspec/specs/diary/recent-foods/spec.md)).
+
+### Frequent foods
+
+`GET /v1/frequent-foods?date=` lists the foods the user logged on the most days in the
+90 days ending on `date`, both included. The client sends `date`, usually its today;
+entries dated after it don't count. A food is counted in days, not entries: three
+snacks of almonds on one day, or oatmeal at breakfast and lunch, count that day once.
+The day is the entry's diary date, not when it was logged. A food logged on fewer than
+2 days isn't listed. The order is most days first, then the latest day, then the entry
+logged last; `meal` counts only that meal's entries, and `limit` is 1 to 50, 20 by
+default.
+
+Each item is the food's latest entry in the window with `days` and `lastLoggedOn`, and
+the answer states `windowDays` and `minDays`, so a client can say why a food is missing:
+it was logged on fewer days than the minimum in the window, or it ranks below the
+limit. Foods are told apart as in recent foods, so two brands of oats, or oats logged
+once from the catalog and once by hand, are counted as different foods. Log one again
+by copying its entry, as with recent foods
+([spec](../../../openspec/specs/diary/frequent-foods/spec.md)).
 
 ### Retries: `Idempotency-Key`
 
