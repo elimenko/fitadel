@@ -53,10 +53,11 @@ versioned files, commit messages or pull requests.
   their Status line may change, to supersede them), and staging `.env` files or the
   local learning folder with git;
 - after an edit (`format.mjs`): formats the file with Prettier;
-- at the end of a turn (`check.mjs`): lints and typechecks the projects uncommitted
-  changes affect, and keeps the turn going while that fails, for up to 3 attempts.
+- at the end of a turn (`check.mjs`): formats every uncommitted changed file, then lints
+  and typechecks the projects they affect, and keeps the turn going while that fails,
+  for up to 3 attempts.
 
-Changes made through the shell (`sed -i`, redirects) aren't seen by the hooks; the rules
+The guard doesn't see changes made through the shell (`sed -i`, redirects); its rules
 still apply to them.
 
 ## Changes with OpenSpec
