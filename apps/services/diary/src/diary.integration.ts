@@ -36,6 +36,10 @@ import {
   RecentFoodsService,
   type RecentFoodsQuery,
 } from './day/recent-foods.service';
+import {
+  FrequentFoodsService,
+  type FrequentFoodsQuery,
+} from './day/frequent-foods.service';
 
 // Spans and metrics the service makes itself; before AppModule creates its meters
 const telemetry = recordTelemetry();
@@ -1272,6 +1276,294 @@ describe('service', () => {
           const median = runs.sort((a, b) => a - b)[2];
           console.log(
             `recent foods, 10,000 entries, ${label}: median ${median.toFixed(1)} ms`,
+          );
+          expect(median).toBeLessThan(50);
+        }
+      });
+    });
+
+    describe('frequent foods', () => {
+      const OATS = '0192f8a4-6a3e-7c00-8f00-0000000001a1';
+      const BANANA = '0192f8a4-6a3e-7c00-8f00-0000000001b2';
+      const ALMONDS = '0192f8a4-6a3e-7c00-8f00-0000000001c3';
+      const food = (id: string, name: string): Food => ({
+        id,
+        name,
+        basis: NutrientBasis.NUTRIENT_BASIS_G,
+        per100: { kcal: 100 },
+      });
+      /** The window's last day in these tests */
+      const END = '2026-12-25';
+
+      let frequent: FrequentFoodsService;
+      beforeAll(() => {
+        frequent = app.get(FrequentFoodsService);
+      });
+
+      beforeEach(() => {
+        catalog.reset();
+        for (const [id, name] of [
+          [OATS, 'Oatmeal'],
+          [BANANA, 'Banana'],
+          [ALMONDS, 'Almonds'],
+        ]) {
+          catalog.foods.set(id, food(id, name));
+        }
+      });
+
+      const logFood = (
+        date: string,
+        foodId: string,
+        { amount = 100, meal = 'breakfast' } = {},
+      ) => logEntry(date, { kind: 'food', meal, foodId, amount });
+      const logManual = (date: string, name: string | null) =>
+        logEntry(date, { kind: 'manual', meal: 'dinner', name, kcal: 300 });
+      /** Logs the food on each date, in order */
+      const logOn = async (
+        foodId: string,
+        dates: string[],
+        meal = 'breakfast',
+      ) => {
+        const entries = [];
+        for (const date of dates)
+          entries.push(await logFood(date, foodId, { meal }));
+        return entries;
+      };
+
+      const list = (query: Partial<FrequentFoodsQuery> = {}, asUser = user) =>
+        frequent.list(asUser, { date: END, ...query });
+      /** Each listed food as [name, days, lastLoggedOn] */
+      const summary = async (query?: Partial<FrequentFoodsQuery>) =>
+        (await list(query)).map((item) => [
+          item.entry.name,
+          item.days,
+          item.lastLoggedOn,
+        ]);
+
+      describe('the list', () => {
+        it('lists a food with its days, latest date and entry', async () => {
+          await logOn(OATS, ['2026-12-01', '2026-12-03']);
+          const latest = await logFood('2026-12-05', OATS, { amount: 50 });
+
+          const foods = await list();
+          expect(foods).toEqual([
+            { entry: latest, days: 3, lastLoggedOn: '2026-12-05' },
+          ]);
+        });
+
+        it("never counts another user's entries", async () => {
+          const other = randomUUID();
+          for (const date of ['2026-12-01', '2026-12-02', '2026-12-03']) {
+            const response = await api(
+              other,
+              'POST',
+              `/v1/days/${date}/entries`,
+              {
+                kind: 'food',
+                meal: 'breakfast',
+                foodId: OATS,
+                amount: 100,
+              },
+            );
+            expect(response.status).toBe(201);
+          }
+          const [, mine] = await logOn(OATS, ['2026-12-10', '2026-12-11']);
+
+          const foods = await list();
+          expect(foods).toHaveLength(1);
+          expect(foods[0]).toMatchObject({ days: 2, entry: { id: mine.id } });
+        });
+
+        it('is empty for an empty diary', async () => {
+          expect(await list()).toEqual([]);
+        });
+
+        it("takes the entry logged last on the food's latest date", async () => {
+          await logFood('2026-12-04', OATS, { amount: 50 });
+          await logFood('2026-12-05', OATS, { amount: 30 });
+          const last = await logFood('2026-12-05', OATS, { amount: 80 });
+
+          const [oats] = await list();
+          expect(oats.entry.id).toBe(last.id);
+          expect(oats.entry.food?.amount).toBe(80);
+        });
+      });
+
+      describe('distinct foods', () => {
+        it('counts a catalog food the catalog renamed as one food', async () => {
+          await logFood('2026-12-01', OATS);
+          catalog.foods.set(OATS, food(OATS, 'Rolled oats'));
+          await logFood('2026-12-02', OATS);
+
+          expect(await summary()).toEqual([['Rolled oats', 2, '2026-12-02']]);
+        });
+
+        it('counts manual entries with the same name as one food', async () => {
+          await logManual('2026-12-01', 'Homemade soup');
+          await logManual('2026-12-02', 'Homemade soup');
+
+          expect(await summary()).toEqual([['Homemade soup', 2, '2026-12-02']]);
+        });
+
+        it('counts names that differ in case as two foods', async () => {
+          await logManual('2026-12-01', 'Homemade soup');
+          await logManual('2026-12-02', 'homemade soup');
+
+          expect(await list()).toEqual([]);
+        });
+
+        it('leaves out manual entries without a name', async () => {
+          for (const date of ['2026-12-01', '2026-12-02', '2026-12-03']) {
+            await logManual(date, null);
+          }
+          expect(await list()).toEqual([]);
+        });
+      });
+
+      describe('days, not entries', () => {
+        it('counts several entries on one day once', async () => {
+          await logOn(ALMONDS, ['2026-12-10', '2026-12-10', '2026-12-10']);
+          await logFood('2026-12-11', ALMONDS);
+
+          expect(await summary()).toEqual([['Almonds', 2, '2026-12-11']]);
+        });
+
+        it('counts one day with two meals once', async () => {
+          await logFood('2026-12-10', OATS, { meal: 'breakfast' });
+          await logFood('2026-12-10', OATS, { meal: 'lunch' });
+          await logFood('2026-12-11', OATS, { meal: 'breakfast' });
+
+          expect(await summary()).toEqual([['Oatmeal', 2, '2026-12-11']]);
+        });
+
+        it('counts the diary date, not when the entry was logged', async () => {
+          // Logged now, for earlier days, in reverse order
+          await logFood('2026-12-02', BANANA);
+          await logFood('2026-12-01', BANANA);
+
+          expect(await summary()).toEqual([['Banana', 2, '2026-12-02']]);
+        });
+      });
+
+      describe('the window', () => {
+        it('counts the 90 days ending on the date, both ends included', async () => {
+          await logOn(OATS, ['2026-09-27', END]);
+          await logOn(BANANA, ['2026-09-26', END]);
+
+          expect(await summary()).toEqual([['Oatmeal', 2, END]]);
+        });
+
+        it('leaves out entries after the date', async () => {
+          await logOn(OATS, ['2026-12-24', '2026-12-26', '2026-12-27']);
+
+          expect(await list()).toEqual([]);
+          // The same entries, for a later window
+          expect(await summary({ date: '2026-12-27' })).toEqual([
+            ['Oatmeal', 3, '2026-12-27'],
+          ]);
+        });
+
+        it('lists only foods logged on at least 2 days', async () => {
+          await logFood('2026-12-01', OATS);
+          await logOn(BANANA, ['2026-12-01', '2026-12-02']);
+
+          expect(await summary()).toEqual([['Banana', 2, '2026-12-02']]);
+        });
+      });
+
+      describe('order', () => {
+        it('puts more days first', async () => {
+          await logOn(OATS, [
+            '2026-11-01',
+            '2026-11-02',
+            '2026-11-03',
+            '2026-11-04',
+            '2026-11-05',
+          ]);
+          await logOn(BANANA, ['2026-12-01', '2026-12-02', '2026-12-03']);
+
+          expect((await summary()).map(([name]) => name)).toEqual([
+            'Oatmeal',
+            'Banana',
+          ]);
+        });
+
+        it('puts the later latest date first among equal days', async () => {
+          await logOn(BANANA, ['2026-12-02', '2026-12-03', '2026-12-04']);
+          await logOn(OATS, ['2026-12-01', '2026-12-02', '2026-12-03']);
+
+          expect((await summary()).map(([name]) => name)).toEqual([
+            'Banana',
+            'Oatmeal',
+          ]);
+        });
+
+        it('puts the entry logged last first among equal days and dates', async () => {
+          await logOn(BANANA, ['2026-12-01', '2026-12-02']);
+          await logOn(OATS, ['2026-12-01', '2026-12-02']);
+
+          expect((await summary()).map(([name]) => name)).toEqual([
+            'Oatmeal',
+            'Banana',
+          ]);
+        });
+      });
+
+      describe('meal', () => {
+        it("counts only the meal's days and takes its latest entry", async () => {
+          const breakfasts = await logOn(OATS, [
+            '2026-12-01',
+            '2026-12-02',
+            '2026-12-03',
+          ]);
+          await logOn(OATS, ['2026-12-04', '2026-12-05'], 'lunch');
+
+          const [oats] = await list({ meal: 'breakfast' });
+          expect(oats).toMatchObject({
+            days: 3,
+            lastLoggedOn: '2026-12-03',
+            entry: { id: breakfasts[2].id },
+          });
+          expect(await summary()).toEqual([['Oatmeal', 5, '2026-12-05']]);
+        });
+      });
+
+      it('answers within 50 ms for a user with 10,000 entries', async () => {
+        // About three years of logging, 10 entries a day from 2024-01-01 to 2026-09-26:
+        // 50 catalog foods and 10 manual names, meals spread independently of foods.
+        await query(
+          urls.app,
+          `INSERT INTO diary_entry (user_id, date, meal, name, kcal, food_id, amount,
+             basis, kcal_per_100, updated_at)
+           SELECT '${user}', DATE '2024-01-01' + ((i - 1) / 10),
+             (ARRAY['breakfast','lunch','dinner','snack']::meal[])[1 + (i / 7) % 4],
+             'Food ' || (i % 60), 100,
+             CASE WHEN i % 60 < 50 THEN md5('food' || (i % 60))::uuid END,
+             CASE WHEN i % 60 < 50 THEN 100 END,
+             CASE WHEN i % 60 < 50 THEN 'g'::nutrient_basis END,
+             CASE WHEN i % 60 < 50 THEN 100 END,
+             now()
+           FROM generate_series(1, 10000) AS i`,
+        );
+        const date = '2026-09-26';
+
+        // Without a meal every entry in the window is counted: the slowest case
+        for (const [label, meal] of [
+          ['all meals', undefined],
+          ['lunch', 'lunch'],
+        ] as const) {
+          // The first call also prepares the query and warms the cache
+          await frequent.list(user, { date, meal });
+          const runs = [];
+          for (let run = 0; run < 5; run++) {
+            const start = performance.now();
+            const foods = await frequent.list(user, { date, meal });
+            runs.push(performance.now() - start);
+            expect(foods).toHaveLength(20);
+          }
+          const median = runs.sort((a, b) => a - b)[2];
+          console.log(
+            `frequent foods, 10,000 entries, ${label}: median ${median.toFixed(1)} ms`,
           );
           expect(median).toBeLessThan(50);
         }

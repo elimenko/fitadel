@@ -2,12 +2,12 @@
 
 ## 1. Frequent foods query in the diary
 
-- [ ] 1.1 Add `FrequentFoodsService` in `apps/services/diary/src/day/` (registered in
+- [x] 1.1 Add `FrequentFoodsService` in `apps/services/diary/src/day/` (registered in
       `DayModule`): the grouped query from design.md, Decision 1, as a bound `$queryRaw`
       returning entry id, days and latest date per food, with the window (90 days) and
       minimum (2 days) as exported constants; then `findMany` by those ids, returned in
       the ids' order through `toEntry`. Verify: `pnpm nx typecheck diary` passes.
-- [ ] 1.2 Integration tests in `diary.integration.ts` (`describe('frequent foods')`), one
+- [x] 1.2 Integration tests in `diary.integration.ts` (`describe('frequent foods')`), one
       per scenario of the requirements "Frequent foods list", "An item's entry",
       "Distinct foods", "Days are counted, not entries", "Counting window" (except the
       invalid date), "Minimum days", "Order" and "Filter by meal" (except the unknown
@@ -15,7 +15,7 @@
       test fails for each of these mutations, put back afterwards: `count(*)` instead of
       `count(DISTINCT date)`; `GROUP BY food_id, name`; no `user_id` condition in the
       query; the window's start one day later.
-- [ ] 1.3 Measure on 10,000 entries of one user over three years (seeded in one
+- [x] 1.3 Measure on 10,000 entries of one user over three years (seeded in one
       `INSERT … SELECT generate_series`): the median of 5 runs after a warm-up, with no
       meal and with one, each under 50 ms. Verify: the test passes; record both times
       in the commit message.
