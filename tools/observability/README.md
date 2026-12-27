@@ -68,7 +68,7 @@ docker compose unpause postgres   # it resolves a few minutes later
 The rules have unit tests, run with the image's promtool:
 
 ```sh
-docker run --rm -v "$PWD/tools/observability/rules:/rules:ro" -w /rules   --entrypoint /otel-lgtm/prometheus/promtool grafana/otel-lgtm:0.38.1   test rules getfood-slo.test.yaml
+docker run --rm -v "$PWD/tools/observability/rules:/rules:ro" -w /rules   --entrypoint /otel-lgtm/prometheus/promtool grafana/otel-lgtm:0.43.0   test rules getfood-slo.test.yaml
 ```
 
 ## Files
