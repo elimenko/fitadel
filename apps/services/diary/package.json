@@ -181,12 +181,12 @@
     "@fitadel/shared-telemetry": "workspace:*",
     "@grpc/grpc-js": "1.14.7",
     "@grpc/proto-loader": "0.8.1",
-    "@nestjs/common": "^11.0.0",
-    "@nestjs/config": "^12.0.1",
-    "@nestjs/core": "^11.0.0",
-    "@nestjs/microservices": "11.2.8",
-    "@nestjs/platform-express": "^11.0.0",
-    "@nestjs/swagger": "11.4.7",
+    "@nestjs/common": "^11.2.14",
+    "@nestjs/config": "^12.1.1",
+    "@nestjs/core": "^11.2.14",
+    "@nestjs/microservices": "11.2.14",
+    "@nestjs/platform-express": "^11.2.14",
+    "@nestjs/swagger": "11.4.8",
     "@nestjs/terminus": "^12.1.0",
     "@opentelemetry/api": "1.10.0",
     "@opentelemetry/instrumentation-express": "0.72.0",
@@ -206,11 +206,11 @@
     "pino": "10.4.0",
     "pino-http": "11.0.0",
     "reflect-metadata": "^0.2.0",
-    "rxjs": "^7.8.0",
+    "rxjs": "^7.8.2",
     "tslib": "^2.3.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@nestjs/testing": "^11.0.0"
+    "@nestjs/testing": "^11.2.14"
   }
 }
