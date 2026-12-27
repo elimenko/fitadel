@@ -24,12 +24,13 @@ updates:
     directory: /
     schedule: { interval: weekly }
     cooldown: { default-days: 7 }
-    # A package joins the first group it matches
     groups:
       security:
         applies-to: security-updates
         patterns: ['*']
-      # Released together: the SDK pins exact versions, and tests must use the same ones
+      # Released together: the SDK pins exact versions, and tests must use the same ones.
+      # The last two groups exclude them, because Dependabot prefers a group with a
+      # dependency type to one with only a pattern, whatever their order.
       opentelemetry:
         patterns: ['@opentelemetry/*']
       # A new Nest major works only when all of its packages move together
@@ -38,9 +39,11 @@ updates:
         update-types: [major]
       dev-dependencies:
         dependency-type: development
+        exclude-patterns: ['@opentelemetry/*']
         update-types: [minor, patch]
       production-dependencies:
         dependency-type: production
+        exclude-patterns: ['@opentelemetry/*']
         update-types: [minor, patch]
     ignore:
       # Nx is upgraded with `nx migrate`, which also runs code migrations
