@@ -43,12 +43,12 @@ UI/UX is designed mobile-first on every platform.
 
 ### Phase 5: App for Android and web
 
-- [ ] Wireframes and visual direction for the first screens
+- [x] Wireframes and visual direction for the first screens
 - [ ] Design system: tokens, components and a component catalog; the sign-in pages use
       the same tokens
 - [ ] Flutter app, one codebase for Android and web: sign-in, diary, adding food, goals
-- [ ] Burned calories entered by hand; a calorie goal is a percentage of them or a fixed
-      number
+- [ ] Burned calories: every day starts with your usual number, which you can change by
+      hand for that day; a calorie goal is a percentage of them or a fixed number
 - [ ] Barcode scanning with the camera
 - [ ] Web version signed in through a backend-for-frontend (BFF)
 - [ ] English and Russian localization
