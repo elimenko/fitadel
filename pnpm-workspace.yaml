@@ -22,3 +22,10 @@ allowBuilds:
   '@scarf/scarf': false
   # postinstall only checks that the platform binary (an optional dependency) arrived
   '@bufbuild/buf': false
+# Security fixes for packages that a parent pins to a vulnerable version. Each entry names the
+# parent's exact version, so it stops applying when that parent is updated: delete it then.
+overrides:
+  # skills 1.10.1 needs tar 7; 1.11.0 only moves to the fixed tar 8
+  '@fission-ai/openspec@2.4.2>skills': 1.11.0
+  '@prisma/config@7.10.1>effect': 3.22.1
+  'prisma@7.10.1>mysql2': 3.25.0
