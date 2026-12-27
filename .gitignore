@@ -40,6 +40,9 @@ kubeconfig
 # Local notes (not versioned)
 /learning-principles/
 
+# Design references: screenshots of other apps, local only
+/docs/visual-design/designs-references/
+
 # Editors
 /.idea
 .vscode/*
