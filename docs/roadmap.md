@@ -41,11 +41,14 @@ UI/UX is designed mobile-first on every platform.
       specs, a design and tasks, and the specs stay current as the system changes
 - [x] Agent guardrails: hooks, review and verification agents, security checklists
 
-### Phase 5: Web
+### Phase 5: App for Android and web
 
-- [ ] Design system (tokens, components), wireframes and example pages; shared by the
-      web, Android and the sign-in screens
-- [ ] Module Federation shell and micro-frontends
+- [ ] Wireframes and visual direction for the first screens
+- [ ] Design system: tokens, components and a component catalog; the sign-in pages use
+      the same tokens
+- [ ] Flutter app, one codebase for Android and web: sign-in, diary, adding food, goals
+- [ ] Barcode scanning with the camera
+- [ ] Web version signed in through a backend-for-frontend (BFF)
 - [ ] English and Russian localization
 
 ### Phase 6: Infrastructure as code
@@ -53,7 +56,7 @@ UI/UX is designed mobile-first on every platform.
 - [ ] AWS account with guardrails: single sign-on, budgets
 - [ ] Terraform: remote state, modules, plans on pull requests
 - [ ] Deployments from GitHub Actions to AWS through OpenID Connect, with no stored keys
-- [ ] Cloud environment: network, PostgreSQL, Kafka, the services and the web apps
+- [ ] Cloud environment: network, PostgreSQL, Kafka, the services and the web app
 - [ ] Continuous delivery on merge; running cost and teardown documented
 - [ ] Monitoring and alerting for the cloud environment: the Phase 3 SLO alerts, with
       real notifications
@@ -68,15 +71,14 @@ UI/UX is designed mobile-first on every platform.
 - [ ] Generic foods from USDA FoodData Central, with translated names
 - [ ] The assistant proposes diary entries; the user confirms them.
       The app stays the system of record.
-- [ ] Assistant screen in the web app: describe a meal, then review and confirm the
+- [ ] Assistant screen in the app: describe a meal, then review and confirm the
       proposed entries
 - [ ] Evaluations: meal descriptions with the expected entries, to measure accuracy
 
-### Phase 8: Android
+### Phase 8: Android release
 
-- [ ] React Native app sharing domain libraries with the web
-- [ ] Barcode scanning with the camera
-- [ ] Mobile Module Federation (Re.Pack)
+- [ ] Play Store test track
+- [ ] Verified sign-in links (App Links), which need the public domain from Phase 6
 
 ## After the MVP
 
@@ -107,13 +109,14 @@ UI/UX is designed mobile-first on every platform.
 
 ## Phase numbers
 
-The phases were renumbered on 2026-11-30, 2026-12-03 and 2026-12-25. Documents written
-before 2026-11-30, such as ADRs 0009, 0010 and 0013, use the old numbers:
+The phases were renumbered on 2026-11-30, 2026-12-03 and 2026-12-25. On 2026-12-27 the
+Android app moved into Phase 5; Phase 8 kept its release. Documents written before
+2026-11-30, such as ADRs 0009, 0010 and 0013, use the old numbers:
 
-| Old                                 | New                                     |
-| ----------------------------------- | --------------------------------------- |
-| 4: Web, with infrastructure as code | 5: Web and 6: Infrastructure as code    |
-| 5: Android                          | 8: Android                              |
-| 6: AI assistant                     | 7: AI assistant                         |
-| 7: Wearables and engagement         | 11: Wearables and engagement            |
-| 8: Production                       | 12: Kubernetes and production hardening |
+| Old                                 | New                                                   |
+| ----------------------------------- | ----------------------------------------------------- |
+| 4: Web, with infrastructure as code | 5: App for Android and web, 6: Infrastructure as code |
+| 5: Android                          | 5: App for Android and web, 8: Android release        |
+| 6: AI assistant                     | 7: AI assistant                                       |
+| 7: Wearables and engagement         | 11: Wearables and engagement                          |
+| 8: Production                       | 12: Kubernetes and production hardening               |

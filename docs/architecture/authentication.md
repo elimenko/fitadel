@@ -24,7 +24,7 @@ Fitadel's APIs.
 | Client            | Type                     | Redirect URI                         | Used by                        | Phase |
 | ----------------- | ------------------------ | ------------------------------------ | ------------------------------ | ----- |
 | `fitadel-dev`     | Public, PKCE             | Loopback, `http://127.0.0.1:<port>/` | Local tools and manual testing | 2     |
-| `fitadel-web`     | Confidential (BFF), PKCE | Web app callback                     | Web app                        | 4     |
+| `fitadel-web`     | Confidential (BFF), PKCE | Web app callback                     | Web app                        | 5     |
 | `fitadel-android` | Public, PKCE             | App Link (verified HTTPS)            | Android app, via a Custom Tab  | 5     |
 
 ## Tokens

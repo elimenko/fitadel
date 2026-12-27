@@ -9,15 +9,14 @@ barcode or AI-assisted entry, and track your daily budget.
 
 Fitadel is also an architecture exercise. It deliberately uses a production-grade,
 distributed stack that a personal tracker wouldn't strictly need: microservices, gRPC,
-Kafka, Module Federation, Kubernetes. The goal is to practice and demonstrate how such
-systems are built, tested and operated. Decisions and their trade-offs are recorded as
-ADRs in `docs/adr`.
+Kafka and Kubernetes. The goal is to practice and demonstrate how such systems are
+built, tested and operated. Decisions and their trade-offs are recorded as ADRs in
+`docs/adr`.
 
 ## Planned stack
 
 - **Monorepo:** Nx, pnpm, TypeScript
-- **Web:** React micro-frontends with Module Federation (Rspack)
-- **Mobile:** React Native (Android first)
+- **App:** Flutter, one codebase for Android and web
 - **Backend:** NestJS microservices, gRPC (sync), Kafka (async)
 - **Data:** PostgreSQL, Redis
 - **Identity:** own OpenID Connect provider
@@ -99,8 +98,6 @@ with Git Bash). What differs by OS is in [platform notes](docs/development/platf
 
 ```
 apps/
-  web/        web micro-frontends
-  mobile/     React Native app
   services/   backend services
 libs/
   <domain>/   libraries grouped by domain (food, diary, ...), plus shared/

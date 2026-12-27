@@ -22,7 +22,7 @@ versioned files, commit messages or pull requests.
 
 ## Repository layout
 
-- `apps/web/*`, `apps/mobile`, `apps/services/*`: deployable applications
+- `apps/services/*`: deployable applications
 - `libs/<domain>/<lib>`: libraries grouped by domain; cross-domain code in `libs/shared`
 - `docs/adr`: architecture decision records; `docs/roadmap.md`: phases
 - `docs/architecture`: architecture docs; `overview.md` is the system diagram that changes
@@ -36,8 +36,7 @@ versioned files, commit messages or pull requests.
   `docs/adr/README.md`). Accepted ADRs are never edited, only superseded.
 - TypeScript uses `moduleResolution: bundler` (ADR-0003). Relative imports are
   extensionless. Check that generated projects don't override it.
-- When adding an Nx plugin, set its generator defaults in `nx.json`: ESLint, Jest,
-  Rspack for web.
+- When adding an Nx plugin, set its generator defaults in `nx.json`: ESLint and Jest.
 - Dependencies with install scripts must be reviewed and approved in
   `pnpm-workspace.yaml` (`allowBuilds`).
 - An ADR is committed only after the user has approved its text, even when the
