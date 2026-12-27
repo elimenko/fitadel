@@ -1,5 +1,5 @@
 # Grafana data sources for the local otel-lgtm container (compose.yaml), mounted over the
-# image's own file. Copied from grafana/otel-lgtm 0.43.0 with one change, marked below.
+# image's own file. Copied from grafana/otel-lgtm 0.44.0 with one change, marked below.
 # Re-check against the image's version of this file when upgrading the image.
 apiVersion: 1
 
