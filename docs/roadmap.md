@@ -47,9 +47,12 @@ UI/UX is designed mobile-first on every platform.
 - [ ] Design system: tokens, components and a component catalog; the sign-in pages use
       the same tokens
 - [ ] Flutter app, one codebase for Android and web: sign-in, diary, adding food, goals
+- [ ] Burned calories entered by hand; a calorie goal is a percentage of them or a fixed
+      number
 - [ ] Barcode scanning with the camera
 - [ ] Web version signed in through a backend-for-frontend (BFF)
 - [ ] English and Russian localization
+- [ ] Appearance settings: dark or light theme, sky gradient or a plain background
 
 ### Phase 6: Infrastructure as code
 
@@ -98,8 +101,8 @@ UI/UX is designed mobile-first on every platform.
 
 ### Phase 11: Wearables and engagement
 
-- [ ] Activity sync via Android Health Connect (Garmin, Oura)
-- [ ] Activity-adjusted calorie budget
+- [ ] Activity sync via Android Health Connect (Garmin, Oura), so burned calories no
+      longer need typing
 - [ ] Push notifications and progress charts
 
 ### Phase 12: Kubernetes and production hardening
