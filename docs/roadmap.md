@@ -101,8 +101,8 @@ UI/UX is designed mobile-first on every platform.
 
 ### Phase 11: Wearables and engagement
 
-- [ ] Activity sync via Android Health Connect (Garmin, Oura), so burned calories no
-      longer need typing
+- [ ] Activity sync via Android Health Connect (Garmin, Oura): burned calories fill in by
+      themselves and can still be changed by hand
 - [ ] Push notifications and progress charts
 
 ### Phase 12: Kubernetes and production hardening
