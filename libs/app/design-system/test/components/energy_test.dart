@@ -6,13 +6,12 @@ import '../support/pump_component.dart';
 
 void main() {
   group('EnergyArcs', () {
-    Widget arcs({required Widget child, VoidCallback? onTap}) => EnergyArcs(
+    Widget arcs({required Widget child, TapAction? action}) => EnergyArcs(
       eaten: 1025,
       split: const EnergySplit(protein: 272, carbs: 500, fat: 225),
       burned: 2400,
       isUsualBurn: true,
-      onTap: onTap,
-      tapLabel: '1,375 kcal deficit, 57%. Change burned calories',
+      action: action,
       child: child,
     );
 
@@ -22,7 +21,10 @@ void main() {
       await pumpComponent(
         tester,
         arcs(
-          onTap: () => taps++,
+          action: (
+            label: '1,375 kcal deficit, 57%. Change burned calories',
+            onTap: () => taps++,
+          ),
           child: const ArcsNumber(value: '1,375', label: 'kcal deficit, 57%'),
         ),
       );

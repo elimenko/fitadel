@@ -18,8 +18,10 @@ final arcUseCases = WidgetbookComponent(
           isUsualBurn: true,
           usualBurn: 2400,
           goal: (energy: 1920, label: 'Goal 20%'),
-          onTap: () {},
-          tapLabel: '1,375 kcal deficit, 57%. Change burned calories',
+          action: (
+            label: '1,375 kcal deficit, 57%. Change burned calories',
+            onTap: () {},
+          ),
           child: const ArcsNumber(value: '1,375', label: 'kcal deficit, 57%'),
         ),
         'Typed for this day, over the goal': EnergyArcs(
@@ -29,8 +31,10 @@ final arcUseCases = WidgetbookComponent(
           isUsualBurn: false,
           usualBurn: 2400,
           goal: (energy: 1696, label: 'Goal 20%'),
-          onTap: () {},
-          tapLabel: '161 kcal deficit, 8%. Change burned calories',
+          action: (
+            label: '161 kcal deficit, 8%. Change burned calories',
+            onTap: () {},
+          ),
           child: const ArcsNumber(value: '161', label: 'kcal deficit, 8%'),
         ),
         'In a surplus, with foods without nutrients': EnergyArcs(
@@ -45,8 +49,10 @@ final arcUseCases = WidgetbookComponent(
           isUsualBurn: false,
           usualBurn: 2400,
           goal: (energy: 2000, label: 'Goal'),
-          onTap: () {},
-          tapLabel: '624 kcal surplus. Change burned calories',
+          action: (
+            label: '624 kcal surplus. Change burned calories',
+            onTap: () {},
+          ),
           child: const ArcsNumber(value: '624', label: 'kcal surplus'),
         ),
         'Nothing eaten yet, a goal above the burned calories': EnergyArcs(
@@ -56,8 +62,10 @@ final arcUseCases = WidgetbookComponent(
           isUsualBurn: true,
           usualBurn: 2400,
           goal: (energy: 2760, label: 'Цель 15%'),
-          onTap: () {},
-          tapLabel: '2 400 ккал дефицита. Изменить сожжённые калории',
+          action: (
+            label: '2 400 ккал дефицита. Изменить сожжённые калории',
+            onTap: () {},
+          ),
           child: const ArcsNumber(value: '2 400', label: 'ккал дефицита'),
         ),
         'Before the first burned number': EnergyArcs(
@@ -65,8 +73,7 @@ final arcUseCases = WidgetbookComponent(
           split: _split,
           burned: null,
           isUsualBurn: true,
-          onTap: () {},
-          tapLabel: 'Add burned calories',
+          action: (label: 'Add burned calories', onTap: () {}),
           child: const ArcsPrompt(
             title: 'Add burned calories',
             text: 'to see your deficit and goal',
@@ -114,8 +121,10 @@ final figureUseCases = WidgetbookComponent(
             label: 'Usual burn',
             value: '2,400',
             mark: .usualBurn,
-            onTap: () {},
-            tapLabel: 'Usual burn: 2,400 kcal. Change burned calories',
+            action: (
+              label: 'Usual burn: 2,400 kcal. Change burned calories',
+              onTap: () {},
+            ),
           ),
         ]),
         'Typed for this day, over the goal': EnergyFigures([
@@ -125,8 +134,10 @@ final figureUseCases = WidgetbookComponent(
             label: 'Burned, 21:05',
             value: '2,120',
             mark: .burned,
-            onTap: () {},
-            tapLabel: 'Burned: 2,120 kcal, entered at 21:05. Change it',
+            action: (
+              label: 'Burned: 2,120 kcal, entered at 21:05. Change it',
+              onTap: () {},
+            ),
           ),
         ]),
         'No goal yet, in Russian': EnergyFigures([
@@ -134,16 +145,14 @@ final figureUseCases = WidgetbookComponent(
           EnergyFigure(
             label: 'Цель',
             value: 'Задать',
-            onTap: () {},
-            tapLabel: 'Задать цель',
-            tapIcon: AppIcons.next,
+            action: (label: 'Задать цель', onTap: () {}),
+            actionIcon: AppIcons.next,
           ),
           EnergyFigure(
             label: 'Обычный день',
             value: '2 400',
             mark: .usualBurn,
-            onTap: () {},
-            tapLabel: 'Изменить сожжённые калории',
+            action: (label: 'Изменить сожжённые калории', onTap: () {}),
           ),
         ]),
       }),

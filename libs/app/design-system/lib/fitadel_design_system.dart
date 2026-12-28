@@ -16,5 +16,6 @@ export 'src/components/nutrient_bars.dart';
 export 'src/components/page_header.dart';
 export 'src/components/quick_add_tile.dart';
 export 'src/components/segments.dart';
+export 'src/components/tap_action.dart';
 export 'src/components/week_strip.dart';
 export 'src/generated/tokens.dart';

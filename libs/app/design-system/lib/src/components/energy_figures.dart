@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:fitadel_design_system/src/app_theme.dart';
 import 'package:fitadel_design_system/src/components/app_icons.dart';
+import 'package:fitadel_design_system/src/components/tap_action.dart';
 import 'package:fitadel_design_system/src/generated/tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -34,17 +35,17 @@ class const EnergyFigure({
   required final String value,
   final FigureMark? mark,
 
-  /// Makes it a button, which [tapLabel] describes
-  final VoidCallback? onTap,
-  final String? tapLabel,
+  /// Makes it a button
+  final TapAction? action,
 
   /// Behind the value of a button: a pencil, or an arrow to another page
-  final AppIcons tapIcon = AppIcons.edit,
+  final AppIcons actionIcon = AppIcons.edit,
   super.key,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final action = this.action;
     final isOver = mark == .overGoal;
     final words = Row(
       mainAxisSize: .min,
@@ -71,10 +72,10 @@ class const EnergyFigure({
         spacing: 6,
         children: [
           Text(value, style: AppTextStyles.figure),
-          if (onTap != null)
+          if (action != null)
             IconTheme.merge(
               data: IconThemeData(color: colors.textSoft, size: 16),
-              child: AppIcon(tapIcon),
+              child: AppIcon(actionIcon),
             ),
         ],
       ),
@@ -89,16 +90,16 @@ class const EnergyFigure({
             ],
           )
         : Column(mainAxisSize: .min, spacing: 2, children: [words, number]);
-    if (onTap == null) return MergeSemantics(child: figure);
+    if (action == null) return MergeSemantics(child: figure);
     return Semantics(
       button: true,
-      label: tapLabel,
+      label: action.label,
       excludeSemantics: true,
-      onTap: onTap,
+      onTap: action.onTap,
       child: Material(
         type: .transparency,
         child: InkWell(
-          onTap: onTap,
+          onTap: action.onTap,
           borderRadius: .circular(AppRadii.small),
           child: figure,
         ),
