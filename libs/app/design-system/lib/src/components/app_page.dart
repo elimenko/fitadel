@@ -26,10 +26,7 @@ class const AppPage({
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AnnotatedRegion(
-    // The clock and the battery of the phone, which lie on our sky
-    value: Theme.brightnessOf(context) == .dark
-        ? SystemUiOverlayStyle.light
-        : SystemUiOverlayStyle.dark,
+    value: _systemBars(Theme.brightnessOf(context)),
     child: Scaffold(
       bottomNavigationBar: bottomBar,
       body: LayoutBuilder(
@@ -67,4 +64,18 @@ class const AppPage({
       ),
     ),
   );
+
+  /// The clock at the top of the phone and its buttons at the bottom: they lie
+  /// on our page, so they need the colour that can be read there
+  static SystemUiOverlayStyle _systemBars(Brightness theme) {
+    final icons = theme == .dark ? Brightness.light : Brightness.dark;
+    return SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      statusBarIconBrightness: icons,
+      statusBarBrightness: theme, // the same for iOS
+      systemNavigationBarColor: Colors.transparent,
+      systemNavigationBarIconBrightness: icons,
+      systemNavigationBarContrastEnforced: false,
+    );
+  }
 }
