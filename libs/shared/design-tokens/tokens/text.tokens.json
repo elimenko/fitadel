@@ -38,6 +38,16 @@
       },
       "$description": "Name of a screen"
     },
+    "figureLarge": {
+      "$value": {
+        "fontFamily": "{font.family}",
+        "fontSize": { "value": 28, "unit": "px" },
+        "fontWeight": 300,
+        "letterSpacing": { "value": 0, "unit": "px" },
+        "lineHeight": 1.2143
+      },
+      "$description": "The number a form is about, such as a goal"
+    },
     "figure": {
       "$value": {
         "fontFamily": "{font.family}",
@@ -67,6 +77,16 @@
         "lineHeight": 1.4118
       },
       "$description": "Main buttons"
+    },
+    "field": {
+      "$value": {
+        "fontFamily": "{font.family}",
+        "fontSize": { "value": 17, "unit": "px" },
+        "fontWeight": 500,
+        "letterSpacing": { "value": 0, "unit": "px" },
+        "lineHeight": 1.2941
+      },
+      "$description": "What people type into a form"
     },
     "body": {
       "$value": {
