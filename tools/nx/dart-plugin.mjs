@@ -18,7 +18,7 @@ function projectName(root) {
 }
 
 // Besides the package and the ones it uses: the pinned Flutter version, the locked
-// dependencies, and the lint rules with our own analyzer plugin
+// dependencies, the lint rules with our own analyzer plugin, and the targets below
 const inputs = [
   'default',
   '^default',
@@ -26,6 +26,7 @@ const inputs = [
   '{workspaceRoot}/pubspec.lock',
   '{workspaceRoot}/analysis_options.yaml',
   '{workspaceRoot}/libs/app/lints/lib/**/*',
+  '{workspaceRoot}/tools/nx/dart-plugin.mjs',
 ];
 
 const target = (commands, outputs = []) => ({

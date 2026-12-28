@@ -56,3 +56,13 @@ updates:
       - dependency-name: '@types/node'
         update-types: ['version-update:semver-major']
     commit-message: { prefix: build }
+
+  # Not covered: riverpod_lint in analysis_options.yaml. Update it together with
+  # flutter_riverpod.
+  - package-ecosystem: pub
+    directory: /
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+    groups:
+      dart: { patterns: ['*'], update-types: [minor, patch] }
+    commit-message: { prefix: build }
