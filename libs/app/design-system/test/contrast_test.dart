@@ -122,8 +122,8 @@ void main() {
       // Not here: outline and track, which only decorate
       const graphic = 3.0;
       // A yellow dark enough for 3:1 on white is brown, and looks like the
-      // green of fibre to people who can't see red. So carbs always have their
-      // amount written beside them.
+      // green of fibre to people who can't see red. So the bar of carbs has
+      // the amount written beside it, or is only there to decorate.
       final carbs = name.startsWith('light') ? 2.2 : graphic;
       for (final (what, color, minimum) in [
         ('protein', colors.protein, graphic),
