@@ -63,8 +63,10 @@ function targets(dir, pubspec) {
     builds.push('build-web');
   }
   if (existsSync(join(dir, 'android'))) {
+    // Only for 64-bit phones, which halves the size. `flutter run` builds for whatever is
+    // connected.
     result['build-android'] = target(
-      ['flutter build apk --no-pub --debug'],
+      ['flutter build apk --no-pub --debug --target-platform android-arm64'],
       ['{projectRoot}/build/app/outputs/flutter-apk'],
     );
     builds.push('build-android');
