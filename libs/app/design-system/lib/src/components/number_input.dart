@@ -1,8 +1,11 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Takes a whole number. Only the parts that all our number fields share: they
-/// add the look and the words.
+/// Takes a whole number. Typing replaces the number that is there; a second tap
+/// puts the cursor between its digits.
+///
+/// Only the parts that all our number fields share: they add the look and the
+/// words.
 class const NumberInput({
   /// Null while the field is empty
   required final int? value,
@@ -16,7 +19,7 @@ class const NumberInput({
   final TextScaler? textScaler,
   final InputDecoration decoration = const InputDecoration(),
 
-  /// Starts typing at once, over the number that is there
+  /// Starts typing at once
   final bool autofocus = false,
   final VoidCallback? onSubmitted,
   super.key,
@@ -27,18 +30,22 @@ class const NumberInput({
 
 class _NumberInputState extends State<NumberInput> {
   late final _controller = TextEditingController(text: _text);
+  final _focus = FocusNode();
+  bool _wasInUse = false;
 
   String get _text => widget.value?.toString() ?? '';
+
+  // `selectAllOnFocus` works only when the focus comes from a keyboard, so the
+  // first tap and `autofocus` need this
+  void _selectAll() => _controller.selection = TextSelection(
+    baseOffset: 0,
+    extentOffset: _controller.text.length,
+  );
 
   @override
   void initState() {
     super.initState();
-    if (widget.autofocus) {
-      _controller.selection = TextSelection(
-        baseOffset: 0,
-        extentOffset: _text.length,
-      );
-    }
+    if (widget.autofocus) _selectAll();
   }
 
   @override
@@ -53,24 +60,31 @@ class _NumberInputState extends State<NumberInput> {
   @override
   void dispose() {
     _controller.dispose();
+    _focus.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final field = TextField(
-      controller: _controller,
-      onChanged: (typed) => widget.onChanged(int.tryParse(typed)),
-      onSubmitted: (_) => widget.onSubmitted?.call(),
-      autofocus: widget.autofocus,
-      keyboardType: .number,
-      inputFormatters: [
-        FilteringTextInputFormatter.digitsOnly,
-        LengthLimitingTextInputFormatter(widget.maxDigits),
-      ],
-      textAlign: widget.textAlign,
-      style: widget.style,
-      decoration: widget.decoration,
+    final field = Listener(
+      onPointerDown: (_) => _wasInUse = _focus.hasFocus,
+      child: TextField(
+        controller: _controller,
+        focusNode: _focus,
+        onChanged: (typed) => widget.onChanged(int.tryParse(typed)),
+        onSubmitted: (_) => widget.onSubmitted?.call(),
+        onTap: () => _wasInUse ? null : _selectAll(),
+        autofocus: widget.autofocus,
+        selectAllOnFocus: true,
+        keyboardType: .number,
+        inputFormatters: [
+          FilteringTextInputFormatter.digitsOnly,
+          LengthLimitingTextInputFormatter(widget.maxDigits),
+        ],
+        textAlign: widget.textAlign,
+        style: widget.style,
+        decoration: widget.decoration,
+      ),
     );
     return Semantics(
       label: widget.label,
