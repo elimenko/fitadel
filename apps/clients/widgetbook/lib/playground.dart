@@ -1,16 +1,30 @@
 import 'package:fitadel_design_system/fitadel_design_system.dart';
+import 'package:fitadel_widgetbook/components/buttons.dart';
+import 'package:fitadel_widgetbook/components/cards.dart';
+import 'package:fitadel_widgetbook/components/navigation.dart';
 import 'package:fitadel_widgetbook/foundations/background.dart';
 import 'package:fitadel_widgetbook/foundations/colors.dart';
+import 'package:fitadel_widgetbook/foundations/icons.dart';
 import 'package:fitadel_widgetbook/foundations/text_styles.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook/widgetbook.dart';
 
-/// Everything in the playground. The golden tests go through the same list, so
-/// each use case here has an approved picture in every theme.
+/// Everything in the playground. The tests go through the same list: each use
+/// case here has an approved picture in every theme, and works with large
+/// letters and on narrow phones.
 final List<WidgetbookNode> useCases = [
   WidgetbookFolder(
     name: 'Foundations',
-    children: [backgroundUseCases, colorUseCases, textStyleUseCases],
+    children: [
+      backgroundUseCases,
+      colorUseCases,
+      textStyleUseCases,
+      iconUseCases,
+    ],
+  ),
+  WidgetbookFolder(
+    name: 'Components',
+    children: [buttonUseCases, cardUseCases, headerUseCases, barUseCases],
   ),
 ];
 

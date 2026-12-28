@@ -32,10 +32,19 @@ extension AppThemeContext on BuildContext {
   AppColors get colors => _theme.colors;
 
   Map<Daytime, AppSky>? get skies => _theme.skies;
+
+  /// Whether this person has set letters so large that what stands side by side
+  /// needs to go below each other
+  bool get hasLargeText => MediaQuery.textScalerOf(this).scale(10) > 14;
 }
 
-/// The theme of the app. Material's own widgets get our colours and text styles
-/// too, so that a dialog or a menu looks like the rest.
+/// The height of small buttons. The area that reacts to a finger is always at
+/// least 48.
+const _control = 44.0;
+
+/// The theme of the app. Material's own widgets get our look too: buttons,
+/// cards, rows, fields, dialogs. So use them wherever one fits, without
+/// styling it, and one of our components only where Material has none.
 ThemeData buildAppTheme(Brightness brightness, BackgroundStyle background) {
   final dark = brightness == .dark;
   final theme = switch (background) {
@@ -50,14 +59,30 @@ ThemeData buildAppTheme(Brightness brightness, BackgroundStyle background) {
   // below it
   final raised = Color.alphaBlend(colors.surface, colors.background);
 
+  const button = ButtonStyle(
+    minimumSize: WidgetStatePropertyAll(Size(_control, _control)),
+    padding: WidgetStatePropertyAll(.symmetric(horizontal: AppSpacing.lg)),
+    textStyle: WidgetStatePropertyAll(AppTextStyles.bodyStrong),
+  );
+  OutlineInputBorder fieldBorder(Color color, {double width = 1}) =>
+      OutlineInputBorder(
+        borderRadius: .circular(AppRadii.small),
+        borderSide: BorderSide(color: color, width: width),
+      );
+
   return ThemeData(
     brightness: brightness,
+    // The same sizes in a browser on a computer as on a phone
+    visualDensity: .standard,
+    materialTapTargetSize: .padded,
     colorScheme: (dark ? const ColorScheme.dark() : const ColorScheme.light())
         .copyWith(
           primary: colors.accent,
           onPrimary: colors.onAccent,
           secondary: colors.selected,
           onSecondary: colors.onSelected,
+          secondaryContainer: colors.control,
+          onSecondaryContainer: colors.text,
           surface: colors.background,
           onSurface: colors.text,
           onSurfaceVariant: colors.textSoft,
@@ -69,7 +94,89 @@ ThemeData buildAppTheme(Brightness brightness, BackgroundStyle background) {
           outlineVariant: colors.outline,
         ),
     scaffoldBackgroundColor: colors.background,
-    dividerColor: colors.divider,
+    iconTheme: IconThemeData(color: colors.text, size: 24),
+    dividerTheme: DividerThemeData(
+      color: colors.divider,
+      thickness: 1,
+      space: 1,
+    ),
+    cardTheme: CardThemeData(
+      color: colors.surface,
+      elevation: 0,
+      margin: .zero,
+      clipBehavior: .antiAlias,
+      shape: RoundedRectangleBorder(borderRadius: .circular(AppRadii.card)),
+    ),
+    listTileTheme: ListTileThemeData(
+      contentPadding: const .symmetric(horizontal: AppSpacing.lg),
+      minTileHeight: 56,
+      minVerticalPadding: AppSpacing.sm,
+      minLeadingWidth: 0,
+      horizontalTitleGap: AppSpacing.md,
+      iconColor: colors.textSoft,
+      titleTextStyle: AppTextStyles.bodyStrong.copyWith(color: colors.text),
+      subtitleTextStyle: AppTextStyles.label.copyWith(color: colors.textSoft),
+      leadingAndTrailingTextStyle: AppTextStyles.body.copyWith(
+        color: colors.text,
+        // So that the numbers of a list line up
+        fontFeatures: const [.tabularFigures()],
+      ),
+    ),
+    filledButtonTheme: const FilledButtonThemeData(style: button),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: button.copyWith(
+        foregroundColor: WidgetStatePropertyAll(colors.text),
+        side: WidgetStatePropertyAll(BorderSide(color: colors.outlineStrong)),
+      ),
+    ),
+    textButtonTheme: TextButtonThemeData(
+      style: button.copyWith(
+        foregroundColor: WidgetStatePropertyAll(colors.text),
+      ),
+    ),
+    iconButtonTheme: const IconButtonThemeData(
+      style: ButtonStyle(
+        minimumSize: WidgetStatePropertyAll(Size(_control, _control)),
+        iconSize: WidgetStatePropertyAll(20),
+      ),
+    ),
+    inputDecorationTheme: InputDecorationThemeData(
+      filled: true,
+      fillColor: colors.input,
+      contentPadding: const .all(AppSpacing.md),
+      hintStyle: AppTextStyles.body.copyWith(color: colors.textSoft),
+      prefixIconColor: colors.textSoft,
+      suffixIconColor: colors.textSoft,
+      enabledBorder: fieldBorder(colors.outlineStrong),
+      focusedBorder: fieldBorder(colors.text, width: 2),
+    ),
+    textSelectionTheme: TextSelectionThemeData(
+      cursorColor: colors.text,
+      selectionColor: colors.text.withValues(alpha: 0.25),
+      selectionHandleColor: colors.accent,
+    ),
+    navigationBarTheme: NavigationBarThemeData(
+      height: 72,
+      elevation: 0,
+      backgroundColor: Colors.transparent,
+      indicatorColor: Colors.transparent,
+      iconTheme: WidgetStateProperty.resolveWith(
+        (states) => IconThemeData(
+          color: states.contains(WidgetState.selected)
+              ? colors.text
+              : colors.textSoft,
+          size: 22,
+        ),
+      ),
+      labelTextStyle: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.selected)
+            ? AppTextStyles.caption.copyWith(
+                color: colors.text,
+                fontWeight: .w700,
+              )
+            : AppTextStyles.caption.copyWith(color: colors.textSoft),
+      ),
+    ),
     fontFamily: AppTextStyles.body.fontFamily,
     textTheme: const TextTheme(
       displayLarge: AppTextStyles.display,

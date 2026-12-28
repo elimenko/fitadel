@@ -409,6 +409,16 @@ abstract final class AppTextStyles {
     height: 1.2,
     leadingDistribution: TextLeadingDistribution.even,
   );
+  /// The number a form is about, such as a goal
+  static const figureLarge = TextStyle(
+    package: 'fitadel_design_system',
+    fontFamily: 'Manrope',
+    fontSize: 28.0,
+    fontWeight: FontWeight.w300,
+    letterSpacing: 0.0,
+    height: 1.2143,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
   /// Key numbers next to the main one
   static const figure = TextStyle(
     package: 'fitadel_design_system',
@@ -437,6 +447,16 @@ abstract final class AppTextStyles {
     fontWeight: FontWeight.w700,
     letterSpacing: 0.0,
     height: 1.4118,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+  /// What people type into a form
+  static const field = TextStyle(
+    package: 'fitadel_design_system',
+    fontFamily: 'Manrope',
+    fontSize: 17.0,
+    fontWeight: FontWeight.w500,
+    letterSpacing: 0.0,
+    height: 1.2941,
     leadingDistribution: TextLeadingDistribution.even,
   );
   /// Default text
@@ -495,9 +515,11 @@ abstract final class AppTextStyles {
     'display': display,
     'displaySmall': displaySmall,
     'title': title,
+    'figureLarge': figureLarge,
     'figure': figure,
     'heading': heading,
     'button': button,
+    'field': field,
     'body': body,
     'bodyStrong': bodyStrong,
     'label': label,
