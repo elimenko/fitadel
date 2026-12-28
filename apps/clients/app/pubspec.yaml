@@ -1,0 +1,22 @@
+name: fitadel
+description: The Fitadel app for Android and the web
+publish_to: none
+version: 0.1.0+1
+resolution: workspace
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  fitadel_design_system: any
+  flutter:
+    sdk: flutter
+  flutter_riverpod: 3.5.0
+  material_ui: 1.14.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
