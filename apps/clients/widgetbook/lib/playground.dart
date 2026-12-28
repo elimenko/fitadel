@@ -1,6 +1,8 @@
 import 'package:fitadel_design_system/fitadel_design_system.dart';
 import 'package:fitadel_widgetbook/components/buttons.dart';
 import 'package:fitadel_widgetbook/components/cards.dart';
+import 'package:fitadel_widgetbook/components/choices.dart';
+import 'package:fitadel_widgetbook/components/fields.dart';
 import 'package:fitadel_widgetbook/components/navigation.dart';
 import 'package:fitadel_widgetbook/foundations/background.dart';
 import 'package:fitadel_widgetbook/foundations/colors.dart';
@@ -24,7 +26,14 @@ final List<WidgetbookNode> useCases = [
   ),
   WidgetbookFolder(
     name: 'Components',
-    children: [buttonUseCases, cardUseCases, headerUseCases, barUseCases],
+    children: [
+      buttonUseCases,
+      choiceUseCases,
+      fieldUseCases,
+      cardUseCases,
+      headerUseCases,
+      barUseCases,
+    ],
   ),
 ];
 
