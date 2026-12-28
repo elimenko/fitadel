@@ -1,0 +1,14 @@
+{
+  "$description": "What changes in the light theme when the user prefers a plain background",
+  "color": {
+    "$type": "color",
+    "background": { "$value": "{palette.gray.100}" },
+    "textSoft": { "$value": "{palette.slate.500}" },
+    "surface": { "$value": "{palette.white}" },
+    "divider": { "$value": "{palette.gray.200}" },
+    "navigation": { "$value": "{palette.white}" },
+    "controlOnBackground": { "$value": "{palette.white}" },
+    "groove": { "$value": "{palette.white}" },
+    "rim": { "$value": "{palette.white}" }
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "sky": {
+    "$description": "The sky behind the dark and the light theme, by time of day. Four colours from top to bottom, and the glow of the sun or the moon, strongest in its centre and gone at its edge",
+    "shape": {
+      "$type": "dimension",
+      "$description": "Where the colours of every sky sit, counted from the top. A glow has its centre at x (a share of the width) and y, and ends at width and height from it",
+      "upper": { "$value": { "value": 220, "unit": "px" } },
+      "horizon": { "$value": { "value": 450, "unit": "px" } },
+      "bottom": { "$value": { "value": 760, "unit": "px" } },
+      "glow": {
+        "morning": {
+          "x": { "$type": "number", "$value": 0.15 },
+          "y": { "$value": { "value": 435, "unit": "px" } },
+          "width": { "$value": { "value": 310, "unit": "px" } },
+          "height": { "$value": { "value": 225, "unit": "px" } }
+        },
+        "midday": {
+          "x": { "$type": "number", "$value": 0.82 },
+          "y": { "$value": { "value": -30, "unit": "px" } },
+          "width": { "$value": { "value": 360, "unit": "px" } },
+          "height": { "$value": { "value": 255, "unit": "px" } }
+        },
+        "evening": {
+          "x": { "$type": "number", "$value": 0.85 },
+          "y": { "$value": { "value": 430, "unit": "px" } },
+          "width": { "$value": { "value": 320, "unit": "px" } },
+          "height": { "$value": { "value": 215, "unit": "px" } }
+        },
+        "night": {
+          "x": { "$type": "number", "$value": 0.77 },
+          "y": { "$value": { "value": 0, "unit": "px" } },
+          "width": { "$value": { "value": 250, "unit": "px" } },
+          "height": { "$value": { "value": 205, "unit": "px" } }
+        }
+      }
+    },
+    "dark": {
+      "$type": "color",
+      "morning": {
+        "glow": { "$value": { "colorSpace": "srgb", "components": [0.9765, 0.7216, 0.4745], "alpha": 0.13, "hex": "#f9b879" } },
+        "top": { "$value": { "colorSpace": "srgb", "components": [0.1137, 0.2902, 0.4235], "hex": "#1d4a6c" } },
+        "upper": { "$value": { "colorSpace": "srgb", "components": [0.3569, 0.2902, 0.4588], "hex": "#5b4a75" } },
+        "horizon": { "$value": { "colorSpace": "srgb", "components": [0.4353, 0.2588, 0.1961], "hex": "#6f4232" } },
+        "bottom": { "$value": { "colorSpace": "srgb", "components": [0.0706, 0.0588, 0.102], "hex": "#120f1a" } }
+      },
+      "midday": {
+        "glow": { "$value": { "colorSpace": "srgb", "components": [0.5294, 0.8627, 0.9529], "alpha": 0.36, "hex": "#87dcf3" } },
+        "top": { "$value": { "colorSpace": "srgb", "components": [0.0353, 0.349, 0.4902], "hex": "#09597d" } },
+        "upper": { "$value": { "colorSpace": "srgb", "components": [0, 0.2902, 0.3725], "hex": "#004a5f" } },
+        "horizon": { "$value": { "colorSpace": "srgb", "components": [0.0275, 0.1647, 0.2314], "hex": "#072a3b" } },
+        "bottom": { "$value": { "colorSpace": "srgb", "components": [0.0275, 0.0627, 0.102], "hex": "#07101a" } }
+      },
+      "evening": {
+        "glow": { "$value": { "colorSpace": "srgb", "components": [0.9765, 0.5882, 0.4314], "alpha": 0.2, "hex": "#f9966e" } },
+        "top": { "$value": { "colorSpace": "srgb", "components": [0.1255, 0.1255, 0.298], "hex": "#20204c" } },
+        "upper": { "$value": { "colorSpace": "srgb", "components": [0.3569, 0.1529, 0.3725], "hex": "#5b275f" } },
+        "horizon": { "$value": { "colorSpace": "srgb", "components": [0.4941, 0.1882, 0.1765], "hex": "#7e302d" } },
+        "bottom": { "$value": { "colorSpace": "srgb", "components": [0.0706, 0.0471, 0.1098], "hex": "#120c1c" } }
+      },
+      "night": {
+        "glow": { "$value": { "colorSpace": "srgb", "components": [0.7373, 0.6706, 0.9451], "alpha": 0.24, "hex": "#bcabf1" } },
+        "top": { "$value": { "colorSpace": "srgb", "components": [0.0627, 0.0745, 0.1725], "hex": "#10132c" } },
+        "upper": { "$value": { "colorSpace": "srgb", "components": [0.102, 0.1176, 0.2431], "hex": "#1a1e3e" } },
+        "horizon": { "$value": { "colorSpace": "srgb", "components": [0.098, 0.0902, 0.1922], "hex": "#191731" } },
+        "bottom": { "$value": { "colorSpace": "srgb", "components": [0.0235, 0.0353, 0.0667], "hex": "#060911" } }
+      }
+    },
+    "light": {
+      "$type": "color",
+      "morning": {
+        "glow": { "$value": { "colorSpace": "srgb", "components": [1, 0.8392, 0.6196], "alpha": 0.6, "hex": "#ffd69e" } },
+        "top": { "$value": { "colorSpace": "srgb", "components": [0.749, 0.8745, 0.949], "hex": "#bfdff2" } },
+        "upper": { "$value": { "colorSpace": "srgb", "components": [0.8784, 0.8549, 0.9451], "hex": "#e0daf1" } },
+        "horizon": { "$value": { "colorSpace": "srgb", "components": [0.9922, 0.8902, 0.8275], "hex": "#fde3d3" } },
+        "bottom": { "$value": { "colorSpace": "srgb", "components": [0.9804, 0.9647, 0.9529], "hex": "#faf6f3" } }
+      },
+      "midday": {
+        "glow": { "$value": { "colorSpace": "srgb", "components": [1, 1, 1], "alpha": 0.75, "hex": "#ffffff" } },
+        "top": { "$value": { "colorSpace": "srgb", "components": [0.651, 0.8549, 0.9451], "hex": "#a6daf1" } },
+        "upper": { "$value": { "colorSpace": "srgb", "components": [0.8039, 0.9294, 0.9725], "hex": "#cdedf8" } },
+        "horizon": { "$value": { "colorSpace": "srgb", "components": [0.902, 0.9647, 0.9843], "hex": "#e6f6fb" } },
+        "bottom": { "$value": { "colorSpace": "srgb", "components": [0.9608, 0.9765, 0.9843], "hex": "#f5f9fb" } }
+      },
+      "evening": {
+        "glow": { "$value": { "colorSpace": "srgb", "components": [1, 0.7451, 0.5882], "alpha": 0.5, "hex": "#ffbe96" } },
+        "top": { "$value": { "colorSpace": "srgb", "components": [0.8039, 0.7725, 0.9373], "hex": "#cdc5ef" } },
+        "upper": { "$value": { "colorSpace": "srgb", "components": [0.9373, 0.8118, 0.898], "hex": "#efcfe5" } },
+        "horizon": { "$value": { "colorSpace": "srgb", "components": [1, 0.8627, 0.7961], "hex": "#ffdccb" } },
+        "bottom": { "$value": { "colorSpace": "srgb", "components": [0.9843, 0.9608, 0.949], "hex": "#fbf5f2" } }
+      },
+      "night": {
+        "glow": { "$value": { "colorSpace": "srgb", "components": [1, 1, 1], "alpha": 0.6, "hex": "#ffffff" } },
+        "top": { "$value": { "colorSpace": "srgb", "components": [0.7373, 0.7765, 0.9176], "hex": "#bcc6ea" } },
+        "upper": { "$value": { "colorSpace": "srgb", "components": [0.8275, 0.851, 0.949], "hex": "#d3d9f2" } },
+        "horizon": { "$value": { "colorSpace": "srgb", "components": [0.8941, 0.9059, 0.9647], "hex": "#e4e7f6" } },
+        "bottom": { "$value": { "colorSpace": "srgb", "components": [0.9569, 0.9608, 0.9804], "hex": "#f4f5fa" } }
+      }
+    }
+  }
+}

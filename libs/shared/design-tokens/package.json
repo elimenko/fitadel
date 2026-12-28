@@ -1,0 +1,33 @@
+{
+  "name": "@fitadel/shared-design-tokens",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "nx": {
+    "name": "shared-design-tokens",
+    "targets": {
+      "tokens-generate": {
+        "command": "node src/generate.ts",
+        "options": {
+          "cwd": "{projectRoot}"
+        },
+        "cache": true,
+        "inputs": [
+          "{projectRoot}/tokens/**/*",
+          "{projectRoot}/src/generate.ts",
+          {
+            "externalDependencies": [
+              "style-dictionary"
+            ]
+          }
+        ],
+        "outputs": [
+          "{workspaceRoot}/libs/app/design-system/lib/src/generated"
+        ]
+      }
+    },
+    "tags": [
+      "platform:node"
+    ]
+  }
+}

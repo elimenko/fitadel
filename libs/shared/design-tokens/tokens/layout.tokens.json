@@ -1,0 +1,19 @@
+{
+  "space": {
+    "$type": "dimension",
+    "$description": "Distances inside and between components",
+    "xs": { "$value": { "value": 4, "unit": "px" } },
+    "sm": { "$value": { "value": 8, "unit": "px" } },
+    "md": { "$value": { "value": 12, "unit": "px" } },
+    "lg": { "$value": { "value": 16, "unit": "px" }, "$description": "Inside a card" },
+    "xl": { "$value": { "value": 20, "unit": "px" }, "$description": "Left and right of a page" },
+    "xxl": { "$value": { "value": 24, "unit": "px" }, "$description": "Between the sections of a page" }
+  },
+  "radius": {
+    "$type": "dimension",
+    "$description": "Rounding of corners. Buttons are fully round, so they need none of these",
+    "small": { "$value": { "value": 12, "unit": "px" }, "$description": "Small things inside a card" },
+    "card": { "$value": { "value": 22, "unit": "px" } },
+    "sheet": { "$value": { "value": 28, "unit": "px" }, "$description": "Panels that slide in from the bottom" }
+  }
+}
