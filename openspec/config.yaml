@@ -13,6 +13,9 @@ rules:
     - Name the roadmap item the change delivers, if any.
     - List under "Assumptions" every choice made while writing the change that the user
       didn't state, each pointing to the requirement or decision it affects.
+  specs:
+    - Say what a person sees and can do, not how it looks. Colors, sizes and layout belong
+      in prototype.md.
   design:
     - Keep only decisions local to this change here. A decision that is expensive to
       reverse or spans changes gets an ADR (docs/adr, new-adr skill); link it instead of
@@ -23,6 +26,9 @@ rules:
       to split it into several changes instead of writing the tasks.
     - Each numbered task group is one commit (Conventional Commits, scope = Nx project).
     - A group that changes behavior includes its tests.
+    - A group that builds a visible state adds it to the playground (apps/clients/widgetbook)
+      as a use case named after the scenario it shows, and commits its approved pictures.
+      What prototype.md removes is removed there in the same way.
     - For each requirement whose rule lives in one expression of code (a condition, a
       grouping, a boundary, a scope), the group names one mutation (a deliberate one-line
       bug) and the test it must fail; its Verify runs them with the mutation-check skill.

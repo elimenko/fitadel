@@ -163,7 +163,7 @@ artifacts:
 
   - id: prototype
     generates: prototype.md
-    description: Prototype of the user-facing screens, reviewed before the design
+    description: What changes in the look of the app, reviewed before the design
     template: prototype.md
     instruction: |
       Create the prototype document: what the user will see and do, for review before
@@ -174,13 +174,24 @@ artifacts:
       sees), write only this line under the title and stop:
       `No user-facing UI in this change.`
 
-      Otherwise:
+      Otherwise it is a delta, like the specs. As openspec/specs/ holds the current
+      behavior, the playground (apps/clients/widgetbook) with its approved pictures
+      holds the current look; for the sign-in pages and emails it's the pages
+      themselves. Look there first, and reuse what exists.
+
+      Sections:
       - **Prototype**: a link to the clickable prototype and where it lives. It is
         disposable: not production code, and no part of it is copied into the app.
-      - **Screens**: one subsection per screen or state the change adds or alters,
-        each with a screenshot committed under `prototype/` in this change's folder
-        (`![Day view, empty](prototype/day-view-empty.png)`) and the spec scenarios it
-        covers, by name.
+      - **ADDED**, **MODIFIED**, **REMOVED**: one subsection per screen, component or
+        design token, `### Screen: <name>`, `### Component: <name>` or
+        `### Token: <name>`. Leave out a section with nothing in it.
+        - A screen: a picture of each state, committed under `prototype/` in this
+          change's folder (`![Diary, empty](prototype/diary-empty.png)`), the spec
+          scenarios it shows, by name, and the components it is built from.
+        - A component: a picture, its states, and why no existing component will do.
+        - A token: what it is for, and its value in every theme.
+        - MODIFIED also says what changes, with a picture of before and after.
+        - REMOVED says why, and what people use instead.
       - **States**: for each screen, the empty, loading, error and long-content states,
         or why one doesn't apply.
       - **Accessibility**: keyboard order, focus, labels for controls without text, and
@@ -189,7 +200,8 @@ artifacts:
 
       Every scenario in this change's specs that a person sees must appear on at least
       one screen. After the prototype is approved, it is the visual reference for
-      reviewing the implementation.
+      reviewing the implementation, which merges this delta into the playground: each
+      state shown here becomes a use case with an approved picture.
     requires:
       - specs
 
