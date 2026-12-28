@@ -26,7 +26,7 @@ built, tested and operated. Decisions and their trade-offs are recorded as ADRs 
 ## Getting started
 
 Prerequisites: Node.js 24 (see `.nvmrc`) and pnpm 12 (`corepack enable` picks up the
-pinned version).
+pinned version). The app also needs [Flutter](#setting-up-a-new-machine).
 
 ```sh
 pnpm install
@@ -75,6 +75,16 @@ pnpm nx run catalog:integration             # integration tests (needs Docker)
 Each service documents itself, e.g. [the catalog](apps/services/catalog/README.md)
 (database roles, the Open Food Facts import).
 
+### Running the app
+
+```sh
+flutter pub get                               # installs the Dart packages
+cd apps/clients/app && flutter run -d chrome  # or without -d, on a connected phone
+```
+
+Its components can be seen on their own, in every state and theme, in the
+[playground](apps/clients/widgetbook/README.md).
+
 ### Setting up a new machine
 
 Everything machine-specific is gitignored; this recreates it (macOS, Linux, or Windows
@@ -88,9 +98,12 @@ with Git Bash). What differs by OS is in [platform notes](docs/development/platf
 5. For each service: copy its `.env.example` to `.env`, then
    `pnpm nx run <service>:prisma migrate deploy`.
 6. Identity only: `pnpm nx run identity:generate-keys` (signing and cookie keys).
-7. OpenSpec settings live per machine: `pnpm exec openspec config set telemetry.enabled false`,
+7. For the app: Flutter at the exact version in `pubspec.yaml`, and for Android also
+   JDK 21 and the Android SDK ([how, by OS](docs/development/platforms.md#set-up-by-os)).
+   Then `flutter pub get`; `flutter doctor` tells what's missing.
+8. OpenSpec settings live per machine: `pnpm exec openspec config set telemetry.enabled false`,
    then `pnpm exec openspec config profile` and pick the core workflows plus `verify`.
-8. Optional: import foods into the catalog ([catalog README](apps/services/catalog/README.md)),
+9. Optional: import foods into the catalog ([catalog README](apps/services/catalog/README.md)),
    register an account through identity's sign-in page, then
    `pnpm nx run fitadel-dev:login` ([fitadel-dev](tools/fitadel-dev/README.md)).
 
@@ -98,9 +111,11 @@ with Git Bash). What differs by OS is in [platform notes](docs/development/platf
 
 ```
 apps/
+  clients/    the app (Flutter) and the playground with its components
   services/   backend services
 libs/
-  <domain>/   libraries grouped by domain (food, diary, ...), plus shared/
+  app/        Dart packages of the app: design system, lint rules
+  <domain>/   libraries grouped by domain (catalog, diary), plus shared/
 openspec/
   specs/      the system's behavior, one spec per capability
   changes/    proposed and in-progress changes; archive/ keeps finished ones

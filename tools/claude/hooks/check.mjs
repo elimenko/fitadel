@@ -5,8 +5,8 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { formatFiles } from './format-files.mjs';
 import { readInput, refuse, root } from './input.mjs';
-import { formatFile } from './prettier-file.mjs';
 
 const MAX_ATTEMPTS = 3;
 const { session_id: session = 'unknown' } = await readInput();
@@ -27,7 +27,7 @@ if (files.length === 0) process.exit(0);
 
 // Edits made through the shell (sed, redirects, scripts) never reach the PostToolUse
 // formatter, so every changed file is formatted here, before lint looks at it
-for (const file of files) await formatFile(file);
+await formatFiles(files);
 
 // The files go on stdin: a long list could pass Windows' command-line limit.
 // pnpm is a .cmd file on Windows, which only a shell can start.

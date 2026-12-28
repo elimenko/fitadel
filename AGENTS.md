@@ -12,18 +12,22 @@ versioned files, commit messages or pull requests.
 
 ## Commands
 
-- Install: `pnpm install` (Node 24, pnpm 12)
+- Install: `pnpm install` (Node 24, pnpm 12); for the app also `flutter pub get`, in the
+  repository root (Flutter at the version in `pubspec.yaml`)
 - Run tasks through Nx: `pnpm nx <target> <project>`, `pnpm nx affected -t lint test build`
 - Inspect: `pnpm nx show projects`, `pnpm nx graph`
 - After adding a dependency between projects: `pnpm nx sync`
-- Format: `pnpm exec prettier --write <files>`
+- Format: `pnpm exec prettier --write <files>`, Dart with `dart format <files>`
 - Local infrastructure: `docker compose up -d` / `docker compose down` (needs `.env`,
   copied from `.env.example`)
 
 ## Repository layout
 
 - `apps/services/*`: deployable applications
-- `libs/<domain>/<lib>`: libraries grouped by domain; cross-domain code in `libs/shared`
+- `apps/clients/app`: the Flutter app; `apps/clients/widgetbook`: the playground with its
+  components and their approved pictures
+- `libs/<domain>/<lib>`: libraries grouped by domain; cross-domain code in `libs/shared`,
+  Dart packages of the app in `libs/app`
 - `docs/adr`: architecture decision records; `docs/roadmap.md`: phases
 - `docs/architecture`: architecture docs; `overview.md` is the system diagram that changes
   start from (`architecture-diagrams` skill)
@@ -36,6 +40,11 @@ versioned files, commit messages or pull requests.
   `docs/adr/README.md`). Accepted ADRs are never edited, only superseded.
 - TypeScript uses `moduleResolution: bundler` (ADR-0003). Relative imports are
   extensionless. Check that generated projects don't override it.
+- Every folder with a `pubspec.yaml` is an Nx project through `tools/nx/dart-plugin.mjs`;
+  a new Dart package is also listed under `workspace` in the root `pubspec.yaml`.
+- Colours, text styles and distances in the app come from the design system
+  (`libs/app/design-system`), never as raw values. A new component, or a new state of one,
+  gets a use case in the playground, which also gives it approved pictures.
 - When adding an Nx plugin, set its generator defaults in `nx.json`: ESLint and Jest.
 - Dependencies with install scripts must be reviewed and approved in
   `pnpm-workspace.yaml` (`allowBuilds`).
@@ -51,7 +60,7 @@ versioned files, commit messages or pull requests.
 - before a tool call (`guard.mjs`): refuses edits to `.env` files and accepted ADRs (only
   their Status line may change, to supersede them), and staging `.env` files or the
   local learning folder with git;
-- after an edit (`format.mjs`): formats the file with Prettier;
+- after an edit (`format.mjs`): formats the file, with Prettier or `dart format`;
 - at the end of a turn (`check.mjs`): formats every uncommitted changed file, then lints
   and typechecks the projects they affect, and keeps the turn going while that fails,
   for up to 3 attempts.
