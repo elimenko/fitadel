@@ -30,7 +30,8 @@ class const NumberField({
       spacing: AppSpacing.sm,
       children: [
         SizedBox(
-          width: 26 + text.scale(66),
+          // The padding, and four digits with the cursor
+          width: 34 + text.scale(large ? 72 : 58),
           child: NumberInput(
             value: value,
             onChanged: onChanged,

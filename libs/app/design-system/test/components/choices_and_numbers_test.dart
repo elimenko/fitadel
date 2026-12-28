@@ -119,6 +119,24 @@ void main() {
       expect(find.text('05'), findsOneWidget);
     });
 
+    testWidgets('is typed over after a tap, and corrected after two', (
+      tester,
+    ) async {
+      TextSelection selection() => tester
+          .state<EditableTextState>(find.byType(EditableText))
+          .textEditingValue
+          .selection;
+      await pumpComponent(tester, field(400));
+
+      await tester.tap(find.byType(TextField));
+      await tester.pump(const Duration(seconds: 1));
+      expect(selection().textInside('400'), '400');
+
+      await tester.tap(find.byType(TextField));
+      await tester.pump(const Duration(seconds: 1));
+      expect(selection().isCollapsed, isTrue);
+    });
+
     testWidgets('has a name with its unit for screen readers', (tester) async {
       final semantics = tester.ensureSemantics();
       await pumpComponent(tester, field(140));
