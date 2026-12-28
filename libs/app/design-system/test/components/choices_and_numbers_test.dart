@@ -104,10 +104,18 @@ void main() {
     });
 
     testWidgets('shows a number that changes from outside', (tester) async {
-      await pumpComponent(tester, field(140));
-      await pumpComponent(tester, field(150));
+      await pumpComponent(tester, field(95));
+      await pumpComponent(tester, field(105));
 
-      expect(find.text('150'), findsOneWidget);
+      final shown = tester
+          .state<EditableTextState>(find.byType(EditableText))
+          .textEditingValue;
+      expect(shown.text, '105');
+      expect(
+        shown.selection,
+        const TextSelection.collapsed(offset: 3),
+        reason: 'the next digit goes to the end',
+      );
     });
 
     testWidgets('leaves alone what someone is typing', (tester) async {
