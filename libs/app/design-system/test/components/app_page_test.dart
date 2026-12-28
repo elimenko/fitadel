@@ -5,21 +5,23 @@ import 'package:material_ui/material_ui.dart';
 
 void main() {
   group('AppPage', () {
-    for (final (brightness, statusBar) in [
-      (Brightness.dark, SystemUiOverlayStyle.light),
-      (Brightness.light, SystemUiOverlayStyle.dark),
+    for (final (theme, icons) in [
+      (Brightness.dark, Brightness.light),
+      (Brightness.light, Brightness.dark),
     ]) {
-      testWidgets('keeps the clock of the phone readable when '
-          '${brightness.name}', (tester) async {
+      testWidgets('keeps the clock and the buttons of the phone readable when '
+          '${theme.name}', (tester) async {
         await tester.pumpWidget(
           MaterialApp(
-            theme: buildAppTheme(brightness, .sky),
+            theme: buildAppTheme(theme, .sky),
             home: const AppPage(daytime: .midday, children: []),
           ),
         );
         await tester.pump();
 
-        expect(SystemChrome.latestStyle, statusBar);
+        final bars = SystemChrome.latestStyle!;
+        expect(bars.statusBarIconBrightness, icons);
+        expect(bars.systemNavigationBarIconBrightness, icons);
       });
     }
 
