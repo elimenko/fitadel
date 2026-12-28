@@ -6,11 +6,31 @@
 
 <!-- Link to the clickable prototype and where it lives -->
 
-## Screens
+## ADDED
 
-### <Screen or state>
+### Screen: <name>
 
-<!-- Screenshot from prototype/, and the spec scenarios this screen covers -->
+<!-- A picture of each state from prototype/, the spec scenarios it shows, the components it is built from -->
+
+### Component: <name>
+
+<!-- A picture, its states, why no existing component will do -->
+
+### Token: <name>
+
+<!-- What it is for, its value in every theme -->
+
+## MODIFIED
+
+### <Screen, Component or Token>: <name>
+
+<!-- What changes, with a picture of before and after -->
+
+## REMOVED
+
+### <Screen, Component or Token>: <name>
+
+<!-- Why, and what people use instead -->
 
 ## States
 
