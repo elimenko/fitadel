@@ -7,6 +7,15 @@ tmp
 out-tsc
 coverage
 
+# Dart and Flutter
+.dart_tool/
+.flutter-plugins-dependencies
+.widget_preview/
+/apps/clients/*/build/
+/libs/app/*/build/
+/apps/clients/*/test/failures/
+*.iml
+
 # Nx
 .nx/cache
 .nx/workspace-data
@@ -44,7 +53,7 @@ kubeconfig
 /docs/visual-design/designs-references/
 
 # Editors
-/.idea
+.idea
 .vscode/*
 !.vscode/settings.json
 !.vscode/tasks.json

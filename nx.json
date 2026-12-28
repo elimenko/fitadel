@@ -51,7 +51,8 @@
         "watchDepsTargetName": "watch-deps",
         "serveStaticTargetName": "serve-static"
       }
-    }
+    },
+    "./tools/nx/dart-plugin.mjs"
   ],
   "generators": {
     "@nx/js:library": {

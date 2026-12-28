@@ -475,6 +475,9 @@ importers:
       webpack-cli:
         specifier: ^7.3.3
         version: 7.3.3(js-yaml@4.3.2)(json5@2.2.3)(webpack@5.114.1)
+      yaml:
+        specifier: ^2.9.1
+        version: 2.9.1
 
   apps/services/catalog:
     dependencies:

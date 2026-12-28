@@ -1,0 +1,14 @@
+# Dart workspace: every Dart package of the repository shares the dependency versions in
+# one pubspec.lock. Install with `flutter pub get` in this folder.
+name: fitadel_workspace
+publish_to: none
+
+environment:
+  sdk: ^3.14.0
+  # Exact on purpose: pub refuses any other version, and CI installs this one
+  flutter: 3.50.4
+
+workspace: []
+
+dev_dependencies:
+  very_good_analysis: 11.1.0
