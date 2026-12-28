@@ -26,7 +26,8 @@ only what's specific to one OS.
   - Android SDK, without Android Studio: `brew install --cask android-commandlinetools`,
     then the packages, into the folder where Flutter looks for them. Using the SDK means
     accepting [Google's agreement](https://developer.android.com/studio/terms); the tool
-    no longer asks. `--no-metrics` keeps it from reporting its use.
+    no longer asks. `--no-metrics` keeps it from reporting its use. The first build adds
+    Gradle and the NDK, so plan 7 GB in total.
 
     ```sh
     android --no-metrics --sdk="$HOME/Library/Android/sdk" sdk install \
