@@ -17,6 +17,20 @@ only what's specific to one OS.
   arm64, so nothing runs emulated. Give it enough memory for Kafka and the Grafana
   stack (Settings → Resources).
 - Nothing else is needed for symlinks or line endings.
+- **The app:**
+  - Flutter: `git clone --depth 1 -b <version> https://github.com/flutter/flutter.git ~/develop/flutter`,
+    with the version from `pubspec.yaml`, and `~/develop/flutter/bin` on the `PATH`.
+    Homebrew's `flutter` brings its own version, which `flutter pub get` refuses unless
+    it's ours.
+  - JDK 21 for Android: `brew install --cask temurin@21`.
+  - Android SDK, without Android Studio: `brew install --cask android-commandlinetools`,
+    then accept the licenses and install the tools into the folder where Flutter looks
+    for them. The first build downloads the rest.
+
+    ```sh
+    sdkmanager --sdk_root="$HOME/Library/Android/sdk" --licenses
+    sdkmanager --sdk_root="$HOME/Library/Android/sdk" "cmdline-tools;latest" "platform-tools"
+    ```
 
 ### Windows
 
@@ -31,11 +45,21 @@ only what's specific to one OS.
   `memory=12GB`, then `wsl --shutdown` to apply.
 - Line endings need nothing: `.gitattributes` forces LF in the working tree, except for
   `*.bat`, `*.cmd` and `*.ps1`.
+- **The app** (not tried on Windows yet): the same three parts as on macOS.
+  - Flutter: clone it as above, into a folder without spaces that needs no administrator
+    rights, for example `%UserProfile%\develop\flutter`.
+  - JDK 21: `winget install EclipseAdoptium.Temurin.21.JDK`.
+  - Android SDK: unpack Google's
+    [command-line tools](https://developer.android.com/studio#command-line-tools-only) to
+    `%LOCALAPPDATA%\Android\Sdk\cmdline-tools\latest` and run the two `sdkmanager`
+    commands with that `Sdk` folder. A phone may need its maker's USB driver.
 
 ### Linux
 
 - Only CI so far (GitHub Actions, Ubuntu). Follow the macOS steps with your
   distribution's Docker Engine.
+- CI's `Flutter` job clones Flutter the same way. Java and the Android SDK come with
+  GitHub's runner.
 
 ## Pitfalls
 
@@ -48,6 +72,8 @@ only what's specific to one OS.
 | Windows | Child processes of `nx serve` or `migrate` can outlive a stopped task                                                                       | Find the process by its port and stop it by PID      |
 | Windows | Node can't send SIGTERM to another process (it terminates it instead)                                                                       | The catalog's shutdown test runs on POSIX only       |
 | Windows | Docker Desktop writes an IPv6 `host.docker.internal` that refuses connections                                                               | Envoy uses `dns_lookup_family: V4_PREFERRED`         |
+| All     | `flutter pub get`: "Because fitadel_workspace requires Flutter SDK version …, version solving failed"                                       | Check out that version in Flutter's git folder       |
+| All     | Each OS smooths letters differently, so pictures of a screen aren't equal pixel by pixel (measured on macOS and Linux, not yet on Windows)  | The playground's golden test allows for it           |
 | All     | `docker compose` reads `compose.yaml` from the current directory                                                                            | Run it from the repository root                      |
 
 ## Code that branches on the platform
@@ -61,4 +87,5 @@ only what's specific to one OS.
 | `.gitattributes`                                   | LF everywhere, CRLF for Windows scripts                                                                   |
 | `.claude/skills/openspec*`                         | Symlinks (see Windows set-up)                                                                             |
 | `tools/claude/hooks/check.mjs`                     | Starts `pnpm` through a shell on Windows, where it is a `.cmd` file                                       |
+| `tools/claude/hooks/format-files.mjs`              | Starts `dart` through a shell on Windows, where it is a `.bat` file                                       |
 | `.claude/settings.json` (hooks)                    | Commands are run by a shell: Git Bash on Windows expands `$CLAUDE_PROJECT_DIR`                            |
