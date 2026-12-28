@@ -183,20 +183,48 @@ class const _ArcsPainter({
       arc(rest, inner, 1.5, color: colors.track);
     }
 
-    // Eaten
-    final parts = split.parts(colors);
+    // Eaten. A part that is shorter than it is thick stands upright.
+    void part(ArcSpan span, Color color, {double rim = 0}) {
+      const thickness = ArcGeometry.thickness;
+      final length = (span.to - span.from) * inner;
+      if (length >= thickness) {
+        const end = thickness / 2;
+        arc(
+          (from: span.from + end / inner, to: span.to - end / inner),
+          inner,
+          thickness + 2 * rim,
+          color: color,
+        );
+        return;
+      }
+      final middle = (span.from + span.to) / 2;
+      final pill = RRect.fromRectAndRadius(
+        Rect.fromCenter(center: .zero, width: length, height: thickness),
+        Radius.circular(length / 2),
+      );
+      canvas
+        ..save()
+        ..translate(at(middle, inner).dx, at(middle, inner).dy)
+        ..rotate(middle - math.pi / 2)
+        ..drawRRect(pill.inflate(rim), Paint()..color = color)
+        ..restore();
+    }
+
+    var parts = split.parts(colors);
+    if (parts.isEmpty) parts = [(share: 1, color: colors.unknownNutrients)];
     final spans = geometry.eaten == 0
         ? const <ArcSpan>[]
         : geometry.eatenParts([for (final part in parts) part.share]);
     for (final span in spans) {
-      arc(span, inner, ArcGeometry.thickness + 4, color: colors.rim);
+      part(span, colors.rim, rim: 2);
     }
     for (final (index, span) in spans.indexed) {
-      arc(span, inner, ArcGeometry.thickness, color: parts[index].color);
+      part(span, parts[index].color);
       if (geometry.overGoal(span) case final over?) {
-        for (var a = over.from; a < over.to; a += 7 / inner) {
+        final stripe = 2.5 / inner;
+        for (var a = over.from; a + stripe <= over.to; a += 7 / inner) {
           arc(
-            (from: a, to: math.min(a + 2.5 / inner, over.to)),
+            (from: a, to: a + stripe),
             inner,
             ArcGeometry.thickness,
             color: colors.stripe,

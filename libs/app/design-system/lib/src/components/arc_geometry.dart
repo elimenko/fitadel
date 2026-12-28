@@ -22,6 +22,9 @@ class const ArcGeometry({
   /// The thickness of the eaten arc
   static const thickness = 14.0;
 
+  /// Between two parts of the eaten arc
+  static const _gap = 3.0;
+
   /// A usual day fills five sixths of the arcs, so that the same number is at
   /// the same place every day. A bigger one makes the scale longer.
   static double scaleFor({
@@ -29,40 +32,41 @@ class const ArcGeometry({
     required double eaten,
     required double? burned,
     required double? goal,
-  }) => [usualBurn * 1.2, eaten, ?burned, ?goal].reduce(math.max);
+  }) => [1.0, usualBurn * 1.2, eaten, ?burned, ?goal].reduce(math.max);
 
   double angle(double energy) => math.pi * energy / full;
 
   /// The angle that a distance along the inner arc takes
   double _angleOf(double distance) => distance / radius;
 
-  /// Half of the space between two parts: their round ends plus 3 pixels
-  double get _halfGap => _angleOf((thickness + 3) / 2);
+  /// How far the round end of the eaten arc reaches past its calories
+  double get _roundEnd => _angleOf(thickness / 2);
 
-  /// The parts of what was eaten, for their shares of it
+  /// The parts of what was eaten, for their shares of it. They divide the arc
+  /// with its round ends, so that even a cup of coffee shows what is in it.
   List<ArcSpan> eatenParts(List<double> shares) {
+    final length = angle(eaten) + 2 * _roundEnd;
+    // On a short arc, the gaps take no more than a quarter of it
+    final gap = math.min(_angleOf(_gap), length / 4 / shares.length);
+    final coloured = length - gap * (shares.length - 1);
     final spans = <ArcSpan>[];
-    var start = 0.0;
-    for (final (index, share) in shares.indexed) {
-      final end = start + angle(eaten) * share;
-      final from = index == 0 ? start : start + _halfGap;
-      final to = index == shares.length - 1 ? end : end - _halfGap;
-      // A part that is shorter than its round ends becomes a dot
-      spans.add(
-        from < to
-            ? (from: from, to: to)
-            : (from: (start + end) / 2, to: (start + end) / 2),
-      );
-      start = end;
+    var from = -_roundEnd;
+    for (final share in shares) {
+      final to = from + coloured * share;
+      spans.add((from: from, to: to));
+      from = to + gap;
     }
     return spans;
   }
 
-  /// What is past the goal in a part, or null when nothing is
+  /// What is past the goal in a part, without its round ends, or null when
+  /// nothing is
   ArcSpan? overGoal(ArcSpan part) {
     final goal = this.goal;
-    if (goal == null || part.to <= angle(goal)) return null;
-    return (from: math.max(part.from, angle(goal) + _angleOf(2)), to: part.to);
+    if (goal == null) return null;
+    final from = math.max(part.from + _roundEnd, angle(goal) + _angleOf(2));
+    final to = part.to - _roundEnd;
+    return from < to ? (from: from, to: to) : null;
   }
 
   double get _afterEaten =>
@@ -79,11 +83,12 @@ class const ArcGeometry({
 
   /// What stays empty after the longer of the two
   ArcSpan? get rest {
+    final gap = _angleOf(8.5);
     final from = math.max(
       _afterEaten,
-      deficit == null ? 0.0 : deficit!.to + _halfGap,
+      deficit == null ? 0.0 : deficit!.to + gap,
     );
     // Something shorter than the gap before it would look like a speck
-    return math.pi - from > _halfGap ? (from: from, to: math.pi) : null;
+    return math.pi - from > gap ? (from: from, to: math.pi) : null;
   }
 }
