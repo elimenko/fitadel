@@ -9,6 +9,7 @@ environment:
   flutter: 3.50.4
 
 workspace:
+  - apps/clients/app
   - libs/app/design-system
   - libs/app/lints
 

@@ -10,3 +10,4 @@ plugins:
   # Our own rules, for example no colours outside the theme
   fitadel_lints:
     path: libs/app/lints
+  riverpod_lint: 3.2.0
