@@ -10,6 +10,7 @@ environment:
 
 workspace:
   - apps/clients/app
+  - apps/clients/widgetbook
   - libs/app/design-system
   - libs/app/lints
 
