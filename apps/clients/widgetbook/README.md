@@ -18,6 +18,13 @@ Describe its states as use cases in `lib/`, next to the others, and add them to 
 in [playground.dart](lib/playground.dart). A state that a spec describes gets the name of
 its scenario.
 
+[use_cases_test.dart](test/use_cases_test.dart) then checks each one: whether its touch
+targets are large enough and have labels, and whether it fits a narrow phone and letters
+twice as large. It can't see whether that also looks good, so try both under _Addons_.
+
+_Examples_ are pages made of the components alone, with invented data, to see whether the
+components work together. A page leaves when the app has it.
+
 ## Approved pictures
 
 The [golden test](test/golden_test.dart) draws every use case in every theme and compares it

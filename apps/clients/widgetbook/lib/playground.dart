@@ -6,6 +6,9 @@ import 'package:fitadel_widgetbook/components/diary.dart';
 import 'package:fitadel_widgetbook/components/energy.dart';
 import 'package:fitadel_widgetbook/components/fields.dart';
 import 'package:fitadel_widgetbook/components/navigation.dart';
+import 'package:fitadel_widgetbook/examples/add_food.dart';
+import 'package:fitadel_widgetbook/examples/diary.dart';
+import 'package:fitadel_widgetbook/examples/goals.dart';
 import 'package:fitadel_widgetbook/foundations/background.dart';
 import 'package:fitadel_widgetbook/foundations/colors.dart';
 import 'package:fitadel_widgetbook/foundations/icons.dart';
@@ -41,6 +44,11 @@ final List<WidgetbookNode> useCases = [
       headerUseCases,
       barUseCases,
     ],
+  ),
+  // Pages made of the components alone. Each one leaves when the app has it.
+  WidgetbookFolder(
+    name: 'Examples',
+    children: [diaryUseCases, addFoodUseCases, goalsUseCases],
   ),
 ];
 
