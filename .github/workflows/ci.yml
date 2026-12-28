@@ -41,16 +41,16 @@ jobs:
       - name: Check that Mermaid diagrams parse
         run: node tools/docs/check-mermaid.mjs
       - run: pnpm nx sync:check
-      - run: pnpm nx affected -t lint test typecheck build proto-breaking --output-style=static
+      - run: pnpm nx affected -t lint test typecheck build proto-breaking --exclude=tag:platform:flutter --output-style=static
 
-      # The committed code must match the .proto contracts (gRPC and events)
-      - name: Check that the generated Protobuf code is up to date
+      # The committed code must match the .proto contracts (gRPC and events) and the design tokens
+      - name: Check that the generated code is up to date
         run: |
-          pnpm nx run-many -t proto-generate --skip-nx-cache --output-style=static
+          pnpm nx run-many -t proto-generate tokens-generate --skip-nx-cache --output-style=static
           changes=$(git status --porcelain -- ':(glob)libs/**/src/generated/**')
           if [ -n "$changes" ]; then
             echo "$changes"
-            echo "Generated code is out of date: run 'pnpm nx run-many -t proto-generate' and commit"
+            echo "Generated code is out of date: run 'pnpm nx run-many -t proto-generate tokens-generate' and commit"
             exit 1
           fi
 
@@ -87,3 +87,50 @@ jobs:
 
       # Testcontainers starts throwaway Postgres containers on the runner's Docker
       - run: pnpm nx affected -t integration --output-style=static
+
+  flutter:
+    name: Flutter
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # nx affected needs history to find the base commit
+          filter: tree:0
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - uses: nrwl/nx-set-shas@e602fada7ad5987b0f7b1905e7a99ea1c661514c # v5.1.0
+
+      # Without any, the job passes here: the steps below are skipped
+      - name: Find the affected Dart projects
+        id: affected
+        run: |
+          projects=$(pnpm --silent nx show projects --affected --exclude='*,!tag:platform:flutter' --json)
+          echo "$projects"
+          echo "projects=$projects" >> "$GITHUB_OUTPUT"
+
+      - name: Install the Flutter version pinned in pubspec.yaml
+        if: steps.affected.outputs.projects != '[]'
+        run: |
+          version=$(yq .environment.flutter pubspec.yaml)
+          git clone --quiet --depth 1 --branch "$version" https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+
+      - run: flutter pub get --enforce-lockfile
+        if: steps.affected.outputs.projects != '[]'
+
+      - run: pnpm nx affected -t lint test --exclude='*,!tag:platform:flutter' --output-style=static
+        if: steps.affected.outputs.projects != '[]'
+
+      # One at a time: Gradle alone may take 8 GB. The runner brings Java and the Android SDK.
+      - run: pnpm nx affected -t build --exclude='*,!tag:platform:flutter' --parallel=1 --output-style=static
+        if: steps.affected.outputs.projects != '[]'
