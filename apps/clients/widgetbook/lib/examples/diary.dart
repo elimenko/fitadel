@@ -179,10 +179,14 @@ class _DiaryExampleState extends State<DiaryExample> {
       isUsualBurn: _isTyping ? _forEveryDay : _burnedToday == null,
       usualBurn: _usualBurn ?? 2000,
       goal: goal == null ? null : (energy: goal, label: _words.goal),
-      onTap: _isTyping ? null : _startTyping,
-      tapLabel: balance == null
-          ? _words.addBurned
-          : '${balance.abs()} $result. ${_words.changeBurned}',
+      action: _isTyping
+          ? null
+          : (
+              label: balance == null
+                  ? _words.addBurned
+                  : '${balance.abs()} $result. ${_words.changeBurned}',
+              onTap: _startTyping,
+            ),
       child: _isTyping
           ? ArcsField(
               label: _forEveryDay ? _words.usualBurn : _words.burnedToday,
@@ -220,8 +224,10 @@ class _DiaryExampleState extends State<DiaryExample> {
             : '${_words.burned}, 21:05',
         value: burned == null ? _words.add : _words.pretty(burned),
         mark: _burnedToday == null ? .usualBurn : .burned,
-        onTap: _startTyping,
-        tapLabel: burned == null ? _words.addBurned : _words.changeBurned,
+        action: (
+          label: burned == null ? _words.addBurned : _words.changeBurned,
+          onTap: _startTyping,
+        ),
       ),
     ]);
   }

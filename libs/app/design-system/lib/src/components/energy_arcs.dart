@@ -6,6 +6,7 @@ import 'package:fitadel_design_system/src/components/app_icons.dart';
 import 'package:fitadel_design_system/src/components/arc_geometry.dart';
 import 'package:fitadel_design_system/src/components/energy_split.dart';
 import 'package:fitadel_design_system/src/components/number_input.dart';
+import 'package:fitadel_design_system/src/components/tap_action.dart';
 import 'package:fitadel_design_system/src/generated/tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -34,9 +35,8 @@ class const EnergyArcs({
   final int usualBurn = 2000,
   final ({int energy, String label})? goal,
 
-  /// Makes everything one button, which [tapLabel] describes
-  final VoidCallback? onTap,
-  final String? tapLabel,
+  /// Makes everything one button
+  final TapAction? action,
   super.key,
 }) extends StatelessWidget {
   static const _maxRadius = 190.0;
@@ -90,16 +90,17 @@ class const EnergyArcs({
           ),
         ),
       );
-      if (onTap == null) return arcs;
+      final action = this.action;
+      if (action == null) return arcs;
       return Semantics(
         button: true,
-        label: tapLabel,
+        label: action.label,
         excludeSemantics: true,
-        onTap: onTap,
+        onTap: action.onTap,
         child: Material(
           type: .transparency,
           child: InkWell(
-            onTap: onTap,
+            onTap: action.onTap,
             borderRadius: .vertical(top: Radius.circular(radius + _edge)),
             child: arcs,
           ),
