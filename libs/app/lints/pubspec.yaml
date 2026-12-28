@@ -1,0 +1,16 @@
+name: fitadel_lints
+description: Lint rules of our own for the Dart code of this repository
+publish_to: none
+version: 0.1.0
+resolution: workspace
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  analysis_server_plugin: 0.3.27
+  analyzer: 14.8.0
+
+dev_dependencies:
+  analyzer_testing: 0.4.6
+  test_reflective_loader: 0.6.0

@@ -10,6 +10,7 @@ environment:
 
 workspace:
   - libs/app/design-system
+  - libs/app/lints
 
 dev_dependencies:
   very_good_analysis: 11.1.0

@@ -5,3 +5,8 @@ linter:
   rules:
     # Our packages are private: comments go where they help, not on every member
     public_member_api_docs: false
+
+plugins:
+  # Our own rules, for example no colours outside the theme
+  fitadel_lints:
+    path: libs/app/lints
