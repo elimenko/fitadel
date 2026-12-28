@@ -32,6 +32,9 @@
     },
     {
       "path": "./libs/diary/events"
+    },
+    {
+      "path": "./libs/shared/design-tokens"
     }
   ],
   "compilerOptions": {}

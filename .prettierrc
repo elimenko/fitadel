@@ -1,3 +1,9 @@
 {
-  "singleQuote": true
+  "singleQuote": true,
+  "overrides": [
+    {
+      "files": "*.tokens.json",
+      "options": { "printWidth": 170 }
+    }
+  ]
 }

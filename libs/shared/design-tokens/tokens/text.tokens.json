@@ -1,0 +1,122 @@
+{
+  "font": {
+    "family": {
+      "$type": "fontFamily",
+      "$value": "Manrope"
+    }
+  },
+  "text": {
+    "$type": "typography",
+    "$description": "Text styles by role. They have no colour",
+    "display": {
+      "$value": {
+        "fontFamily": "{font.family}",
+        "fontSize": { "value": 80, "unit": "px" },
+        "fontWeight": 200,
+        "letterSpacing": { "value": -2.4, "unit": "px" },
+        "lineHeight": 1
+      },
+      "$description": "The one number a screen is about"
+    },
+    "displaySmall": {
+      "$value": {
+        "fontFamily": "{font.family}",
+        "fontSize": { "value": 54, "unit": "px" },
+        "fontWeight": 200,
+        "letterSpacing": { "value": -1.08, "unit": "px" },
+        "lineHeight": 1.1111
+      },
+      "$description": "A big number to type or to change"
+    },
+    "title": {
+      "$value": {
+        "fontFamily": "{font.family}",
+        "fontSize": { "value": 30, "unit": "px" },
+        "fontWeight": 500,
+        "letterSpacing": { "value": -0.3, "unit": "px" },
+        "lineHeight": 1.2
+      },
+      "$description": "Name of a screen"
+    },
+    "figure": {
+      "$value": {
+        "fontFamily": "{font.family}",
+        "fontSize": { "value": 22, "unit": "px" },
+        "fontWeight": 300,
+        "letterSpacing": { "value": 0, "unit": "px" },
+        "lineHeight": 1.2727
+      },
+      "$description": "Key numbers next to the main one"
+    },
+    "heading": {
+      "$value": {
+        "fontFamily": "{font.family}",
+        "fontSize": { "value": 18, "unit": "px" },
+        "fontWeight": 600,
+        "letterSpacing": { "value": 0, "unit": "px" },
+        "lineHeight": 1.3333
+      },
+      "$description": "Name of a section or a card"
+    },
+    "button": {
+      "$value": {
+        "fontFamily": "{font.family}",
+        "fontSize": { "value": 17, "unit": "px" },
+        "fontWeight": 700,
+        "letterSpacing": { "value": 0, "unit": "px" },
+        "lineHeight": 1.4118
+      },
+      "$description": "Main buttons"
+    },
+    "body": {
+      "$value": {
+        "fontFamily": "{font.family}",
+        "fontSize": { "value": 15, "unit": "px" },
+        "fontWeight": 400,
+        "letterSpacing": { "value": 0, "unit": "px" },
+        "lineHeight": 1.3333
+      },
+      "$description": "Default text"
+    },
+    "bodyStrong": {
+      "$value": {
+        "fontFamily": "{font.family}",
+        "fontSize": { "value": 15, "unit": "px" },
+        "fontWeight": 600,
+        "letterSpacing": { "value": 0, "unit": "px" },
+        "lineHeight": 1.3333
+      },
+      "$description": "Default text that stands out: names, small buttons"
+    },
+    "label": {
+      "$value": {
+        "fontFamily": "{font.family}",
+        "fontSize": { "value": 13, "unit": "px" },
+        "fontWeight": 400,
+        "letterSpacing": { "value": 0, "unit": "px" },
+        "lineHeight": 1.3846
+      },
+      "$description": "Units, amounts, explanations"
+    },
+    "labelStrong": {
+      "$value": {
+        "fontFamily": "{font.family}",
+        "fontSize": { "value": 13, "unit": "px" },
+        "fontWeight": 600,
+        "letterSpacing": { "value": 0, "unit": "px" },
+        "lineHeight": 1.3846
+      },
+      "$description": "Labels that stand out"
+    },
+    "caption": {
+      "$value": {
+        "fontFamily": "{font.family}",
+        "fontSize": { "value": 12, "unit": "px" },
+        "fontWeight": 500,
+        "letterSpacing": { "value": 0, "unit": "px" },
+        "lineHeight": 1.3333
+      },
+      "$description": "The smallest text: days of the week, tabs"
+    }
+  }
+}

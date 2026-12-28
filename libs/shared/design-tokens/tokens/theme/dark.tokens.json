@@ -1,0 +1,49 @@
+{
+  "$description": "The dark theme on a sky. It names every role; the other themes give them other values",
+  "color": {
+    "$type": "color",
+    "background": { "$value": "{palette.slate.950}", "$description": "The page itself: all of it without a sky, its lower end with one" },
+    "text": { "$value": "{palette.white}", "$description": "Main text and icons" },
+    "textSoft": { "$value": "{palette.slate.200}", "$description": "Secondary text: labels, units, amounts" },
+    "surface": { "$value": "{palette.white-alpha.9}", "$description": "Cards" },
+    "divider": { "$value": "{palette.white-alpha.12}", "$description": "Thin lines between rows" },
+    "navigation": { "$value": "{palette.night-alpha.60}", "$description": "The bar with the main destinations" },
+    "accent": { "$value": "{palette.gold.200}", "$description": "The main action of a screen" },
+    "onAccent": { "$value": "{palette.gold.900}", "$description": "Text and icons on accent" },
+    "accentEdge": { "$value": "{palette.gold.600}", "$description": "The lower edge of an accent button, which makes it look raised" },
+    "selected": { "$value": "{palette.white}", "$description": "The chosen one of several: a segment, a day" },
+    "onSelected": { "$value": "{palette.teal.800}", "$description": "Text and icons on selected" },
+    "control": { "$value": "{palette.white-alpha.14}", "$description": "Quiet buttons on a card" },
+    "controlOnBackground": {
+      "$value": "{palette.white-alpha.14}",
+      "$description": "Quiet buttons and days with entries, directly on the background"
+    },
+    "input": { "$value": "{palette.night-alpha.42}", "$description": "Inside of a text field" },
+    "well": { "$value": "{palette.night-alpha.42}", "$description": "The groove a segmented control sits in" },
+    "outline": { "$value": "{palette.white-alpha.20}", "$description": "Edge of grooves and bars. Decoration only: too faint to carry meaning" },
+    "outlineStrong": {
+      "$value": "{palette.white-alpha.60}",
+      "$description": "Lines that must be seen: borders of text fields, days without entries"
+    },
+    "protein": { "$value": "{palette.pink.300}", "$description": "Protein" },
+    "carbs": { "$value": "{palette.yellow.200}", "$description": "Carbohydrates" },
+    "fat": { "$value": "{palette.blue.300}", "$description": "Fat" },
+    "fibre": { "$value": "{palette.green.300}", "$description": "Fibre" },
+    "unknownNutrients": { "$value": "{palette.white-alpha.55}", "$description": "Calories of foods without nutrient details" },
+    "burned": { "$value": "{palette.red.400}", "$description": "Burned calories, as a dot or a text mark" },
+    "burnedStart": { "$value": "{palette.orange.400}", "$description": "Start of the gradient of the burned arc" },
+    "burnedEnd": { "$value": "{palette.red.500}", "$description": "End of the gradient of the burned arc" },
+    "track": {
+      "$value": "{palette.white-alpha.34}",
+      "$description": "The rest of an arc, still to be filled. Decoration only: the numbers say the same"
+    },
+    "groove": { "$value": "{palette.night-alpha.50}", "$description": "Behind the coloured parts of arcs and bars" },
+    "rim": { "$value": "{palette.night-alpha.0}", "$description": "Ring that separates a coloured arc from a light sky" },
+    "stripe": { "$value": "{palette.night-alpha.66}", "$description": "Stripes over whatever is past the goal" },
+    "balance": { "$value": "{palette.white-alpha.75}", "$description": "The dotted line between eaten and burned: the deficit or the surplus" },
+    "veil": {
+      "$value": "{palette.night-alpha.24}",
+      "$description": "Laid over the sky on screens with cards near the top, which would be hard to read otherwise"
+    }
+  }
+}

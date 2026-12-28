@@ -1,0 +1,24 @@
+{
+  "$description": "What changes in the dark theme when the user prefers a plain background",
+  "color": {
+    "$type": "color",
+    "background": { "$value": "{palette.gray.950}" },
+    "text": { "$value": "{palette.gray.50}" },
+    "textSoft": { "$value": "{palette.gray.300}" },
+    "surface": { "$value": "{palette.gray.900}" },
+    "divider": { "$value": "{palette.gray.800}" },
+    "navigation": { "$value": "{palette.gray.950}" },
+    "selected": { "$value": "{palette.gray.50}" },
+    "onSelected": { "$value": "{palette.gray.950}" },
+    "control": { "$value": "{palette.gray.850}" },
+    "controlOnBackground": { "$value": "{palette.gray.850}" },
+    "input": { "$value": "{palette.gray.950}" },
+    "well": { "$value": "{palette.gray.950}" },
+    "outline": { "$value": "{palette.gray.700}" },
+    "outlineStrong": { "$value": "{palette.gray.500}" },
+    "track": { "$value": "{palette.gray.600}" },
+    "groove": { "$value": "{palette.gray.950}" },
+    "stripe": { "$value": "{palette.gray-alpha.70}" },
+    "balance": { "$value": "{palette.gray.400}" }
+  }
+}
