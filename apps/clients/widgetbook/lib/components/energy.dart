@@ -24,6 +24,19 @@ final arcUseCases = WidgetbookComponent(
           ),
           child: const ArcsNumber(value: '1,375', label: 'kcal deficit, 57%'),
         ),
+        'After a coffee with milk': EnergyArcs(
+          eaten: 60,
+          split: const EnergySplit(protein: 14, carbs: 20, fat: 26),
+          burned: 2400,
+          isUsualBurn: true,
+          usualBurn: 2400,
+          goal: (energy: 1920, label: 'Goal 20%'),
+          action: (
+            label: '2,340 kcal deficit, 98%. Change burned calories',
+            onTap: () {},
+          ),
+          child: const ArcsNumber(value: '2,340', label: 'kcal deficit, 98%'),
+        ),
         'Typed for this day, over the goal': EnergyArcs(
           eaten: 1959,
           split: const EnergySplit(protein: 520, carbs: 760, fat: 639),

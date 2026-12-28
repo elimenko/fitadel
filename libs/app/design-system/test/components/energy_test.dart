@@ -40,6 +40,32 @@ void main() {
       semantics.dispose();
     });
 
+    testWidgets('show eaten calories without nutrient details too', (
+      tester,
+    ) async {
+      await pumpComponent(
+        tester,
+        const EnergyArcs(
+          eaten: 300,
+          split: EnergySplit(),
+          burned: 2400,
+          isUsualBurn: true,
+          child: ArcsNumber(value: '2,100', label: 'kcal deficit'),
+        ),
+      );
+
+      final arcs = find.byType(EnergyArcs);
+      final grey = tester.element(arcs).colors.unknownNutrients;
+      expect(
+        arcs,
+        paints..something(
+          (method, arguments) =>
+              method == #drawArc &&
+              (arguments.last as Paint).color.toARGB32() == grey.toARGB32(),
+        ),
+      );
+    });
+
     testWidgets('take a number over the one that is there', (tester) async {
       int? burned;
       var isDone = false;

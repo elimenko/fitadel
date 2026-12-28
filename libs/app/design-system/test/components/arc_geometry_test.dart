@@ -33,6 +33,16 @@ void main() {
       expect(scale(eaten: 1800, burned: 2650, goal: 2000), 2880);
     });
 
+    test('is never empty, so that nothing divides by zero', () {
+      final scale = ArcGeometry.scaleFor(
+        usualBurn: 0,
+        eaten: 0,
+        burned: 0,
+        goal: null,
+      );
+      expect(scale, greaterThan(0));
+    });
+
     test('grows when something would not fit', () {
       expect(scale(eaten: 3500), 3500);
       expect(scale(burned: 4000), 4000);
@@ -41,40 +51,57 @@ void main() {
   });
 
   group('the eaten calories', () {
-    test('are one part after the other, with 3 pixels in between', () {
-      final [first, second] = geometry().eatenParts([0.5, 0.5]);
+    double length(ArcSpan span) => (span.to - span.from) * radius;
 
-      expect(first.from, 0);
-      expect(second.to, closeTo(pi / 3, 1e-9));
-      // Between the middles of the round ends, which are 7 pixels each
-      expect((second.from - first.to) * radius, closeTo(14 + 3, 1e-9));
+    test('fill the arc with its round ends, 7 pixels each', () {
+      final parts = geometry().eatenParts([0.5, 0.3, 0.2]);
+
+      expect(parts.first.from * radius, closeTo(-7, 1e-9));
+      expect((parts.last.to - pi / 3) * radius, closeTo(7, 1e-9));
     });
 
-    test('show a tiny part as a dot in its place', () {
-      final [_, tiny, _] = geometry().eatenParts([0.49, 0.02, 0.49]);
+    test('have the length of their shares and 3 pixels in between', () {
+      final [first, second] = geometry().eatenParts([0.75, 0.25]);
 
-      expect(tiny.from, tiny.to);
-      expect(tiny.from, closeTo(pi / 3 * 0.5, 1e-9));
+      expect(length(first), closeTo(3 * length(second), 1e-9));
+      expect((second.from - first.to) * radius, closeTo(3, 1e-9));
+    });
+
+    test('all show in a small amount, and never overlap', () {
+      final parts = geometry(eaten: 5).eatenParts([0.3, 0.5, 0.2]);
+
+      final whole = (parts.last.to - parts.first.from) * radius;
+      final coloured = [for (final part in parts) length(part)];
+      expect(coloured, everyElement(greaterThan(2)));
+      expect(coloured.reduce((a, b) => a + b), greaterThan(whole * 0.75));
+      for (var i = 1; i < parts.length; i++) {
+        expect(parts[i].from, greaterThan(parts[i - 1].to));
+      }
     });
   });
 
   group('past the goal', () {
     test('is nothing up to the goal', () {
-      expect(geometry(goal: 1000).overGoal((from: 0, to: pi / 3)), isNull);
-      expect(geometry().overGoal((from: 0, to: pi / 3)), isNull);
+      final [part] = geometry().eatenParts([1]);
+
+      expect(geometry(goal: 1000).overGoal(part), isNull);
+      expect(geometry().overGoal(part), isNull);
     });
 
     test('is the end of the part that crosses the goal', () {
-      final over = geometry(goal: 500).overGoal((from: 0, to: pi / 3));
+      final [part] = geometry().eatenParts([1]);
+      final over = geometry(goal: 500).overGoal(part)!;
 
-      expect((over!.from - pi / 6) * radius, closeTo(2, 1e-9));
-      expect(over.to, pi / 3);
+      expect((over.from - pi / 6) * radius, closeTo(2, 1e-9));
+      expect(over.to, closeTo(pi / 3, 1e-9));
     });
 
-    test('is a whole part that starts after the goal', () {
+    test('is a whole part that starts after the goal, but its round ends', () {
       const part = (from: pi / 4, to: pi / 3);
+      final over = geometry(goal: 500).overGoal(part)!;
 
-      expect(geometry(goal: 500).overGoal(part), part);
+      expect((over.from - part.from) * radius, closeTo(7, 1e-9));
+      expect((part.to - over.to) * radius, closeTo(7, 1e-9));
     });
 
     test('is not a part that ends before the goal', () {
