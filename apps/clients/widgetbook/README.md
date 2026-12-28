@@ -1,0 +1,35 @@
+# widgetbook
+
+A playground with the components of the app, each alone and in every state, built with
+[Widgetbook](https://docs.widgetbook.io) (the free package only). What Storybook is for the
+web, this is for Flutter.
+
+```bash
+cd apps/clients/widgetbook
+flutter run -d chrome
+```
+
+Press `r` in the terminal to reload after a change. The theme, phone size and text size are
+under _Addons_ on the right.
+
+## Adding a component
+
+Describe its states as use cases in `lib/`, next to the others, and add them to `useCases`
+in [playground.dart](lib/playground.dart). A state that a spec describes gets the name of
+its scenario.
+
+## Approved pictures
+
+The [golden test](test/golden_test.dart) draws every use case in every theme and compares it
+with its picture in `test/goldens`, so a component can't change its look unnoticed. After a
+change on purpose:
+
+1. `pnpm nx goldens-update widgetbook`
+2. Look at the changed pictures: they are what the review approves.
+3. Commit them with the change.
+
+Any computer will do for this: the comparison ignores how macOS, Windows and Linux smooth
+the edges of letters ([picture_comparator.dart](test/support/picture_comparator.dart)).
+
+When the test fails, `test/failures` shows the approved picture, the new one and the
+difference.

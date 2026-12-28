@@ -1,0 +1,48 @@
+import 'package:fitadel_design_system/fitadel_design_system.dart';
+import 'package:fitadel_widgetbook/foundations/background.dart';
+import 'package:fitadel_widgetbook/foundations/colors.dart';
+import 'package:fitadel_widgetbook/foundations/text_styles.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:widgetbook/widgetbook.dart';
+
+/// Everything in the playground. The golden tests go through the same list, so
+/// each use case here has an approved picture in every theme.
+final List<WidgetbookNode> useCases = [
+  WidgetbookFolder(
+    name: 'Foundations',
+    children: [backgroundUseCases, colorUseCases, textStyleUseCases],
+  ),
+];
+
+final Map<String, ThemeData> themes = {
+  'dark': buildAppTheme(.dark, .sky),
+  'dark-plain': buildAppTheme(.dark, .plain),
+  'light': buildAppTheme(.light, .sky),
+  'light-plain': buildAppTheme(.light, .plain),
+};
+
+/// Shows a use case the way the app would
+Widget inTheme(ThemeData theme, Widget useCase) => Theme(
+  data: theme,
+  child: Material(child: useCase),
+);
+
+class const Playground({super.key}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => Widgetbook(
+    directories: useCases,
+    appBuilder: (context, useCase) =>
+        MaterialApp(debugShowCheckedModeBanner: false, home: useCase),
+    addons: [
+      ViewportAddon([Viewports.none, ...AndroidViewports.phones]),
+      ThemeAddon<ThemeData>(
+        themes: [
+          for (final MapEntry(key: name, value: theme) in themes.entries)
+            WidgetbookTheme(name: name, data: theme),
+        ],
+        themeBuilder: (context, theme, useCase) => inTheme(theme, useCase),
+      ),
+      TextScaleAddon(),
+    ],
+  );
+}

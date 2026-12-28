@@ -1,0 +1,23 @@
+name: fitadel_widgetbook
+description: A playground with the components of the app, alone and in every state
+publish_to: none
+version: 0.1.0
+resolution: workspace
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  fitadel_design_system: any
+  flutter:
+    sdk: flutter
+  material_ui: 1.14.0
+  widgetbook: 3.25.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  # The icons of Widgetbook itself
+  uses-material-design: true
