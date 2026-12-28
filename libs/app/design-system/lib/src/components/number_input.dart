@@ -53,7 +53,10 @@ class _NumberInputState extends State<NumberInput> {
     super.didUpdateWidget(old);
     // Not after every key: "05" stays as it is while someone types
     if (int.tryParse(_controller.text) != widget.value) {
-      _controller.text = _text;
+      _controller.value = TextEditingValue(
+        text: _text,
+        selection: .collapsed(offset: _text.length),
+      );
     }
   }
 
