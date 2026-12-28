@@ -24,12 +24,13 @@ only what's specific to one OS.
     it's ours.
   - JDK 21 for Android: `brew install --cask temurin@21`.
   - Android SDK, without Android Studio: `brew install --cask android-commandlinetools`,
-    then accept the licenses and install the tools into the folder where Flutter looks
-    for them. The first build downloads the rest.
+    then the packages, into the folder where Flutter looks for them. Using the SDK means
+    accepting [Google's agreement](https://developer.android.com/studio/terms); the tool
+    no longer asks. `--no-metrics` keeps it from reporting its use.
 
     ```sh
-    sdkmanager --sdk_root="$HOME/Library/Android/sdk" --licenses
-    sdkmanager --sdk_root="$HOME/Library/Android/sdk" "cmdline-tools;latest" "platform-tools"
+    android --no-metrics --sdk="$HOME/Library/Android/sdk" sdk install \
+      cmdline-tools/latest platform-tools platforms/android-36 build-tools/36.0.0
     ```
 
 ### Windows
@@ -51,8 +52,8 @@ only what's specific to one OS.
   - JDK 21: `winget install EclipseAdoptium.Temurin.21.JDK`.
   - Android SDK: unpack Google's
     [command-line tools](https://developer.android.com/studio#command-line-tools-only) to
-    `%LOCALAPPDATA%\Android\Sdk\cmdline-tools\latest` and run the two `sdkmanager`
-    commands with that `Sdk` folder. A phone may need its maker's USB driver.
+    `%LOCALAPPDATA%\Android\Sdk\cmdline-tools\latest` and run the same command with that
+    `Sdk` folder. A phone may need its maker's USB driver.
 
 ### Linux
 
