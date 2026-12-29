@@ -17,20 +17,8 @@ export default [
           allow: ['^.*/eslint(\\.base)?\\.config\\.[cm]?[jt]s$'],
           depConstraints: [
             {
-              sourceTag: 'platform:web',
-              onlyDependOnLibsWithTags: ['platform:web', 'platform:shared'],
-            },
-            {
-              sourceTag: 'platform:mobile',
-              onlyDependOnLibsWithTags: ['platform:mobile', 'platform:shared'],
-            },
-            {
               sourceTag: 'platform:node',
-              onlyDependOnLibsWithTags: ['platform:node', 'platform:shared'],
-            },
-            {
-              sourceTag: 'platform:shared',
-              onlyDependOnLibsWithTags: ['platform:shared'],
+              onlyDependOnLibsWithTags: ['platform:node'],
             },
           ],
         },

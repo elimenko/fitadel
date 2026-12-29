@@ -16,7 +16,7 @@
   "nx": {
     "name": "nutrition",
     "tags": [
-      "platform:shared"
+      "platform:node"
     ]
   },
   "dependencies": {}

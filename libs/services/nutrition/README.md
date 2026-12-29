@@ -1,7 +1,6 @@
 # nutrition
 
-Nutrition calculations shared by every platform: pure TypeScript with no DOM or Node.js
-APIs (`platform:shared`).
+Nutrition calculations: pure functions, without Node.js APIs or a framework.
 
 - `kcalFromMacros`: energy content from protein, carbohydrate, fat and alcohol, using the
   Atwater general factors.
