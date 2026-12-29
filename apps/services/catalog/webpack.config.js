@@ -19,7 +19,7 @@ module.exports = {
         './src/assets',
         // The gRPC contract, loaded at runtime (main.ts)
         {
-          input: '../../../libs/catalog/grpc/proto',
+          input: '../../../libs/services/catalog-grpc/proto',
           glob: '**/*.proto',
           output: 'proto',
         },

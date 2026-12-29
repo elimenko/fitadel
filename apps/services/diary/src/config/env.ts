@@ -28,7 +28,7 @@ export const envSchema = z.object({
     .default('localhost:50051'),
   /**
    * Where the catalog's .proto files are. Defaults to the copy next to the bundle;
-   * tests point it at libs/catalog/grpc/proto.
+   * tests point it at libs/services/catalog-grpc/proto.
    */
   CATALOG_PROTO_DIR: z.string().min(1).optional(),
   /** FoodLogged events through the outbox to Kafka (ADR-0012), and where Kafka is */

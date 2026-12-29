@@ -27,19 +27,19 @@
   ],
   "references": [
     {
-      "path": "../../../libs/shared/telemetry/tsconfig.lib.json"
+      "path": "../../../libs/services/telemetry/tsconfig.lib.json"
     },
     {
-      "path": "../../../libs/shared/http/tsconfig.lib.json"
+      "path": "../../../libs/services/http/tsconfig.lib.json"
     },
     {
-      "path": "../../../libs/shared/auth/tsconfig.lib.json"
+      "path": "../../../libs/services/auth/tsconfig.lib.json"
     },
     {
-      "path": "../../../libs/diary/events/tsconfig.lib.json"
+      "path": "../../../libs/services/diary-events/tsconfig.lib.json"
     },
     {
-      "path": "../../../libs/catalog/grpc/tsconfig.lib.json"
+      "path": "../../../libs/services/catalog-grpc/tsconfig.lib.json"
     }
   ]
 }

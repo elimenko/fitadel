@@ -3,7 +3,7 @@
 Configuration for the local [grafana/otel-lgtm](https://github.com/grafana/docker-otel-lgtm)
 container (`lgtm` in [compose.yaml](../../compose.yaml)): the OpenTelemetry Collector,
 Prometheus, Tempo, Loki and Grafana in one container. The services send it OTLP
-([shared-telemetry](../../libs/shared/telemetry/README.md)). Dashboards, rules and alerts
+([telemetry](../../libs/services/telemetry/README.md)). Dashboards, rules and alerts
 live here as files, mounted into the container and recreated on every start
 ([ADR-0013](../../docs/adr/0013-monitoring-with-slos-and-alerts-as-code.md)).
 

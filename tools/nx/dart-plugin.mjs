@@ -6,16 +6,10 @@
 // Dependencies between packages come from their pubspecs. They all expect the packages
 // to be installed: `flutter pub get` in the repository root, the Dart `pnpm install`.
 import { existsSync, readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import { parse } from 'yaml';
 
 const readPubspec = (path) => parse(readFileSync(path, 'utf8'));
-
-/** libs/app/design-system -> app-design-system, apps/clients/app -> app */
-function projectName(root) {
-  const parts = root.split('/');
-  return parts[0] === 'libs' ? parts.slice(1).join('-') : parts.at(-1);
-}
 
 // Besides the package and the ones it uses: the pinned Flutter version, the locked
 // dependencies, the lint rules with our own analyzer plugin, the targets below, and Nx,
@@ -27,7 +21,7 @@ const inputs = [
   '{workspaceRoot}/pubspec.yaml',
   '{workspaceRoot}/pubspec.lock',
   '{workspaceRoot}/analysis_options.yaml',
-  '{workspaceRoot}/libs/app/lints/lib/**/*',
+  '{workspaceRoot}/libs/clients/lints/lib/**/*',
   '{workspaceRoot}/tools/nx/dart-plugin.mjs',
   { externalDependencies: ['nx'] },
 ];
@@ -94,7 +88,7 @@ export const createNodes = [
       const dir = join(workspaceRoot, root);
       const pubspec = readPubspec(join(workspaceRoot, file));
       const project = {
-        name: projectName(root),
+        name: basename(root),
         root,
         projectType: root.startsWith('apps/') ? 'application' : 'library',
         tags: ['platform:flutter'],

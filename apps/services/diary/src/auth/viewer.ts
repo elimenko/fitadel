@@ -3,9 +3,9 @@ import {
   type ExecutionContext,
   UnauthorizedException,
 } from '@nestjs/common';
-import type { RequestWithViewer, Viewer } from '@fitadel/shared-auth';
+import type { RequestWithViewer, Viewer } from '@fitadel/auth';
 
-export type { Viewer } from '@fitadel/shared-auth';
+export type { Viewer } from '@fitadel/auth';
 
 /**
  * The signed-in user. Every diary route needs a token, so AccessTokenGuard has set the

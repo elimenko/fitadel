@@ -26,8 +26,8 @@ versioned files, commit messages or pull requests.
 - `apps/services/*`: deployable applications
 - `apps/clients/app`: the Flutter app; `apps/clients/widgetbook`: the playground with its
   components and their approved pictures
-- `libs/<domain>/<lib>`: libraries grouped by domain; cross-domain code in `libs/shared`,
-  Dart packages of the app in `libs/app`
+- `libs/clients/*`: Dart packages of the app; `libs/services/*`: libraries of the services;
+  `libs/shared/*`: what both sides use. A library is called like its folder.
 - `docs/adr`: architecture decision records; `docs/roadmap.md`: phases
 - `docs/architecture`: architecture docs; `overview.md` is the system diagram that changes
   start from (`architecture-diagrams` skill)
@@ -43,7 +43,7 @@ versioned files, commit messages or pull requests.
 - Every folder with a `pubspec.yaml` is an Nx project through `tools/nx/dart-plugin.mjs`;
   a new Dart package is also listed under `workspace` in the root `pubspec.yaml`.
 - Colours, text styles and distances in the app come from the design system
-  (`libs/app/design-system`), never as raw values. A new component, or a new state of one,
+  (`libs/clients/design-system`), never as raw values. A new component, or a new state of one,
   gets a use case in the playground, which also gives it approved pictures.
 - When adding an Nx plugin, set its generator defaults in `nx.json`: ESLint and Jest.
 - Dependencies with install scripts must be reviewed and approved in

@@ -11,7 +11,7 @@ import {
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiNoContentResponse, ApiTags } from '@nestjs/swagger';
 import { ZodResponse } from 'nestjs-zod';
-import { ApiProblem } from '@fitadel/shared-http';
+import { ApiProblem } from '@fitadel/http';
 import { SignedInViewer, type Viewer } from '../auth/viewer';
 import {
   EffectiveGoalQueryDto,

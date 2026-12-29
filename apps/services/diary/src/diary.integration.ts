@@ -22,12 +22,9 @@ import { type Food, NutrientBasis } from '@fitadel/catalog-grpc';
 import { FakeCatalog, PROTO_DIR } from '@fitadel/catalog-grpc/testing';
 import { TestKafka } from '@fitadel/diary-events/testing';
 import { type Metadata, status } from '@grpc/grpc-js';
-import {
-  FakeIdentity,
-  routesOpenWithoutToken,
-} from '@fitadel/shared-auth/testing';
-import { configureHttp, type ProblemDetails } from '@fitadel/shared-http';
-import { recordTelemetry } from '@fitadel/shared-telemetry/testing';
+import { FakeIdentity, routesOpenWithoutToken } from '@fitadel/auth/testing';
+import { configureHttp, type ProblemDetails } from '@fitadel/http';
+import { recordTelemetry } from '@fitadel/telemetry/testing';
 import { SpanKind } from '@opentelemetry/api';
 import type { Day, Entry } from './day/day.dto';
 import type { Goal } from './goal/goal.dto';

@@ -50,7 +50,7 @@ map the claims:
 
 Role changes take effect when the access token is next refreshed.
 
-Services do this with [`@fitadel/shared-auth`](../../libs/shared/auth): a guard on every
+Services do this with [`@fitadel/auth`](../../libs/services/auth): a guard on every
 route that requires a token unless the route is marked `@Public()`. A token that is sent
 is verified even on a public route, so a broken token is never mistaken for
 "anonymous". Expired tokens get `error_description="The access token expired"`, so

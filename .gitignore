@@ -12,7 +12,7 @@ coverage
 .flutter-plugins-dependencies
 .widget_preview/
 /apps/clients/*/build/
-/libs/app/*/build/
+/libs/clients/*/build/
 /apps/clients/*/test/failures/
 *.iml
 

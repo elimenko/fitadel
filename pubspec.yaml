@@ -11,8 +11,8 @@ environment:
 workspace:
   - apps/clients/app
   - apps/clients/widgetbook
-  - libs/app/design-system
-  - libs/app/lints
+  - libs/clients/design-system
+  - libs/clients/lints
 
 dev_dependencies:
   very_good_analysis: 11.1.0

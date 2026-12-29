@@ -5,7 +5,7 @@ import {
   type OnModuleDestroy,
   type OnModuleInit,
 } from '@nestjs/common';
-import { ProblemException } from '@fitadel/shared-http';
+import { ProblemException } from '@fitadel/http';
 import { Prisma } from '../generated/prisma/client';
 import { type Db, PrismaService } from '../prisma/prisma.service';
 

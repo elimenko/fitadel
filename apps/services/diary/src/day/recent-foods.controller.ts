@@ -1,7 +1,7 @@
 import { Controller, Get, Query } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { ZodResponse } from 'nestjs-zod';
-import { ApiProblem } from '@fitadel/shared-http';
+import { ApiProblem } from '@fitadel/http';
 import { SignedInViewer, type Viewer } from '../auth/viewer';
 import { RecentFoodsDto, RecentFoodsQueryDto } from './day.dto';
 import { RecentFoodsService } from './recent-foods.service';

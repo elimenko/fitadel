@@ -29,7 +29,7 @@
   ],
   "references": [
     {
-      "path": "../../../libs/shared/telemetry/tsconfig.lib.json"
+      "path": "../../../libs/services/telemetry/tsconfig.lib.json"
     }
   ]
 }

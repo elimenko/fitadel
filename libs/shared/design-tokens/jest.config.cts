@@ -9,7 +9,7 @@ const swcJestConfig = JSON.parse(
 swcJestConfig.swcrc = false;
 
 module.exports = {
-  displayName: 'shared-design-tokens',
+  displayName: 'design-tokens',
   preset: '../../../jest.preset.js',
   testEnvironment: 'node',
   transform: {
