@@ -25,6 +25,10 @@
       "$value": "{palette.white-alpha.60}",
       "$description": "Lines that must be seen: borders of text fields, days without entries"
     },
+    "error": {
+      "$value": "{palette.red.200}",
+      "$description": "What went wrong: its icon and the border around it. The words are in the colour of text"
+    },
     "protein": { "$value": "{palette.pink.300}", "$description": "Protein" },
     "carbs": { "$value": "{palette.yellow.200}", "$description": "Carbohydrates" },
     "fat": { "$value": "{palette.blue.300}", "$description": "Fat" },

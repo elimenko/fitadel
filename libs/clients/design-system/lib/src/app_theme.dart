@@ -92,6 +92,7 @@ ThemeData buildAppTheme(Brightness brightness, BackgroundStyle background) {
           surfaceContainerHighest: raised,
           outline: colors.outlineStrong,
           outlineVariant: colors.outline,
+          error: colors.error,
         ),
     scaffoldBackgroundColor: colors.background,
     iconTheme: IconThemeData(color: colors.text, size: 24),
@@ -149,6 +150,12 @@ ThemeData buildAppTheme(Brightness brightness, BackgroundStyle background) {
       suffixIconColor: colors.textSoft,
       enabledBorder: fieldBorder(colors.outlineStrong),
       focusedBorder: fieldBorder(colors.text, width: 2),
+      errorBorder: fieldBorder(colors.error),
+      focusedErrorBorder: fieldBorder(colors.error, width: 2),
+      // The border says it in colour. These words lie outside the field, where
+      // the colour of errors can't be read well enough.
+      errorStyle: AppTextStyles.label.copyWith(color: colors.text),
+      errorMaxLines: 3,
     ),
     textSelectionTheme: TextSelectionThemeData(
       cursorColor: colors.text,

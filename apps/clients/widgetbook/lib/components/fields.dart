@@ -16,6 +16,12 @@ final fieldUseCases = WidgetbookComponent(
             prefixIcon: AppIcon(AppIcons.search),
           ),
         ),
+        'With an error': TextField(
+          decoration: InputDecoration(
+            hintText: 'Name of the food',
+            errorText: 'Enter a name.',
+          ),
+        ),
       }),
     ),
     WidgetbookUseCase(

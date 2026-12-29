@@ -69,6 +69,7 @@ places it's allowed in:
 | nutrients: `protein`, `carbs`, … | on a `groove` or on a card, never directly on a sky                                                         |
 | `carbs`                          | with its amount in words, or only to decorate: in the light theme, no yellow is both clear and unlike fibre |
 | `outline`, `track`               | decoration only: too faint to carry meaning                                                                 |
+| `error`                          | an icon or a border, never words: the message next to it is in `text`                                       |
 
 So the sky scrolls with the content, which `AppPage` takes care of, and a page with cards
 near its top is `dimmed`.

@@ -19,6 +19,7 @@
     "well": { "$value": "{palette.slate-alpha.8}" },
     "outline": { "$value": "{palette.slate-alpha.14}" },
     "outlineStrong": { "$value": "{palette.slate-alpha.58}" },
+    "error": { "$value": "{palette.red.800}" },
     "protein": { "$value": "{palette.pink.600}" },
     "carbs": { "$value": "{palette.yellow.600}" },
     "fat": { "$value": "{palette.blue.600}" },
