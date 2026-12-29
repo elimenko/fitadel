@@ -46,7 +46,10 @@ void main() {
     test('grows when something would not fit', () {
       expect(scale(eaten: 3500), 3500);
       expect(scale(burned: 4000), 4000);
-      expect(scale(goal: 3000), 3000);
+    });
+
+    test('has room for the mark of a goal above the usual day', () {
+      expect(scale(burned: 3000, goal: 3100), closeTo(3410, 1e-9));
     });
   });
 

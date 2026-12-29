@@ -53,9 +53,6 @@ class const NumberRow({
   required final ValueChanged<int?> onChanged,
   required final String unit,
 
-  /// What the number means, in small letters below [label]
-  final String? hint,
-
   /// Shows the colour of the nutrient this number is about
   final Color? dot,
   final int maxDigits = 4,
@@ -65,7 +62,6 @@ class const NumberRow({
   Widget build(BuildContext context) => _FormRow(
     // The field has the same name
     label: ExcludeSemantics(child: Text(label)),
-    hint: hint,
     dot: dot,
     number: NumberField(
       value: value,
@@ -77,44 +73,22 @@ class const NumberRow({
   );
 }
 
-/// A row for something that follows from the [NumberRow]s around it: "Goal for
-/// every day 2,000 kcal"
+/// A row among [NumberRow]s for something nobody can type here: "Carbs, no
+/// target"
 class const ResultRow({
   required final String label,
-
-  /// A number, or words when there is none
   required final String value,
-
-  /// In the column that the units of the fields are in
-  final String? unit,
-  final String? hint,
   final Color? dot,
-
-  /// For the number a form is about
-  final bool large = false,
   super.key,
 }) extends StatelessWidget {
   @override
-  Widget build(BuildContext context) => Semantics(
-    liveRegion: true,
-    child: MergeSemantics(
-      child: _FormRow(
-        label: Text(label),
-        hint: hint,
-        dot: dot,
-        number: Row(
-          mainAxisSize: .min,
-          spacing: AppSpacing.sm,
-          children: [
-            Text(
-              value,
-              style: large
-                  ? AppTextStyles.figureLarge
-                  : AppTextStyles.body.copyWith(color: context.colors.textSoft),
-            ),
-            if (unit case final unit?) _Unit(unit),
-          ],
-        ),
+  Widget build(BuildContext context) => MergeSemantics(
+    child: _FormRow(
+      label: Text(label),
+      dot: dot,
+      number: Text(
+        value,
+        style: AppTextStyles.body.copyWith(color: context.colors.textSoft),
       ),
     ),
   );
@@ -123,32 +97,20 @@ class const ResultRow({
 class const _FormRow({
   required final Widget label,
   required final Widget number,
-  final String? hint,
   final Color? dot,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final words = Column(
-      mainAxisSize: .min,
-      crossAxisAlignment: .start,
+    final words = Row(
+      spacing: AppSpacing.md,
       children: [
-        Row(
-          spacing: AppSpacing.md,
-          children: [
-            if (dot case final dot?) Dot(dot),
-            Flexible(
-              child: DefaultTextStyle.merge(
-                style: AppTextStyles.bodyStrong,
-                child: label,
-              ),
-            ),
-          ],
-        ),
-        if (hint case final hint?)
-          Text(
-            hint,
-            style: AppTextStyles.label.copyWith(color: context.colors.textSoft),
+        if (dot case final dot?) Dot(dot),
+        Flexible(
+          child: DefaultTextStyle.merge(
+            style: AppTextStyles.bodyStrong,
+            child: label,
           ),
+        ),
       ],
     );
     return ConstrainedBox(
@@ -184,7 +146,7 @@ class const _FormRow({
 }
 
 /// What a number is measured in, in a column of its own
-class const _Unit(final String unit, {final double minWidth = 34})
+class const _Unit(final String unit, {required final double minWidth})
     extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ConstrainedBox(

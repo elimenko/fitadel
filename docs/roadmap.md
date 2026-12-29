@@ -48,7 +48,8 @@ UI/UX is designed mobile-first on every platform.
       the same tokens
 - [ ] Flutter app, one codebase for Android and web: sign-in, diary, adding food, goals
 - [ ] Burned calories: every day starts with your usual number, which you can change by
-      hand for that day; a calorie goal is a percentage of them or a fixed number
+      hand for that day; the calorie goal is a deficit or surplus against them, in % or
+      kcal, and replaces the one against fixed maintenance calories
 - [ ] Barcode scanning with the camera
 - [ ] Web version signed in through a backend-for-frontend (BFF)
 - [ ] English and Russian localization
