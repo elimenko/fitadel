@@ -63,13 +63,14 @@ When the provider needs the user, it redirects the browser to `/interaction/<uid
 - **They look like the app.** The stylesheet ([styles.ts](src/interaction/styles.ts)) takes
   colours, text styles and distances from the
   [design tokens](../../../libs/shared/design-tokens/README.md); only Google's button has
-  colours of its own. Dark or light follows the browser. The policy blocks `style`
-  attributes, so everything goes into the stylesheet.
+  colours and a font of its own. Dark or light follows the browser. The policy blocks
+  `style` attributes, so everything goes into the stylesheet.
 - **The logo is one drawing**, [logo.tsx](src/interaction/logo.tsx), with its shape, size
   and colours: to change the logo, replace that drawing.
-- **The font and pictures** are in `src/assets`, served at `/interaction/assets`.
+- **The fonts and pictures** are in `src/assets`, served at `/interaction/assets`.
   `manrope.woff2` is the app's `Manrope.ttf`, compressed for browsers with
   `fonttools ttLib.woff2 compress` (from the Python package `fonttools[woff]`).
+  `google-sans.woff2` is only for Google's button (see Sign-in with Google).
 - **The provider's own pages**, for signing out and for errors with no app to go back to,
   are made of the same components ([provider-pages.tsx](src/oidc/provider-pages.tsx)).
 - **Sign-in** checks the password with `PasswordHasher` and shows one message for an
@@ -237,9 +238,21 @@ Setting up a Google client (free, no billing account):
    `GOOGLE_CLIENT_SECRET`, then restart the service.
 
 The basic scopes (`openid email profile`) need no declaration and no verification by
-Google. The button follows Google's
-[branding guidelines](https://developers.google.com/identity/branding-guidelines), except
-that they name Google's own font and ours is Manrope: decide that before a public launch.
+Google.
+
+The button follows Google's
+[branding guidelines](https://developers.google.com/identity/branding-guidelines): their
+logo, colours, spacing and font, Google Sans Medium. `google-sans.woff2` is that weight of
+the [font](https://fonts.google.com/specimen/Google+Sans) with only English and Russian
+letters. For a language with other letters, add them to `--unicodes` and make it again from
+the downloaded file (here version 14):
+
+```sh
+fonttools varLib.instancer GoogleSans.ttf wght=500 opsz=18 GRAD=0 \
+  --no-recalc-timestamp -o medium.ttf
+fonttools subset medium.ttf --unicodes=U+0020-007E,U+0400-045F --name-IDs='*' \
+  --flavor=woff2 --output-file=google-sans.woff2
+```
 
 ## Passwords
 
