@@ -18,7 +18,9 @@ function projectName(root) {
 }
 
 // Besides the package and the ones it uses: the pinned Flutter version, the locked
-// dependencies, the lint rules with our own analyzer plugin, and the targets below
+// dependencies, the lint rules with our own analyzer plugin, the targets below, and Nx,
+// which runs them. Nx is the only npm package here, so that an update of another one
+// doesn't check and build the app. For pnpm-lock.yaml, nx.json says the same.
 const inputs = [
   'default',
   '^default',
@@ -27,6 +29,7 @@ const inputs = [
   '{workspaceRoot}/analysis_options.yaml',
   '{workspaceRoot}/libs/app/lints/lib/**/*',
   '{workspaceRoot}/tools/nx/dart-plugin.mjs',
+  { externalDependencies: ['nx'] },
 ];
 
 const target = (commands, outputs = []) => ({
@@ -72,7 +75,12 @@ function targets(dir, pubspec) {
     builds.push('build-android');
   }
   if (builds.length > 0)
-    result.build = { executor: 'nx:noop', dependsOn: builds, cache: true };
+    result.build = {
+      executor: 'nx:noop',
+      dependsOn: builds,
+      cache: true,
+      inputs,
+    };
   return result;
 }
 

@@ -54,6 +54,11 @@
     },
     "./tools/nx/dart-plugin.mjs"
   ],
+  "pluginsConfig": {
+    "@nx/js": {
+      "projectsAffectedByDependencyUpdates": ["*", "!tag:platform:flutter"]
+    }
+  },
   "generators": {
     "@nx/js:library": {
       "bundler": "none",
