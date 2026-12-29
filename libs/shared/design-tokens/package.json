@@ -22,7 +22,8 @@
           }
         ],
         "outputs": [
-          "{workspaceRoot}/libs/clients/design-system/lib/src/generated"
+          "{workspaceRoot}/libs/clients/design-system/lib/src/generated",
+          "{workspaceRoot}/apps/services/identity/src/generated/design-tokens.ts"
         ]
       }
     },

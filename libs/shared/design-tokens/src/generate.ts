@@ -1,6 +1,6 @@
-// Writes the design tokens as Dart for the app (ADR-0017). Run it through Nx:
-// `pnpm nx tokens-generate design-tokens`. Node.js runs TypeScript as it is, by
-// leaving the types out, so there is nothing to build.
+// Writes the design tokens as Dart for the app and as CSS for the sign-in pages
+// (ADR-0017). Run it through Nx: `pnpm nx tokens-generate design-tokens`. Node.js runs
+// TypeScript as it is, by leaving the types out, so there is nothing to build.
 import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -35,9 +35,9 @@ async function read(
   const dictionary = new StyleDictionary({
     include: paths(files),
     source: paths(changes),
-    platforms: { dart: { transforms: [] } },
+    platforms: { any: { transforms: [] } },
   });
-  const { allTokens } = await dictionary.getPlatformTokens('dart');
+  const { allTokens } = await dictionary.getPlatformTokens('any');
   return new Map(
     allTokens
       .filter(({ path }) => path[0] === group)
@@ -47,6 +47,47 @@ async function read(
       ]),
   );
 }
+
+// The plain themes are the ones with a sky, with some of the colours changed
+const dark = await read('color', ['palette', 'theme/dark']);
+const themes = {
+  dark,
+  darkPlain: await read(
+    'color',
+    ['palette', 'theme/dark'],
+    ['theme/dark-plain'],
+  ),
+  light: await read('color', ['palette', 'theme/light']),
+  lightPlain: await read(
+    'color',
+    ['palette', 'theme/light'],
+    ['theme/light-plain'],
+  ),
+};
+const sky = await read('sky', ['sky']);
+const spacing = await read('space', ['layout']);
+const radii = await read('radius', ['layout']);
+const textStyles = await read('text', ['text']);
+
+function valueOf(tokens: Tokens, name: string): Token['value'] {
+  const token = tokens.get(name);
+  if (!token) throw new Error(`There is no token "${name}"`);
+  return token.value;
+}
+
+/** Writes a file that says where it comes from; the path starts at the repository root */
+async function writeGenerated(relative: string, content: string) {
+  const file = pathTo(`../../../../${relative}`);
+  await mkdir(dirname(file), { recursive: true });
+  await writeFile(
+    file,
+    `// GENERATED from libs/shared/design-tokens: change the JSON files there and run
+// \`pnpm nx tokens-generate design-tokens\`.
+${content}`,
+  );
+}
+
+// Dart
 
 /** A token's value as a Dart expression */
 function toDart(value: Token['value']): string {
@@ -70,11 +111,7 @@ function toDart(value: Token['value']): string {
   )`;
 }
 
-function dartOf(tokens: Tokens, name: string): string {
-  const token = tokens.get(name);
-  if (!token) throw new Error(`There is no token "${name}"`);
-  return toDart(token.value);
-}
+const dartOf = (tokens: Tokens, name: string) => toDart(valueOf(tokens, name));
 
 /** One line of Dart per token, or a few, with its description above */
 const each = (tokens: Tokens, write: (name: string, token: Token) => string) =>
@@ -89,23 +126,7 @@ const each = (tokens: Tokens, write: (name: string, token: Token) => string) =>
 const repeat = (names: Iterable<string>, write: (name: string) => string) =>
   [...names].map((name) => `    ${write(name)}`).join('\n');
 
-async function colors(): Promise<string> {
-  // The plain themes are the ones with a sky, with some of the colours changed
-  const dark = await read('color', ['palette', 'theme/dark']);
-  const themes = {
-    dark,
-    darkPlain: await read(
-      'color',
-      ['palette', 'theme/dark'],
-      ['theme/dark-plain'],
-    ),
-    light: await read('color', ['palette', 'theme/light']),
-    lightPlain: await read(
-      'color',
-      ['palette', 'theme/light'],
-      ['theme/light-plain'],
-    ),
-  };
+function colors(): string {
   const roles = [...dark.keys()];
 
   return `/// Colours by role. Components read them from the theme: \`context.colors\`.
@@ -133,14 +154,11 @@ ${repeat(roles, (role) => `${role}: Color.lerp(a.${role}, b.${role}, t)!,`)}
 }`;
 }
 
-async function skies(): Promise<string> {
-  const tokens = await read('sky', ['sky']);
+function skies(): string {
   const daytimes = ['morning', 'midday', 'evening', 'night'];
-  const sky = (scheme: string, daytime: string) => {
-    const color = (name: string) =>
-      dartOf(tokens, `${scheme}.${daytime}.${name}`);
-    const glow = (name: string) =>
-      dartOf(tokens, `shape.glow.${daytime}.${name}`);
+  const appSky = (scheme: string, daytime: string) => {
+    const color = (name: string) => dartOf(sky, `${scheme}.${daytime}.${name}`);
+    const glow = (name: string) => dartOf(sky, `shape.glow.${daytime}.${name}`);
     return `Daytime.${daytime}: AppSky(
       colors: [${['top', 'upper', 'horizon', 'bottom'].map(color).join(', ')}],
       glow: ${color('glow')},
@@ -149,7 +167,7 @@ async function skies(): Promise<string> {
     ),`;
   };
   const stops = ['upper', 'horizon', 'bottom'].map((name) =>
-    dartOf(tokens, `shape.${name}`),
+    dartOf(sky, `shape.${name}`),
   );
 
   return `/// The parts of a day that have a sky of their own
@@ -176,7 +194,7 @@ final class const AppSky({
 ${['dark', 'light']
   .map(
     (scheme) => `  static const Map<Daytime, AppSky> ${scheme} = {
-${repeat(daytimes, (daytime) => sky(scheme, daytime))}
+${repeat(daytimes, (daytime) => appSky(scheme, daytime))}
   };
 `,
   )
@@ -194,19 +212,14 @@ abstract final class ${name} {
 ${each(tokens, (token, { value }) => `static const ${token} = ${toDart(value)};`)}
 ${extra}}`;
 
-const textStyles = await read('text', ['text']);
 const classes = [
-  await colors(),
-  await skies(),
-  constants(
-    'AppSpacing',
-    'Distances inside and between components',
-    await read('space', ['layout']),
-  ),
+  colors(),
+  skies(),
+  constants('AppSpacing', 'Distances inside and between components', spacing),
   constants(
     'AppRadii',
     'Rounding of corners. Buttons are fully round, so they need none of these',
-    await read('radius', ['layout']),
+    radii,
   ),
   constants(
     'AppTextStyles',
@@ -221,20 +234,83 @@ ${repeat(textStyles.keys(), (role) => `'${role}': ${role},`)}
   ),
 ];
 
-const file = pathTo(
-  '../../../clients/design-system/lib/src/generated/tokens.dart',
-);
-await mkdir(dirname(file), { recursive: true });
-await writeFile(
-  file,
-  `// GENERATED from libs/shared/design-tokens: change the JSON files there and run
-// \`pnpm nx tokens-generate design-tokens\`.
-// dart format off
+await writeGenerated(
+  'libs/clients/design-system/lib/src/generated/tokens.dart',
+  `// dart format off
 // ignore_for_file: type=lint
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 
 ${classes.join('\n\n')}
+`,
+);
+
+// CSS
+
+/** A token's value in CSS */
+function toCss(value: Token['value']): string {
+  if (typeof value === 'number') return `${value}`;
+  if ('unit' in value) return `${value.value}${value.unit}`;
+  if ('components' in value) {
+    const channels = value.components.map((part) => Math.round(part * 255));
+    const alpha = value.alpha === undefined ? '' : ` / ${value.alpha}`;
+    return `rgb(${channels.join(' ')}${alpha})`;
+  }
+  // In rem, to follow the text size people set in their browser
+  return `${value.fontWeight} ${value.fontSize.value / 16}rem/${value.lineHeight} ${value.fontFamily}, system-ui, sans-serif`;
+}
+
+/** One variable per token, `textSoft` as `--color-text-soft` */
+const variables = (group: string, tokens: Tokens) =>
+  [...tokens]
+    .map(([name, { value }]) => {
+      const variable = `--${group}-${name.replace(/[A-Z]/g, '-$&').toLowerCase()}`;
+      const lines = [`  ${variable}: ${toCss(value)};`];
+      // CSS sets the distance between letters apart from the font
+      if (typeof value === 'object' && 'fontSize' in value) {
+        const spacing = value.letterSpacing.value / value.fontSize.value;
+        if (spacing) lines.push(`  ${variable}-spacing: ${spacing}em;`);
+      }
+      return lines.join('\n');
+    })
+    .join('\n');
+
+/** Always midday: the server doesn't know what time it is for the person */
+const cssSky = (scheme: 'dark' | 'light'): Tokens =>
+  new Map(
+    ['top', 'upper', 'horizon', 'bottom', 'glow'].map((name) => [
+      name,
+      { value: valueOf(sky, `${scheme}.midday.${name}`) },
+    ]),
+  );
+const shape = (name: string) => toCss(valueOf(sky, `shape.${name}`));
+const glowX = Number(valueOf(sky, 'shape.glow.midday.x')) * 100;
+
+// The dark theme changes the variables instead of using light-dark() in their values:
+// the last Chrome for Android 7 doesn't know that function
+await writeGenerated(
+  'apps/services/identity/src/generated/design-tokens.ts',
+  `
+/** The design tokens as CSS variables, in the light and in the dark theme */
+export const DESIGN_TOKENS = \`
+:root {
+  color-scheme: light dark;
+${variables('color', themes.light)}
+${variables('sky', cssSky('light'))}
+  --sky:
+    radial-gradient(${shape('glow.midday.width')} ${shape('glow.midday.height')} at ${glowX}% ${shape('glow.midday.y')}, var(--sky-glow), transparent),
+    linear-gradient(var(--sky-top), var(--sky-upper) ${shape('upper')}, var(--sky-horizon) ${shape('horizon')}, var(--sky-bottom) ${shape('bottom')});
+${variables('space', spacing)}
+${variables('radius', radii)}
+${variables('text', textStyles)}
+}
+@media (prefers-color-scheme: dark) {
+:root {
+${variables('color', themes.dark)}
+${variables('sky', cssSky('dark'))}
+}
+}
+\`;
 `,
 );
