@@ -114,7 +114,7 @@ jobs:
       - name: Find the affected Dart projects
         id: affected
         run: |
-          projects=$(pnpm --silent nx show projects --affected --exclude='*,!tag:platform:flutter' --json)
+          projects=$(pnpm --silent nx show projects --affected -t lint,test,build --exclude='*,!tag:platform:flutter' --json)
           echo "$projects"
           echo "projects=$projects" >> "$GITHUB_OUTPUT"
 
