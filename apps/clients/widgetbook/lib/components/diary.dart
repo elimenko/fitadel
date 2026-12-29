@@ -134,32 +134,53 @@ final mealUseCases = WidgetbookComponent(
                 onTap: () {},
               ),
               const Divider(),
-              QuickAddTile(
-                title: 'Chicken breast, grilled',
-                detail: '248 kcal',
-                isAdded: true,
-                onPressed: () {},
-                actionLabel: 'Close the amount of chicken breast',
-                onTap: () {},
-                editor: Interactive<int?>(
-                  initial: 150,
-                  builder: (value, onChanged) => Wrap(
-                    alignment: .spaceBetween,
-                    crossAxisAlignment: .center,
-                    children: [
-                      AmountStepper(
-                        value: value,
-                        onChanged: onChanged,
-                        step: 10,
-                        label: 'Amount of chicken breast',
-                        unit: 'g',
-                        lessLabel: '10 g less',
-                        moreLabel: '10 g more',
-                      ),
-                      TextButton(onPressed: () {}, child: const Text('Remove')),
-                    ],
-                  ),
-                ),
+              Interactive<int?>(
+                initial: 150,
+                builder: (value, onChanged) {
+                  final grams = value ?? 0;
+                  return QuickAddTile(
+                    title: 'Chicken breast, grilled',
+                    detail: '${(1.65 * grams).round()} kcal',
+                    isAdded: true,
+                    onPressed: () {},
+                    actionLabel: 'Close the amount of chicken breast',
+                    onTap: () {},
+                    nutrients: NutrientAmounts([
+                      for (final (nutrient, label, perGram) in const [
+                        (Nutrient.protein, 'Protein', 0.31),
+                        (Nutrient.carbs, 'Carbs', 0),
+                        (Nutrient.fat, 'Fat', 0.036),
+                        (Nutrient.fibre, 'Fibre', 0),
+                      ])
+                        NutrientAmount(
+                          nutrient: nutrient,
+                          label: label,
+                          amount: '${(perGram * grams).round()}',
+                          unit: 'g',
+                          unknownLabel: 'not known',
+                        ),
+                    ]),
+                    editor: Wrap(
+                      alignment: .spaceBetween,
+                      crossAxisAlignment: .center,
+                      children: [
+                        AmountStepper(
+                          value: value,
+                          onChanged: onChanged,
+                          step: 10,
+                          label: 'Amount of chicken breast',
+                          unit: 'g',
+                          lessLabel: '10 g less',
+                          moreLabel: '10 g more',
+                        ),
+                        TextButton(
+                          onPressed: () {},
+                          child: const Text('Remove'),
+                        ),
+                      ],
+                    ),
+                  );
+                },
               ),
             ],
           ),

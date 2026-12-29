@@ -1,5 +1,6 @@
 import 'package:fitadel_design_system/src/app_theme.dart';
 import 'package:fitadel_design_system/src/components/app_icons.dart';
+import 'package:fitadel_design_system/src/components/nutrient_amounts.dart';
 import 'package:fitadel_design_system/src/generated/tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -20,6 +21,10 @@ class const QuickAddTile({
 
   /// A tap on the food itself
   final VoidCallback? onTap,
+
+  /// What the amount contains. Opens above the [editor]: there no finger covers
+  /// the numbers while they change.
+  final NutrientAmounts? nutrients,
 
   /// Opens below the food while its amount can be changed, such as an
   /// `AmountStepper`
@@ -61,6 +66,16 @@ class const QuickAddTile({
                     icon: const AppIcon(AppIcons.add),
                   ),
           ),
+          if (nutrients case final nutrients?)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.lg,
+                AppSpacing.xs,
+                AppSpacing.lg,
+                AppSpacing.md,
+              ),
+              child: nutrients,
+            ),
           if (editor case final editor?)
             Padding(
               padding: const EdgeInsets.fromLTRB(

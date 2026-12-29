@@ -1,40 +1,15 @@
 import 'package:fitadel_design_system/src/app_theme.dart';
 import 'package:fitadel_design_system/src/components/nutrient.dart';
+import 'package:fitadel_design_system/src/components/nutrient_columns.dart';
 import 'package:fitadel_design_system/src/generated/tokens.dart';
 import 'package:flutter/widgets.dart';
 
-/// The bars of a day next to each other, or in two rows when they get too
-/// narrow
+/// The nutrients of a day, compared with their targets
 class const NutrientBars(final List<NutrientBar> bars, {super.key})
     extends StatelessWidget {
-  static const _spacing = 14.0;
-
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, box) {
-      final text = MediaQuery.textScalerOf(context);
-      final narrowest = text.scale(70);
-      final inOneRow =
-          box.maxWidth >=
-          narrowest * bars.length + _spacing * (bars.length - 1);
-      final columns = inOneRow ? bars.length : 2;
-      return Column(
-        mainAxisSize: .min,
-        spacing: AppSpacing.lg,
-        children: [
-          for (var first = 0; first < bars.length; first += columns)
-            Row(
-              crossAxisAlignment: .start,
-              spacing: _spacing,
-              children: [
-                for (final bar in bars.skip(first).take(columns))
-                  Expanded(child: bar),
-              ],
-            ),
-        ],
-      );
-    },
-  );
+  Widget build(BuildContext context) =>
+      NutrientColumns(narrowest: 70, spacing: 14, children: bars);
 }
 
 /// How much of a nutrient was eaten, and how much it should be
