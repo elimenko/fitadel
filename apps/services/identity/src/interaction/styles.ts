@@ -41,11 +41,15 @@ header .action { margin-left: auto; }
 main { display: grid; gap: var(--space-xxl); }
 form { display: grid; gap: var(--space-lg); }
 
-svg { fill: none; stroke-linecap: round; stroke-linejoin: round; }
-.mark { width: 36px; stroke-width: 5; }
-.burned { stroke: var(--color-burned); }
-.eaten { stroke: var(--color-accent); }
-.icon { flex: none; width: 20px; stroke: currentColor; stroke-width: 1.9; }
+.icon {
+  flex: none;
+  width: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 .badge {
   display: grid;
   place-items: center;

@@ -56,9 +56,9 @@ describe('every page', () => {
     }
   });
 
-  it('uses only design tokens that exist', () => {
+  it.each(pages)('%s uses only design tokens that exist', (_, html) => {
     const names = (pattern: RegExp) =>
-      new Set([...STYLES.matchAll(pattern)].map(([, name]) => name));
+      new Set([...html.matchAll(pattern)].map(([, name]) => name));
     const defined = names(/^\s*(--[\w-]+):/gm);
 
     expect(defined.size).toBeGreaterThan(0);

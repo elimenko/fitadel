@@ -1,5 +1,6 @@
 import type { ComponentProps, ReactNode } from 'react';
 import { PASSWORD_MIN_LENGTH } from '../account/password-policy';
+import { Logo } from './logo';
 import { STYLES } from './styles';
 
 /** Every page: the header, the title, and what the page is about below it */
@@ -27,7 +28,7 @@ export function Layout({
       </head>
       <body>
         <header>
-          <Mark />
+          <Logo />
           Fitadel
           {cancel && (
             <a className="action" href={cancel}>
@@ -46,16 +47,6 @@ export function Layout({
         </main>
       </body>
     </html>
-  );
-}
-
-/** The arcs of the diary: what was burned, and what was eaten so far */
-function Mark() {
-  return (
-    <svg className="mark" viewBox="0 0 36 20" aria-hidden="true">
-      <path className="burned" d="M3.4 17a14.6 14.6 0 0 1 29.2 0" />
-      <path className="eaten" d="M10.8 17a7.2 7.2 0 0 1 9.7-6.8" />
-    </svg>
   );
 }
 
