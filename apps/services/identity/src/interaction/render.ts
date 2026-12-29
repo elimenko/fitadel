@@ -7,6 +7,9 @@ function contentSecurityPolicy(scriptHash?: string) {
   return [
     "default-src 'none'",
     `style-src ${STYLES_HASH}`,
+    // Only the files in src/assets
+    "font-src 'self'",
+    "img-src 'self'",
     // default-src 'none' already blocks scripts; a page may allow its own by hash
     ...(scriptHash ? [`script-src ${scriptHash}`] : []),
     "base-uri 'none'",
@@ -17,22 +20,33 @@ function contentSecurityPolicy(scriptHash?: string) {
   ].join('; ');
 }
 
-/** Sends a page as HTML; React escapes every value, so user input can't add markup. */
-export function renderPage(
-  res: Response,
-  status: number,
+/**
+ * A page as HTML, with the headers it needs. React escapes every value, so user input
+ * can't add markup.
+ */
+export function toHtml(
   page: ReactElement,
-  options: { scriptHash?: string } = {},
+  { scriptHash }: { scriptHash?: string } = {},
 ) {
-  res
-    .status(status)
-    .set({
+  return {
+    headers: {
       'Content-Type': 'text/html; charset=utf-8',
-      'Content-Security-Policy': contentSecurityPolicy(options.scriptHash),
+      'Content-Security-Policy': contentSecurityPolicy(scriptHash),
       // Pages carry the interaction id; nothing should keep or forward them
       'Cache-Control': 'no-store',
       'Referrer-Policy': 'no-referrer',
       'X-Content-Type-Options': 'nosniff',
-    })
-    .send(`<!doctype html>${renderToStaticMarkup(page)}`);
+    },
+    body: `<!doctype html>${renderToStaticMarkup(page)}`,
+  };
+}
+
+export function renderPage(
+  res: Response,
+  status: number,
+  page: ReactElement,
+  options?: { scriptHash?: string },
+) {
+  const { headers, body } = toHtml(page, options);
+  res.status(status).set(headers).send(body);
 }

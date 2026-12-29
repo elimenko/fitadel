@@ -41,6 +41,7 @@ export class VerifyEmailController {
             ? 'Email confirmed'
             : 'You already have an account'
         }
+        icon="done"
       >
         <p>
           {result.status === 'confirmed'
@@ -58,7 +59,7 @@ function expired(res: Response) {
   renderPage(
     res,
     400,
-    <NoticePage title="This link doesn't work anymore">
+    <NoticePage title="This link doesn't work anymore" icon="problem">
       <p>
         It has expired or was already used. If your account isn't ready yet,
         register again to get a new link.

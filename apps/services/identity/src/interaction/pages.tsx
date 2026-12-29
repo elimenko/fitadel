@@ -1,25 +1,15 @@
 import type { ReactNode } from 'react';
 import { REGISTRATION_LINK_HOURS, RESET_LINK_MINUTES } from '../account/emails';
-import { PASSWORD_MIN_LENGTH } from '../account/password-policy';
+import { ASSETS_PATH } from './assets';
+import {
+  EmailField,
+  ErrorMessage,
+  Field,
+  type IconName,
+  Layout,
+  NewPasswordField,
+} from './components';
 import { LINK_TOKEN_SCRIPT } from './scripts';
-import { STYLES } from './styles';
-
-function Layout({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <html lang="en">
-      <head>
-        <meta charSet="utf-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <title>{`${title} · Fitadel`}</title>
-        {/* Our own constant, allowed by its hash in the Content Security Policy */}
-        <style dangerouslySetInnerHTML={{ __html: STYLES }} />
-      </head>
-      <body>
-        <main>{children}</main>
-      </body>
-    </html>
-  );
-}
 
 export interface SignInPageProps {
   uid: string;
@@ -40,8 +30,10 @@ export function SignInPage({
   linkingGoogle,
 }: SignInPageProps) {
   return (
-    <Layout title="Sign in">
-      <h1>{linkingGoogle ? 'Connect Google' : 'Sign in to Fitadel'}</h1>
+    <Layout
+      title={linkingGoogle ? 'Connect Google' : 'Sign in'}
+      cancel={`/interaction/${uid}/abort`}
+    >
       {linkingGoogle && (
         <p>
           You already have a Fitadel account with this email. Sign in with your
@@ -49,50 +41,40 @@ export function SignInPage({
           signs you in.
         </p>
       )}
-      {error && (
-        <p className="error" role="alert">
-          {error}
-        </p>
-      )}
+      <ErrorMessage>{error}</ErrorMessage>
       {google && !linkingGoogle && (
-        <form method="post" action={`/interaction/${uid}/google`}>
-          <button type="submit" className="secondary">
-            Continue with Google
-          </button>
-        </form>
+        <>
+          <form method="post" action={`/interaction/${uid}/google`}>
+            <button type="submit" className="google">
+              <img src={`${ASSETS_PATH}/google.png`} alt="" width={20} />
+              Continue with Google
+            </button>
+          </form>
+          <p className="or">or</p>
+        </>
       )}
       <form method="post" action={`/interaction/${uid}/login`}>
-        <label htmlFor="email">Email</label>
-        <input
-          id="email"
-          name="email"
-          type="email"
-          autoComplete="username"
-          defaultValue={email}
-          required
-          autoFocus={!email}
-        />
-        <label htmlFor="password">Password</label>
-        <input
-          id="password"
+        <EmailField email={email} autoFocus={!email} error={error} />
+        <Field
           name="password"
+          label="Password"
           type="password"
           autoComplete="current-password"
           required
           autoFocus={Boolean(email)}
+          error={error}
         />
         <button type="submit">Sign in</button>
       </form>
-      <p>
-        <a href={`/interaction/${uid}/forgot`}>Forgot your password?</a>
-      </p>
-      <p>
-        New to Fitadel?{' '}
-        <a href={`/interaction/${uid}/register`}>Create an account</a>
-      </p>
-      <p>
-        <a href={`/interaction/${uid}/abort`}>Cancel</a>
-      </p>
+      <div className="links">
+        <a className="action" href={`/interaction/${uid}/forgot`}>
+          Forgot your password?
+        </a>
+        <p>
+          New to Fitadel?{' '}
+          <a href={`/interaction/${uid}/register`}>Create an account</a>
+        </p>
+      </div>
     </Layout>
   );
 }
@@ -113,66 +95,26 @@ export function RegisterPage({
 }: RegisterPageProps) {
   return (
     <Layout title="Create an account">
-      <h1>Create a Fitadel account</h1>
-      {error && (
-        <p className="error" role="alert">
-          {error}
-        </p>
-      )}
+      <ErrorMessage>{error}</ErrorMessage>
       <form method="post" action={`/interaction/${uid}/register`}>
-        <label htmlFor="email">Email</label>
-        <input
-          id="email"
-          name="email"
-          type="email"
-          autoComplete="username"
-          defaultValue={email}
-          required
-          autoFocus={!email}
-        />
-        <label htmlFor="displayName">Name (optional)</label>
-        <input
-          id="displayName"
+        <EmailField email={email} autoFocus={!email} error={error} />
+        <Field
           name="displayName"
+          label="Name (optional)"
           autoComplete="name"
           defaultValue={displayName}
         />
-        <NewPasswordInput label="Password" autoFocus={Boolean(email)} />
+        <NewPasswordField
+          label="Password"
+          autoFocus={Boolean(email)}
+          error={error}
+        />
         <button type="submit">Create account</button>
       </form>
-      <p>
+      <p className="links">
         Already have an account? <a href={`/interaction/${uid}`}>Sign in</a>
       </p>
     </Layout>
-  );
-}
-
-function NewPasswordInput({
-  label,
-  autoFocus,
-}: {
-  label: string;
-  autoFocus: boolean;
-}) {
-  return (
-    <>
-      <label htmlFor="password">{label}</label>
-      {/* No maxLength: it would silently cut a pasted password; the server checks */}
-      <input
-        id="password"
-        name="password"
-        type="password"
-        autoComplete="new-password"
-        minLength={PASSWORD_MIN_LENGTH}
-        aria-describedby="password-hint"
-        required
-        autoFocus={autoFocus}
-      />
-      <p id="password-hint" className="hint">
-        At least {PASSWORD_MIN_LENGTH} characters. A few unrelated words are
-        easy to remember and hard to guess.
-      </p>
-    </>
   );
 }
 
@@ -205,8 +147,7 @@ export function CheckEmailPage({
 }) {
   const text = CHECK_EMAIL[purpose];
   return (
-    <Layout title="Check your email">
-      <h1>Check your email</h1>
+    <Layout title="Check your email" icon="mail">
       <p>
         We sent an email to <strong>{email}</strong>. Open the link in it to{' '}
         {text.action}; it expires in {text.expires}.
@@ -234,8 +175,7 @@ export function BreachedPasswordPage({
   email: string;
 }) {
   return (
-    <Layout title="Choose a new password">
-      <h1>Choose a new password</h1>
+    <Layout title="Choose a new password" icon="mail">
       <p>
         Your password is right, but it has appeared in a data breach on another
         site, so attackers try it everywhere. To keep your account safe, we sent
@@ -261,27 +201,13 @@ export function ForgotPasswordPage({
 }) {
   return (
     <Layout title="Reset your password">
-      <h1>Reset your password</h1>
-      {error && (
-        <p className="error" role="alert">
-          {error}
-        </p>
-      )}
       <p>We'll email you a link to choose a new password.</p>
+      <ErrorMessage>{error}</ErrorMessage>
       <form method="post" action={`/interaction/${uid}/forgot`}>
-        <label htmlFor="email">Email</label>
-        <input
-          id="email"
-          name="email"
-          type="email"
-          autoComplete="username"
-          defaultValue={email}
-          required
-          autoFocus
-        />
+        <EmailField email={email} autoFocus error={error} />
         <button type="submit">Send link</button>
       </form>
-      <p>
+      <p className="links">
         Remembered it? <a href={`/interaction/${uid}`}>Sign in</a>
       </p>
     </Layout>
@@ -301,10 +227,10 @@ function LinkTokenScript() {
   return (
     <>
       <noscript>
-        <p className="error">
+        <ErrorMessage>
           Turn on JavaScript to continue: it reads the code from the link in
           your browser, so it never travels in a web address.
-        </p>
+        </ErrorMessage>
       </noscript>
       <script dangerouslySetInnerHTML={{ __html: LINK_TOKEN_SCRIPT }} />
     </>
@@ -319,7 +245,6 @@ function LinkTokenScript() {
 export function ConfirmEmailPage() {
   return (
     <Layout title="Confirm your email">
-      <h1>Confirm your email</h1>
       <p>One last step to create your Fitadel account.</p>
       <form method="post" action="/verify-email">
         <LinkTokenField />
@@ -345,15 +270,10 @@ export function ResetPasswordPage({
 }) {
   return (
     <Layout title="Choose a new password">
-      <h1>Choose a new password</h1>
-      {error && (
-        <p className="error" role="alert">
-          {error}
-        </p>
-      )}
+      <ErrorMessage>{error}</ErrorMessage>
       <form method="post" action="/reset-password">
         <LinkTokenField token={token} />
-        <NewPasswordInput label="New password" autoFocus />
+        <NewPasswordField label="New password" autoFocus error={error} />
         <button type="submit" id="submit" disabled={!token}>
           Change password
         </button>
@@ -366,25 +286,18 @@ export function ResetPasswordPage({
   );
 }
 
-export function NoticePage({
-  title,
-  children,
-}: {
+/** A page that only tells something */
+export function NoticePage(props: {
   title: string;
+  icon: IconName;
   children: ReactNode;
 }) {
-  return (
-    <Layout title={title}>
-      <h1>{title}</h1>
-      {children}
-    </Layout>
-  );
+  return <Layout {...props} />;
 }
 
 export function ErrorPage({ message }: { message: string }) {
   return (
-    <Layout title="Something went wrong">
-      <h1>Something went wrong</h1>
+    <Layout title="Something went wrong" icon="problem">
       <p>{message}</p>
     </Layout>
   );

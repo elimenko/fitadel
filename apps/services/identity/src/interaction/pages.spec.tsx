@@ -1,13 +1,79 @@
 import { createHash } from 'node:crypto';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { ASSETS_PATH } from './assets';
 import {
+  BreachedPasswordPage,
   CheckEmailPage,
   ConfirmEmailPage,
+  ErrorPage,
+  ForgotPasswordPage,
+  NoticePage,
+  RegisterPage,
   ResetPasswordPage,
   SignInPage,
 } from './pages';
+import { toHtml } from './render';
 import { LINK_TOKEN_SCRIPT, LINK_TOKEN_SCRIPT_HASH } from './scripts';
 import { STYLES, STYLES_HASH } from './styles';
+
+describe('every page', () => {
+  const pages = [
+    <SignInPage uid="u" google error="Nope" />,
+    <RegisterPage uid="u" />,
+    <CheckEmailPage uid="u" email="a@b.c" purpose="reset" />,
+    <BreachedPasswordPage uid="u" email="a@b.c" />,
+    <ForgotPasswordPage uid="u" />,
+    <ConfirmEmailPage />,
+    <ResetPasswordPage />,
+    <NoticePage title="Done" icon="done">
+      Done
+    </NoticePage>,
+    <ErrorPage message="Nope" />,
+  ].map((page) => [page.type.name, toHtml(page).body] as const);
+
+  // Browsers skip what the policy forbids and only say so in their console
+  it.each(pages)('%s has no style attributes', (_, html) => {
+    expect(html).not.toMatch(/<[^>]+\sstyle=/);
+  });
+
+  it.each(pages)('%s loads only files that are there', (_, html) => {
+    const urls = [
+      ...html.matchAll(/url\(([^)]+)\)|\s(?:src|srcset)="([^"]+)"/gi),
+    ].map(([, inStyles, inMarkup]) => inStyles ?? inMarkup);
+
+    expect(urls).toContain(`${ASSETS_PATH}/manrope.woff2`);
+    for (const url of urls) {
+      expect(url).toMatch(new RegExp(`^${ASSETS_PATH}/[^/]+$`));
+      const file = url.slice(ASSETS_PATH.length);
+      expect({
+        url,
+        found: existsSync(join(__dirname, '../assets', file)),
+      }).toEqual({ url, found: true });
+    }
+  });
+
+  it('uses only design tokens that exist', () => {
+    const names = (pattern: RegExp) =>
+      new Set([...STYLES.matchAll(pattern)].map(([, name]) => name));
+    const defined = names(/^\s*(--[\w-]+):/gm);
+
+    expect(defined.size).toBeGreaterThan(0);
+    expect(
+      [...names(/var\((--[\w-]+)\)/g)].filter((name) => !defined.has(name)),
+    ).toEqual([]);
+  });
+
+  it('forbids everything but its styles, font and pictures', () => {
+    expect(
+      toHtml(<SignInPage uid="u" />).headers['Content-Security-Policy'],
+    ).toBe(
+      `default-src 'none'; style-src ${STYLES_HASH}; font-src 'self'; ` +
+        "img-src 'self'; base-uri 'none'; frame-ancestors 'none'",
+    );
+  });
+});
 
 describe('SignInPage', () => {
   it('posts to the interaction it belongs to', () => {
@@ -19,12 +85,12 @@ describe('SignInPage', () => {
   });
 
   it('offers Google only when it is configured, as a POST to the interaction', () => {
-    expect(renderToStaticMarkup(<SignInPage uid="u" />)).not.toContain(
-      'Google',
-    );
-    expect(renderToStaticMarkup(<SignInPage uid="u" google />)).toContain(
-      'action="/interaction/u/google"',
-    );
+    const off = renderToStaticMarkup(<SignInPage uid="u" />);
+    const on = renderToStaticMarkup(<SignInPage uid="u" google />);
+
+    expect(off).not.toContain('Continue with Google');
+    expect(on).toContain('Continue with Google');
+    expect(on).toContain('action="/interaction/u/google"');
   });
 
   it('asks for the password to connect Google, without offering Google again', () => {
@@ -35,6 +101,18 @@ describe('SignInPage', () => {
     expect(html).toContain('Connect Google');
     expect(html).toContain('value="bob@gmail.com"');
     expect(html).not.toContain('action="/interaction/u/google"');
+  });
+
+  it('says the error at the field with the cursor, for screen readers', () => {
+    const html = renderToStaticMarkup(
+      <SignInPage uid="u" email="a@b.c" error="Nope" />,
+    );
+    const described = html.match(/<input[^>]*aria-describedby="error"[^>]*>/g);
+
+    expect(html).toContain('id="error"');
+    expect(described).toHaveLength(1);
+    expect(described?.[0]).toContain('name="password"');
+    expect(described?.[0]).toContain('autofocus=""');
   });
 
   it('escapes what the user typed, so it cannot become markup', () => {

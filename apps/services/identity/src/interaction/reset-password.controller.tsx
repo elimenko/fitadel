@@ -61,7 +61,7 @@ export class ResetPasswordController {
     renderPage(
       res,
       200,
-      <NoticePage title="Password changed">
+      <NoticePage title="Password changed" icon="done">
         <p>
           Every device was signed out. Go back to the sign-in page, or open the
           app, and sign in with your new password.
@@ -75,7 +75,7 @@ function expired(res: Response) {
   renderPage(
     res,
     400,
-    <NoticePage title="This link doesn't work anymore">
+    <NoticePage title="This link doesn't work anymore" icon="problem">
       <p>
         It has expired or was already used. Ask for a new one with "Forgot your
         password?" on the sign-in page.
