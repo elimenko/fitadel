@@ -15,6 +15,14 @@ final diaryUseCases = WidgetbookComponent(
       builder: (_) => const DiaryExample(overTheGoal, burned: 2120),
     ),
     WidgetbookUseCase(
+      name: 'Gaining weight',
+      builder: (_) => const DiaryExample(
+        dayOfGainingWeight,
+        goal: gainingWeight,
+        burned: 3000,
+      ),
+    ),
+    WidgetbookUseCase(
       name: 'Changing the burned calories',
       builder: (_) =>
           const DiaryExample(usualDay, burned: 2650, isTyping: true),
@@ -30,10 +38,11 @@ final diaryUseCases = WidgetbookComponent(
   ],
 );
 
-/// The diary, put together from the components, with a goal of 20% less than
-/// burned. A tap on the arcs changes the burned calories.
+/// The diary, put together from the components. A tap on the arcs changes the
+/// burned calories, and the goal follows.
 class const DiaryExample(
   final ExampleDay day, {
+  final ExampleGoal goal = losingWeight,
   final int? usualBurn = 2400,
 
   /// The number typed for this day only
@@ -57,6 +66,8 @@ class _DiaryExampleState extends State<DiaryExample> {
 
   ExampleDay get _day => widget.day;
 
+  ExampleGoal get _goal => widget.goal;
+
   void _startTyping() => setState(() {
     _isTyping = true;
     _forEveryDay = _usualBurn == null;
@@ -72,7 +83,7 @@ class _DiaryExampleState extends State<DiaryExample> {
   @override
   Widget build(BuildContext context) {
     final burned = _isTyping ? _typed : _burnedToday ?? _usualBurn;
-    final goal = burned == null ? null : (burned * 0.8).round();
+    final goal = burned == null ? null : _goal.on(burned);
     return AppPage(
       daytime: _day.daytime,
       bottomBar: AppNavigationBar(
@@ -120,10 +131,10 @@ class _DiaryExampleState extends State<DiaryExample> {
         ),
         NutrientBars([
           for (final (nutrient, label, amount, target) in [
-            (Nutrient.protein, _words.protein, _day.protein, 140),
+            (Nutrient.protein, _words.protein, _day.protein, _goal.protein),
             (Nutrient.carbs, _words.carbs, _day.carbs, null),
-            (Nutrient.fat, _words.fat, _day.fat, 65),
-            (Nutrient.fibre, _words.fibre, _day.fibre, 30),
+            (Nutrient.fat, _words.fat, _day.fat, _goal.fat),
+            (Nutrient.fibre, _words.fibre, _day.fibre, _goal.fibre),
           ])
             NutrientBar(
               nutrient: nutrient,
@@ -166,8 +177,11 @@ class _DiaryExampleState extends State<DiaryExample> {
     final balance = burned == null ? null : burned - _day.eaten;
     final result = balance == null
         ? _words.wholeDay
-        : '${balance < 0 ? _words.surplus : _words.deficit}, '
-              '${(balance.abs() / burned! * 100).round()}%';
+        : [
+            if (balance < 0) _words.surplus else _words.deficit,
+            // Like the goal, to compare them
+            if (_goal.isPercent) '${(balance.abs() / burned! * 100).round()}%',
+          ].join(', ');
     return EnergyArcs(
       eaten: _day.eaten,
       split: EnergySplit(
@@ -178,7 +192,9 @@ class _DiaryExampleState extends State<DiaryExample> {
       burned: burned,
       isUsualBurn: _isTyping ? _forEveryDay : _burnedToday == null,
       usualBurn: _usualBurn ?? 2000,
-      goal: goal == null ? null : (energy: goal, label: _words.goal),
+      goal: goal == null
+          ? null
+          : (energy: goal, label: '${_words.goal} ${_goal.label}'),
       action: _isTyping
           ? null
           : (

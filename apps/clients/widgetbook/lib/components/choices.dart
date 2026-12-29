@@ -10,7 +10,7 @@ final choiceUseCases = WidgetbookComponent(
     WidgetbookUseCase(
       name: 'All sizes',
       builder: (_) => StateSheet({
-        'Two options': _choice(['% of burned', 'Fixed number'], 0),
+        'Two options': _choice(['Percent', 'Calories'], 0),
         'Four options': _choice(['Breakfast', 'Lunch', 'Dinner', 'Snack'], 1),
         'Four options in Russian': _choice([
           'Завтрак',

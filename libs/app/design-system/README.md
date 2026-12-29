@@ -37,7 +37,7 @@ so don't style it. Our own components are only for what Material doesn't have.
 | the name of a part of a page            | `SectionTitle`                                                                                       |
 | a choice of one from two to four        | `Segments`                                                                                           |
 | a number to type                        | `NumberRow` in a card, `AmountStepper` for the amount of a food, else `NumberField`                  |
-| what follows from the numbers in a card | `ResultRow`                                                                                          |
+| a row in that card with nothing to type | `ResultRow`                                                                                          |
 | text to type                            | Material's `TextField`                                                                               |
 | eaten and burned calories of a day      | `EnergyArcs` with `ArcsNumber`, `ArcsPrompt` or `ArcsField` in the middle, and `EnergyFigures` below |
 | nutrients of a day                      | `NutrientBars`                                                                                       |

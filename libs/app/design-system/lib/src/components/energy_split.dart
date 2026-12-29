@@ -38,13 +38,10 @@ class const EnergySplit({
   int get hashCode => Object.hash(protein, carbs, fat, unknown);
 }
 
-/// An [EnergySplit] as a thin line, for a meal or a goal. It only decorates:
-/// the numbers must be in words nearby, or one tap away.
-class const EnergySplitBar(
-  final EnergySplit split, {
-  final double height = 3,
-  super.key,
-}) extends StatelessWidget {
+/// An [EnergySplit] as a thin line, for a meal. It only decorates: the numbers
+/// must be in words nearby, or one tap away.
+class const EnergySplitBar(final EnergySplit split, {super.key})
+    extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Row(
     spacing: 3,
@@ -57,7 +54,7 @@ class const EnergySplitBar(
               color: color,
               shape: const StadiumBorder(),
             ),
-            child: SizedBox(height: height),
+            child: const SizedBox(height: 3),
           ),
         ),
     ],

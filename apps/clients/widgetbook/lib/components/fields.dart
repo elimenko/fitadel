@@ -52,32 +52,17 @@ final fieldUseCases = WidgetbookComponent(
           'NumberRow and ResultRow, in a card': Card(
             child: Column(
               children: [
-                _row('Maintenance', 2400, 'kcal', hint: 'Keeps your weight'),
-                const Divider(),
-                const ResultRow(
-                  label: 'Goal for every day',
-                  hint: '400 below maintenance',
-                  value: '2,000',
-                  unit: 'kcal',
-                  large: true,
-                ),
-                const Divider(),
                 _row('Protein', 140, 'g', dot: colors.protein),
                 const Divider(),
                 _row('Fibre', null, 'g', dot: colors.fibre),
                 const Divider(),
                 ResultRow(
                   label: 'Carbs',
-                  value: '214 g, the rest',
+                  value: 'No target',
                   dot: colors.carbs,
                 ),
                 const Divider(),
-                _row(
-                  'Калорий для поддержания веса',
-                  2400,
-                  'ккал',
-                  hint: 'Столько вы сжигаете в обычный день',
-                ),
+                _row('Калорийность одной порции', 2400, 'ккал'),
               ],
             ),
           ),
@@ -122,20 +107,14 @@ final fieldUseCases = WidgetbookComponent(
   ],
 );
 
-Widget _row(
-  String label,
-  int? value,
-  String unit, {
-  String? hint,
-  Color? dot,
-}) => Interactive<int?>(
-  initial: value,
-  builder: (value, onChanged) => NumberRow(
-    label: label,
-    value: value,
-    onChanged: onChanged,
-    unit: unit,
-    hint: hint,
-    dot: dot,
-  ),
-);
+Widget _row(String label, int? value, String unit, {Color? dot}) =>
+    Interactive<int?>(
+      initial: value,
+      builder: (value, onChanged) => NumberRow(
+        label: label,
+        value: value,
+        onChanged: onChanged,
+        unit: unit,
+        dot: dot,
+      ),
+    );

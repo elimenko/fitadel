@@ -26,13 +26,20 @@ class const ArcGeometry({
   static const _gap = 3.0;
 
   /// A usual day fills five sixths of the arcs, so that the same number is at
-  /// the same place every day. A bigger one makes the scale longer.
+  /// the same place every day. A bigger one makes the scale longer, with some
+  /// room after the goal: at the very end, its mark would lie flat.
   static double scaleFor({
     required double usualBurn,
     required double eaten,
     required double? burned,
     required double? goal,
-  }) => [1.0, usualBurn * 1.2, eaten, ?burned, ?goal].reduce(math.max);
+  }) => [
+    1.0,
+    usualBurn * 1.2,
+    eaten,
+    ?burned,
+    if (goal != null) goal * 1.1,
+  ].reduce(math.max);
 
   double angle(double energy) => math.pi * energy / full;
 

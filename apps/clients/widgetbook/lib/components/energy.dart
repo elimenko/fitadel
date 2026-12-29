@@ -17,7 +17,7 @@ final arcUseCases = WidgetbookComponent(
           burned: 2400,
           isUsualBurn: true,
           usualBurn: 2400,
-          goal: (energy: 1920, label: 'Goal 20%'),
+          goal: (energy: 1920, label: 'Goal −20%'),
           action: (
             label: '1,375 kcal deficit, 57%. Change burned calories',
             onTap: () {},
@@ -30,7 +30,7 @@ final arcUseCases = WidgetbookComponent(
           burned: 2400,
           isUsualBurn: true,
           usualBurn: 2400,
-          goal: (energy: 1920, label: 'Goal 20%'),
+          goal: (energy: 1920, label: 'Goal −20%'),
           action: (
             label: '2,340 kcal deficit, 98%. Change burned calories',
             onTap: () {},
@@ -43,7 +43,7 @@ final arcUseCases = WidgetbookComponent(
           burned: 2120,
           isUsualBurn: false,
           usualBurn: 2400,
-          goal: (energy: 1696, label: 'Goal 20%'),
+          goal: (energy: 1696, label: 'Goal −20%'),
           action: (
             label: '161 kcal deficit, 8%. Change burned calories',
             onTap: () {},
@@ -61,7 +61,7 @@ final arcUseCases = WidgetbookComponent(
           burned: 2120,
           isUsualBurn: false,
           usualBurn: 2400,
-          goal: (energy: 2000, label: 'Goal'),
+          goal: (energy: 1720, label: 'Goal −400'),
           action: (
             label: '624 kcal surplus. Change burned calories',
             onTap: () {},
@@ -74,7 +74,7 @@ final arcUseCases = WidgetbookComponent(
           burned: 2400,
           isUsualBurn: true,
           usualBurn: 2400,
-          goal: (energy: 2760, label: 'Цель 15%'),
+          goal: (energy: 2760, label: 'Цель +15%'),
           action: (
             label: '2 400 ккал дефицита. Изменить сожжённые калории',
             onTap: () {},
@@ -107,7 +107,7 @@ final arcUseCases = WidgetbookComponent(
             usualBurn: 2400,
             goal: burned == null
                 ? null
-                : (energy: (burned * 0.8).round(), label: 'Goal 20%'),
+                : (energy: (burned * 0.8).round(), label: 'Goal −20%'),
             child: ArcsField(
               label: 'Burned today',
               value: burned,
@@ -215,7 +215,6 @@ final nutrientUseCases = WidgetbookComponent(
             nutrient: .carbs,
             label: 'Углеводы',
             amount: 70,
-            target: 214,
             unit: 'г',
             isIncomplete: true,
           ),
@@ -225,6 +224,7 @@ final nutrientUseCases = WidgetbookComponent(
             amount: 71,
             target: 65,
             unit: 'г',
+            isIncomplete: true,
           ),
           NutrientBar(
             nutrient: .fibre,
@@ -234,8 +234,7 @@ final nutrientUseCases = WidgetbookComponent(
             unit: 'г',
           ),
         ]),
-        'EnergySplitBar, in a meal': EnergySplitBar(_split),
-        'EnergySplitBar, in a goal': EnergySplitBar(_split, height: 6),
+        'EnergySplitBar': EnergySplitBar(_split),
       }),
     ),
   ],

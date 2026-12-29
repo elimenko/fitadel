@@ -25,6 +25,43 @@ class const ExampleMeal(
   int get energy => foods.fold(0, (sum, food) => sum + food.$3);
 }
 
+/// How much to eat on a day, compared with what is burned
+class const ExampleGoal({
+  /// So much more than burned, or less when it's negative
+  required final int change,
+
+  /// Or else in calories
+  required final bool isPercent,
+
+  /// In grams
+  required final int protein,
+  required final int fat,
+  required final int fibre,
+}) {
+  int on(int burned) =>
+      burned + (isPercent ? (burned * change / 100).round() : change);
+
+  /// "−20%" or "+100"
+  String get label =>
+      '${change < 0 ? '−' : '+'}${change.abs()}${isPercent ? '%' : ''}';
+}
+
+const losingWeight = ExampleGoal(
+  change: -20,
+  isPercent: true,
+  protein: 140,
+  fat: 65,
+  fibre: 30,
+);
+
+const gainingWeight = ExampleGoal(
+  change: 100,
+  isPercent: false,
+  protein: 180,
+  fat: 90,
+  fibre: 35,
+);
+
 const _breakfast = ExampleMeal(
   .breakfast,
   'Breakfast',
@@ -87,6 +124,55 @@ const overTheGoal = ExampleDay(
         ('Skyr, natural', '150 g', 96),
         ('Almonds', '20 g', 116),
         ('Dark chocolate', '40 g', 239),
+      ],
+    ),
+  ],
+);
+
+const dayOfGainingWeight = ExampleDay(
+  daytime: .evening,
+  protein: 183,
+  carbs: 398,
+  fat: 79,
+  fibre: 34,
+  meals: [
+    ExampleMeal(
+      .breakfast,
+      'Breakfast',
+      split: EnergySplit(protein: 105, carbs: 516, fat: 123),
+      foods: [
+        ('Oatmeal', '100 g', 370),
+        ('Milk 2%', '300 ml', 150),
+        ('Banana', '240 g', 214),
+      ],
+    ),
+    ExampleMeal(
+      .lunch,
+      'Lunch',
+      split: EnergySplit(protein: 291, carbs: 451, fat: 166),
+      foods: [
+        ('Chicken breast, grilled', '200 g', 330),
+        ('Rice, cooked', '400 g', 520),
+        ('Olive oil', '10 g', 88),
+      ],
+    ),
+    ExampleMeal(
+      .dinner,
+      'Dinner',
+      split: EnergySplit(protein: 162, carbs: 322, fat: 171),
+      foods: [
+        ('Salmon, baked', '150 g', 309),
+        ('Potatoes, boiled', '400 g', 348),
+      ],
+    ),
+    ExampleMeal(
+      .snack,
+      'Snack',
+      split: EnergySplit(protein: 172, carbs: 302, fat: 248),
+      foods: [
+        ('Skyr, natural', '300 g', 192),
+        ('Dark chocolate', '40 g', 239),
+        ('Granola', '70 g', 301),
       ],
     ),
   ],
@@ -189,7 +275,7 @@ enum ExampleWords({
     grams: 'g',
     deficit: 'kcal deficit',
     surplus: 'kcal surplus',
-    goal: 'Goal 20%',
+    goal: 'Goal',
     eaten: 'Eaten',
     left: 'Left to eat',
     over: 'Over by',
@@ -225,7 +311,7 @@ enum ExampleWords({
     grams: 'г',
     deficit: 'ккал дефицита',
     surplus: 'ккал профицита',
-    goal: 'Цель 20%',
+    goal: 'Цель',
     eaten: 'Съедено',
     left: 'Осталось',
     over: 'Сверх цели',
