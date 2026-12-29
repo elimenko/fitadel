@@ -68,6 +68,8 @@ When the provider needs the user, it redirects the browser to `/interaction/<uid
 - **The font and pictures** are in `src/assets`, served at `/interaction/assets`.
   `manrope.woff2` is the app's `Manrope.ttf`, compressed for browsers with
   `fonttools ttLib.woff2 compress` (from the Python package `fonttools[woff]`).
+- **The provider's own pages**, for signing out and for errors with no app to go back to,
+  are made of the same components ([provider-pages.tsx](src/oidc/provider-pages.tsx)).
 - **Sign-in** checks the password with `PasswordHasher` and shows one message for an
   unknown email and a wrong password. Outdated hashes are upgraded on success.
 - **Registration** shows "check your email" whether the address is new or taken, and

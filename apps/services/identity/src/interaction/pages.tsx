@@ -295,10 +295,36 @@ export function NoticePage(props: {
   return <Layout {...props} />;
 }
 
-export function ErrorPage({ message }: { message: string }) {
+export function ErrorPage({
+  message,
+  detail,
+}: {
+  message: string;
+  /** For whoever looks into it */
+  detail?: string;
+}) {
   return (
     <Layout title="Something went wrong" icon="problem">
       <p>{message}</p>
+      {detail && <p className="hint">{detail}</p>}
+    </Layout>
+  );
+}
+
+/**
+ * The question before a session ends. The form is oidc-provider's, with its token
+ * against forged requests; the button belongs to it by id.
+ */
+export function SignOutPage({ form }: { form: string }) {
+  return (
+    <Layout title="Sign out?">
+      <p>This signs you out in this browser.</p>
+      <div>
+        <div dangerouslySetInnerHTML={{ __html: form }} />
+        <button type="submit" form="op.logoutForm" name="logout" value="yes">
+          Sign out
+        </button>
+      </div>
     </Layout>
   );
 }

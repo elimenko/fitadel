@@ -10,6 +10,7 @@ import Provider, {
 import type { Env } from '../config/env';
 import type { PrismaClient } from '../generated/prisma/client';
 import { oidcPayloadAdapterFactory } from './oidc-payload-adapter';
+import { providerPages } from './provider-pages';
 
 /** The scope that grants access to Fitadel's API; first-party clients request it. */
 export const API_SCOPE = 'api';
@@ -128,9 +129,15 @@ export function createProvider({
     interactions: {
       url: (_ctx, interaction) => `/interaction/${interaction.uid}`,
     },
+    renderError: providerPages.renderError,
 
     features: {
       devInteractions: { enabled: false },
+      rpInitiatedLogout: {
+        enabled: true,
+        logoutSource: providerPages.logoutSource,
+        postLogoutSuccessSource: providerPages.postLogoutSuccessSource,
+      },
       // Access tokens are JWTs for our API, verified locally by the gateway and services
       resourceIndicators: {
         enabled: true,

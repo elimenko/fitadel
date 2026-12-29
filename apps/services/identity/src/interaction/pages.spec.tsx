@@ -13,6 +13,7 @@ import {
   RegisterPage,
   ResetPasswordPage,
   SignInPage,
+  SignOutPage,
 } from './pages';
 import { toHtml } from './render';
 import { LINK_TOKEN_SCRIPT, LINK_TOKEN_SCRIPT_HASH } from './scripts';
@@ -30,7 +31,8 @@ describe('every page', () => {
     <NoticePage title="Done" icon="done">
       Done
     </NoticePage>,
-    <ErrorPage message="Nope" />,
+    <ErrorPage message="Nope" detail="invalid_client" />,
+    <SignOutPage form='<form id="op.logoutForm"></form>' />,
   ].map((page) => [page.type.name, toHtml(page).body] as const);
 
   // Browsers skip what the policy forbids and only say so in their console
