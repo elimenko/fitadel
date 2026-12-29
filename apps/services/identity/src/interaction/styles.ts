@@ -13,6 +13,12 @@ export const STYLES = `${DESIGN_TOKENS}
   font-weight: 200 800;
   font-display: swap;
 }
+@font-face {
+  font-family: 'Google Sans';
+  src: url(${ASSETS_PATH}/google-sans.woff2) format('woff2');
+  font-weight: 500;
+  font-display: swap;
+}
 
 * { box-sizing: border-box; margin: 0; }
 body {
@@ -126,7 +132,7 @@ button:disabled {
   box-shadow: none;
   cursor: default;
 }
-/* Google's own colours, from its branding guidelines */
+/* Google's own colours, font and spacing, from its branding guidelines */
 .google {
   display: flex;
   align-items: center;
@@ -138,7 +144,7 @@ button:disabled {
   background: #fff;
   color: #1f1f1f;
   box-shadow: none;
-  font: var(--text-body-strong);
+  font: 500 0.875rem/1.25rem 'Google Sans', system-ui, sans-serif;
 }
 @media (prefers-color-scheme: dark) {
   .google { border-color: #8e918f; background: #131314; color: #e3e3e3; }
