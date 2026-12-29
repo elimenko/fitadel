@@ -82,6 +82,12 @@ void main() {
       check('text on the page', colors.text, places.page(), text);
       check('text on cards', colors.text, cards, text);
       check('text in a field', colors.text, fields, text);
+      check(
+        'text in a field on the page',
+        colors.text,
+        places.on(colors.input, places.belowHeader),
+        text,
+      );
       check('text in a well', colors.text, places.wells, text);
       check('text in the navigation', colors.text, navigation, text);
       check(
@@ -150,6 +156,8 @@ void main() {
         graphic,
       );
       check('strong outline on cards', colors.outlineStrong, cards, graphic);
+      check('error on the page', colors.error, places.belowHeader, graphic);
+      check('error on cards', colors.error, cards, graphic);
       check('selected in a well', colors.selected, places.wells, graphic);
     });
   }

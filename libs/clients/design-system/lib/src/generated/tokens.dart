@@ -43,6 +43,8 @@ final class const AppColors({
   required final Color outline,
   /// Lines that must be seen: borders of text fields, days without entries
   required final Color outlineStrong,
+  /// What went wrong: its icon and the border around it. The words are in the colour of text
+  required final Color error,
   /// Protein
   required final Color protein,
   /// Carbohydrates
@@ -90,6 +92,7 @@ final class const AppColors({
     well: Color(0x6B050911),
     outline: Color(0x33FFFFFF),
     outlineStrong: Color(0x99FFFFFF),
+    error: Color(0xFFFFB4AB),
     protein: Color(0xFFF990C4),
     carbs: Color(0xFFF5DA75),
     fat: Color(0xFF7CB9F8),
@@ -124,6 +127,7 @@ final class const AppColors({
     well: Color(0xFF0B0C0F),
     outline: Color(0xFF2C2F35),
     outlineStrong: Color(0xFF7A7F87),
+    error: Color(0xFFFFB4AB),
     protein: Color(0xFFF990C4),
     carbs: Color(0xFFF5DA75),
     fat: Color(0xFF7CB9F8),
@@ -158,6 +162,7 @@ final class const AppColors({
     well: Color(0x1413202E),
     outline: Color(0x2413202E),
     outlineStrong: Color(0x9413202E),
+    error: Color(0xFFA3190E),
     protein: Color(0xFFCC3D98),
     carbs: Color(0xFFD69C00),
     fat: Color(0xFF2A74CC),
@@ -192,6 +197,7 @@ final class const AppColors({
     well: Color(0x1413202E),
     outline: Color(0x2413202E),
     outlineStrong: Color(0x9413202E),
+    error: Color(0xFFA3190E),
     protein: Color(0xFFCC3D98),
     carbs: Color(0xFFD69C00),
     fat: Color(0xFF2A74CC),
@@ -227,6 +233,7 @@ final class const AppColors({
     'well': well,
     'outline': outline,
     'outlineStrong': outlineStrong,
+    'error': error,
     'protein': protein,
     'carbs': carbs,
     'fat': fat,
@@ -262,6 +269,7 @@ final class const AppColors({
     well: Color.lerp(a.well, b.well, t)!,
     outline: Color.lerp(a.outline, b.outline, t)!,
     outlineStrong: Color.lerp(a.outlineStrong, b.outlineStrong, t)!,
+    error: Color.lerp(a.error, b.error, t)!,
     protein: Color.lerp(a.protein, b.protein, t)!,
     carbs: Color.lerp(a.carbs, b.carbs, t)!,
     fat: Color.lerp(a.fat, b.fat, t)!,
