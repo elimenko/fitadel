@@ -8,8 +8,12 @@ import 'package:flutter/widgets.dart';
 class const NutrientBars(final List<NutrientBar> bars, {super.key})
     extends StatelessWidget {
   @override
-  Widget build(BuildContext context) =>
-      NutrientColumns(narrowest: 70, spacing: 14, children: bars);
+  Widget build(BuildContext context) => NutrientColumns(
+    // "Клетчатка" and "128+ / 140 г", so that a phone 360 wide has one row
+    narrowest: 66,
+    spacing: 14,
+    children: bars,
+  );
 }
 
 /// How much of a nutrient was eaten, and how much it should be
