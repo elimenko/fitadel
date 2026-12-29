@@ -19,6 +19,7 @@ import { AccountService } from './account/account.service';
 import { PasswordHasher } from './account/password-hasher';
 import { PasswordResetService } from './account/password-reset.service';
 import { RegistrationService } from './account/registration.service';
+import { envSchema } from './config/env';
 import { PublicUrl } from './config/public-url';
 import { EmailOutboxSender, enqueueEmail } from './email/email-outbox';
 import {
@@ -34,6 +35,7 @@ import {
   deleteExpiredOidcPayloads,
   oidcPayloadAdapterFactory,
 } from './oidc/oidc-payload-adapter';
+import { createProvider } from './oidc/provider';
 
 const workspaceRoot = join(__dirname, '../../../..');
 const projectRoot = join(__dirname, '..');
@@ -266,6 +268,130 @@ describe('oidc-provider storage', () => {
 
     expect(await adapterFor('RefreshToken').find(refresh)).toBeUndefined();
     expect(await adapterFor('AuthorizationCode').find(code)).toBeDefined();
+  });
+});
+
+describe("oidc-provider's own pages", () => {
+  let db: PrismaClient;
+  let origin: string;
+  const server = createHttpServer();
+  const cookies = new Map<string, string>();
+
+  /** What a browser does: keeps cookies, asks for HTML; redirects are followed by hand */
+  async function visit(path: string, form?: Record<string, string>) {
+    const response = await fetch(new URL(path, origin), {
+      method: form ? 'POST' : 'GET',
+      body: form && new URLSearchParams(form),
+      headers: {
+        accept: 'text/html',
+        cookie: [...cookies].map((cookie) => cookie.join('=')).join('; '),
+      },
+      redirect: 'manual',
+    });
+    for (const cookie of response.headers.getSetCookie()) {
+      const [, name, value] = /^([^=]+)=([^;]*)/.exec(cookie) ?? [];
+      cookies.set(name, value);
+    }
+    return {
+      status: response.status,
+      location: response.headers.get('location') ?? '',
+      policy: response.headers.get('content-security-policy'),
+      html: await response.text(),
+    };
+  }
+
+  const authorize = (clientId: string) =>
+    `/auth?${new URLSearchParams({
+      client_id: clientId,
+      response_type: 'code',
+      redirect_uri: 'http://127.0.0.1/',
+      scope: 'openid',
+      code_challenge: createHash('sha256')
+        .update('verifier')
+        .digest('base64url'),
+      code_challenge_method: 'S256',
+    })}`;
+
+  beforeAll(async () => {
+    db = new PrismaClient({
+      adapter: new PrismaPg({ connectionString: urls.app }),
+    });
+    const { id } = await db.account.create({
+      data: { email: 'pages@fitadel.local', emailVerifiedAt: new Date() },
+    });
+    const { privateKey } = await generateKeyPair('ES256', {
+      extractable: true,
+    });
+    const provider = createProvider({
+      env: {
+        NODE_ENV: 'test',
+        OIDC_ISSUER: 'http://127.0.0.1',
+        OIDC_API_AUDIENCE: 'https://api.fitadel.local',
+        OIDC_JWKS: envSchema.shape.OIDC_JWKS.parse(
+          JSON.stringify({
+            keys: [{ ...(await exportJWK(privateKey)), kid: 'k1' }],
+          }),
+        ),
+        OIDC_COOKIE_KEYS: ['test'],
+      },
+      prisma: db,
+      logger: { log: jest.fn(), warn: jest.fn(), error: jest.fn() },
+    });
+    server.on('request', (req, res) =>
+      req.url?.startsWith('/interaction/')
+        ? // Signing in is not the subject here
+          provider.interactionFinished(req, res, { login: { accountId: id } })
+        : provider.callback()(req, res),
+    );
+    await new Promise<void>((resolve) =>
+      server.listen(0, '127.0.0.1', resolve),
+    );
+    const { port } = server.address() as { port: number };
+    origin = `http://127.0.0.1:${port}`;
+  });
+
+  afterAll(async () => {
+    await new Promise((resolve) => server.close(resolve));
+    await db.$disconnect();
+  });
+
+  it('shows an error that has no app to go to', async () => {
+    const page = await visit(authorize('unknown'));
+
+    expect(page.status).toBe(400);
+    expect(page.html).toContain('Something went wrong');
+    expect(page.html).toContain('invalid_client');
+    expect(page.policy).toContain("default-src 'none'");
+  });
+
+  it('signs out with our button in its form', async () => {
+    const start = await visit(authorize('fitadel-dev'));
+    const signIn = await visit(start.location);
+    await visit(signIn.location);
+    const session = { where: { model: 'Session' } };
+    const before = await db.oidcPayload.count(session);
+
+    const question = await visit('/session/end');
+    expect(question.html).toContain('Sign out?');
+    expect(question.policy).toContain("default-src 'none'");
+    /** An attribute of the first element of a kind; React chooses their order */
+    const attribute = (element: string, name: string) => {
+      const [tag] = new RegExp(`<${element} [^>]*>`).exec(question.html) ?? [];
+      return new RegExp(` ${name}="([^"]*)"`).exec(tag ?? '')?.[1] ?? '';
+    };
+    expect(attribute('form', 'id')).not.toBe('');
+    expect(attribute('button', 'form')).toBe(attribute('form', 'id'));
+
+    const answer = await visit(attribute('form', 'action'), {
+      [attribute('input', 'name')]: attribute('input', 'value'),
+      [attribute('button', 'name')]: attribute('button', 'value'),
+    });
+    expect(await db.oidcPayload.count(session)).toBe(before - 1);
+
+    const done = await visit(answer.location);
+    expect(done.status).toBe(200);
+    expect(done.html).toContain('You&#x27;re signed out');
+    expect(done.policy).toContain("default-src 'none'");
   });
 });
 
