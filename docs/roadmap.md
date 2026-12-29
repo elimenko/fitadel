@@ -44,7 +44,7 @@ UI/UX is designed mobile-first on every platform.
 ### Phase 5: App for Android and web
 
 - [x] Wireframes and visual direction for the first screens
-- [ ] Design system: tokens, components and a component catalog; the sign-in pages use
+- [x] Design system: tokens, components and a component catalog; the sign-in pages use
       the same tokens
 - [ ] Flutter app, one codebase for Android and web: sign-in, diary, adding food, goals
 - [ ] Burned calories: every day starts with your usual number, which you can change by

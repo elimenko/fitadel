@@ -55,9 +55,19 @@ When the provider needs the user, it redirects the browser to `/interaction/<uid
 ([interaction.controller.tsx](src/interaction/interaction.controller.tsx)):
 
 - **Pages are React components rendered to HTML on the server**, with no client
-  JavaScript. React escapes every value, and the Content Security Policy allows no
-  scripts and only the pages' own stylesheet (by its hash). The one exception is the
-  email confirmation page (see Registration), which allows its own script by hash.
+  JavaScript ([pages.tsx](src/interaction/pages.tsx), made of
+  [components.tsx](src/interaction/components.tsx)). React escapes every value, and the
+  Content Security Policy allows no scripts, only the pages' own stylesheet (by its hash)
+  and the font and pictures of this service. The one exception is the script for emailed
+  links (see Registration), allowed by its hash on their pages alone.
+- **They look like the app.** The stylesheet ([styles.ts](src/interaction/styles.ts)) takes
+  colours, text styles and distances from the
+  [design tokens](../../../libs/shared/design-tokens/README.md); only Google's button has
+  colours of its own. Dark or light follows the browser. The policy blocks `style`
+  attributes, so everything goes into the stylesheet.
+- **The font and pictures** are in `src/assets`, served at `/interaction/assets`.
+  `manrope.woff2` is the app's `Manrope.ttf`, compressed for browsers with
+  `fonttools ttLib.woff2 compress` (from the Python package `fonttools[woff]`).
 - **Sign-in** checks the password with `PasswordHasher` and shows one message for an
   unknown email and a wrong password. Outdated hashes are upgraded on success.
 - **Registration** shows "check your email" whether the address is new or taken, and
@@ -223,7 +233,9 @@ Setting up a Google client (free, no billing account):
    `GOOGLE_CLIENT_SECRET`, then restart the service.
 
 The basic scopes (`openid email profile`) need no declaration and no verification by
-Google. Before a public launch the button must follow Google's branding guidelines.
+Google. The button follows Google's
+[branding guidelines](https://developers.google.com/identity/branding-guidelines), except
+that they name Google's own font and ours is Manrope: decide that before a public launch.
 
 ## Passwords
 

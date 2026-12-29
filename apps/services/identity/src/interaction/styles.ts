@@ -1,25 +1,174 @@
 import { createHash } from 'node:crypto';
+import { DESIGN_TOKENS } from '../generated/design-tokens';
+import { ASSETS_PATH } from './assets';
 
-/** The pages' only styles: inline, so the pages need no other request. */
-export const STYLES = `
-:root { color-scheme: light dark; font-family: system-ui, sans-serif; }
-body { margin: 0; display: grid; min-height: 100vh; place-items: center; }
-main { width: min(100% - 32px, 360px); }
-h1 { font-size: 1.5rem; }
-form { display: grid; gap: 8px; }
-input, button { font: inherit; padding: 10px; border-radius: 6px; }
-input { border: 1px solid GrayText; }
-button { margin-top: 8px; border: 0; background: #2f6f4f; color: white; cursor: pointer; }
-button:disabled { opacity: 0.5; cursor: default; }
-button.secondary { background: transparent; color: inherit; border: 1px solid GrayText; }
-.hint { margin: 0; font-size: 0.875rem; color: GrayText; }
-.error { padding: 10px; border-radius: 6px; background: #fde8e8; color: #8a1c1c; }
+/**
+ * The pages' only styles: inline, so that a page is readable before anything else has
+ * loaded. Colours, text styles and distances are the app's (design tokens).
+ */
+export const STYLES = `${DESIGN_TOKENS}
+@font-face {
+  font-family: Manrope;
+  src: url(${ASSETS_PATH}/manrope.woff2) format('woff2');
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+* { box-sizing: border-box; margin: 0; }
+body {
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: var(--space-lg) var(--space-xl) var(--space-xxl);
+  background: var(--color-background);
+  background-image: var(--sky);
+  background-repeat: no-repeat;
+  color: var(--color-text);
+  font: var(--text-body);
+}
+@media (min-width: 600px) {
+  body { display: grid; align-content: center; }
+}
+header, main { width: min(100%, 400px); margin: 0 auto; }
+header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: 48px;
+  margin-bottom: calc(2 * var(--space-xxl));
+  font: var(--text-heading);
+}
+header .action { margin-left: auto; }
+main { display: grid; gap: var(--space-xxl); }
+form { display: grid; gap: var(--space-lg); }
+
+svg { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.mark { width: 36px; stroke-width: 5; }
+.burned { stroke: var(--color-burned); }
+.eaten { stroke: var(--color-accent); }
+.icon { flex: none; width: 20px; stroke: currentColor; stroke-width: 1.9; }
+.badge {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--color-control-on-background);
+}
+.badge .icon { width: 28px; stroke-width: 1.6; }
+
+h1 {
+  font: var(--text-title);
+  letter-spacing: var(--text-title-spacing);
+  text-wrap: balance;
+}
+h1 + p { margin-top: calc(-1 * var(--space-md)); }
+p { text-wrap: pretty; }
+strong { font-weight: 600; overflow-wrap: anywhere; }
+.hint { font: var(--text-label); color: var(--color-text-soft); }
+.links { text-align: center; }
+.links .action { margin-bottom: var(--space-sm); }
+a {
+  color: inherit;
+  font-weight: 600;
+  text-decoration-color: var(--color-outline-strong);
+  text-underline-offset: 4px;
+  border-radius: 4px;
+}
+.action {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  font: var(--text-body-strong);
+  text-decoration: none;
+}
+.action:hover { text-decoration: underline; }
+
+.field { display: grid; gap: var(--space-sm); }
+label { font: var(--text-label-strong); }
+input {
+  width: 100%;
+  min-height: 48px;
+  padding: var(--space-md);
+  border: 1px solid var(--color-outline-strong);
+  border-radius: var(--radius-small);
+  background: var(--color-input);
+  color: inherit;
+  font: var(--text-field);
+}
+
+button {
+  width: 100%;
+  min-height: 56px;
+  margin: var(--space-sm) 0 4px;
+  padding: var(--space-sm) var(--space-xxl);
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  box-shadow: 0 4px var(--color-accent-edge);
+  font: var(--text-button);
+  cursor: pointer;
+}
+button:not(.google, :disabled):hover {
+  background: color-mix(in srgb, var(--color-accent), var(--color-accent-edge) 15%);
+}
+button:not(.google, :disabled):active {
+  transform: translateY(3px);
+  box-shadow: 0 1px var(--color-accent-edge);
+}
+button:disabled {
+  background: var(--color-control-on-background);
+  color: var(--color-text-soft);
+  box-shadow: none;
+  cursor: default;
+}
+/* Google's own colours, from its branding guidelines */
+.google {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  margin: 0;
+  border-color: #747775;
+  background: #fff;
+  color: #1f1f1f;
+  box-shadow: none;
+  font: var(--text-body-strong);
+}
+@media (prefers-color-scheme: dark) {
+  .google { border-color: #8e918f; background: #131314; color: #e3e3e3; }
+}
+.google:hover { border-color: currentColor; }
+
+:focus-visible { outline: 2px solid var(--color-text); outline-offset: 2px; }
+input:focus-visible { outline-offset: -1px; }
+button:focus-visible { outline-offset: 4px; }
+
+.error {
+  display: flex;
+  align-items: start;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  border: 1px solid var(--color-error);
+  border-radius: var(--radius-small);
+  background: var(--color-input);
+}
+.error .icon { color: var(--color-error); }
+
+.or {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  color: var(--color-text-soft);
+  font: var(--text-label);
+}
+.or::before, .or::after { content: ''; flex: 1; border-top: 1px solid var(--color-outline); }
 `;
 
 /**
  * The Content Security Policy allows exactly this stylesheet by its hash, and no
- * scripts at all on the pages that take passwords, so injected markup can't run code
- * there. The only script is the email confirmation's (scripts.ts), allowed by its hash
- * on that page alone.
+ * scripts, so injected markup can't run code. The only script is the one for emailed
+ * links (scripts.ts), allowed by its hash on their pages alone.
  */
 export const STYLES_HASH = `'sha256-${createHash('sha256').update(STYLES).digest('base64')}'`;

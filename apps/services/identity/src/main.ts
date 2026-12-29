@@ -5,9 +5,11 @@ import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Logger } from 'nestjs-pino';
+import { join } from 'node:path';
 import { AppModule } from './app/app.module';
 import { trustProxies } from './app/proxy';
 import type { Env } from './config/env';
+import { ASSETS_PATH } from './interaction/assets';
 import { OIDC_PROVIDER } from './oidc/oidc.module';
 import type Provider from 'oidc-provider';
 
@@ -20,6 +22,13 @@ async function bootstrap() {
   app.useLogger(logger);
   const config = app.get<ConfigService<Env, true>>(ConfigService);
   trustProxies(app, config.get('TRUST_PROXY_HOPS', { infer: true }));
+
+  // The font and the pictures of the sign-in pages. The build copies them next to this
+  // file; browsers ask again after 30 days.
+  app.useStaticAssets(join(__dirname, 'assets'), {
+    prefix: ASSETS_PATH,
+    maxAge: '30d',
+  });
 
   // The OpenID Provider is a Koa app; Express strips the /oidc prefix before handing
   // requests over, and the issuer URL (OIDC_ISSUER) tells it where it lives.

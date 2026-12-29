@@ -54,6 +54,10 @@ so don't style it. Our own components are only for what Material doesn't have.
   even where it looks smaller.
 - **Everything has room to grow**: for longer words in another language, letters twice as
   large, a phone 320 wide. The playground checks this for every use case.
+- **The sign-in pages are HTML with the same tokens** and their own version of the page,
+  the main button and the text field
+  ([styles.ts](../../../apps/services/identity/src/interaction/styles.ts)): a change to the
+  shape of one of these belongs there too.
 
 ## Where colours can be read
 
