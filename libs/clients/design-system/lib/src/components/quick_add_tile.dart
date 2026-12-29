@@ -78,10 +78,12 @@ class const QuickAddTile({
             ),
           if (editor case final editor?)
             Padding(
+              // A text button at the end lines up with the edge of the row's
+              // words: it has 12 of its own
               padding: const EdgeInsets.fromLTRB(
                 AppSpacing.md,
                 0,
-                AppSpacing.sm,
+                AppSpacing.xs,
                 AppSpacing.md,
               ),
               child: editor,

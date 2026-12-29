@@ -133,6 +133,10 @@ ThemeData buildAppTheme(Brightness brightness, BackgroundStyle background) {
     textButtonTheme: TextButtonThemeData(
       style: button.copyWith(
         foregroundColor: WidgetStatePropertyAll(colors.text),
+        // Nothing is drawn around these words, so they need less room
+        padding: const WidgetStatePropertyAll(
+          .symmetric(horizontal: AppSpacing.md),
+        ),
       ),
     ),
     iconButtonTheme: const IconButtonThemeData(

@@ -130,7 +130,8 @@ void main() {
     double top(Nutrient nutrient) =>
         tester.getTopLeft(find.text(nutrient.name)).dy;
 
-    await pumpComponent(tester, bars);
+    // A phone 360 wide
+    await pumpComponent(tester, bars, width: 360 - 2 * 20);
     expect(top(.fibre), top(.protein));
 
     await pumpComponent(tester, bars, width: 280);
