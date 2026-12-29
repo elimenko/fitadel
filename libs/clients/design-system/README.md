@@ -41,6 +41,7 @@ so don't style it. Our own components are only for what Material doesn't have.
 | text to type                            | Material's `TextField`                                                                               |
 | eaten and burned calories of a day      | `EnergyArcs` with `ArcsNumber`, `ArcsPrompt` or `ArcsField` in the middle, and `EnergyFigures` below |
 | nutrients of a day                      | `NutrientBars`                                                                                       |
+| nutrients in a food                     | `NutrientAmounts`, on a card                                                                         |
 | where the calories of a meal come from  | `EnergySplitBar`                                                                                     |
 | the days of a week                      | `WeekStrip`                                                                                          |
 | a meal                                  | `MealCard`, with a `ListTile` for each food                                                          |

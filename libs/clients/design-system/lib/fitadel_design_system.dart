@@ -12,6 +12,7 @@ export 'src/components/main_button.dart';
 export 'src/components/meal_card.dart';
 export 'src/components/number_field.dart';
 export 'src/components/nutrient.dart';
+export 'src/components/nutrient_amounts.dart';
 export 'src/components/nutrient_bars.dart';
 export 'src/components/page_header.dart';
 export 'src/components/quick_add_tile.dart';

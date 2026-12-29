@@ -12,18 +12,79 @@ final addFoodUseCases = WidgetbookComponent(
   ],
 );
 
-typedef _Food = ({String name, int amount, int energy, int step});
+/// A food with its usual amount, and what that amount contains
+class const _Food(
+  final String name,
+  final int amount, {
+  required final int energy,
+  required final double protein,
+  required final double carbs,
+  required final double fat,
 
-const List<_Food> _often = [
-  (name: 'Chicken breast, grilled', amount: 150, energy: 248, step: 10),
-  (name: 'Rice, cooked', amount: 200, energy: 260, step: 10),
-  (name: 'Buckwheat, cooked', amount: 180, energy: 198, step: 10),
-  (name: 'Olive oil', amount: 10, energy: 88, step: 1),
+  /// Often missing, for example on a packet
+  required final double? fibre,
+  final int step = 10,
+});
+
+const _often = [
+  _Food(
+    'Chicken breast, grilled',
+    150,
+    energy: 248,
+    protein: 46.5,
+    carbs: 0,
+    fat: 5.4,
+    fibre: 0,
+  ),
+  _Food(
+    'Rice, cooked',
+    200,
+    energy: 260,
+    protein: 5.4,
+    carbs: 56.4,
+    fat: 0.6,
+    fibre: 0.8,
+  ),
+  _Food(
+    'Buckwheat, cooked',
+    180,
+    energy: 198,
+    protein: 7.6,
+    carbs: 38.3,
+    fat: 2,
+    fibre: 4.9,
+  ),
+  _Food(
+    'Olive oil',
+    10,
+    energy: 88,
+    protein: 0,
+    carbs: 0,
+    fat: 10,
+    fibre: 0,
+    step: 1,
+  ),
 ];
 
-const List<_Food> _recent = [
-  (name: 'Lentil soup', amount: 300, energy: 174, step: 10),
-  (name: 'Rye bread', amount: 40, energy: 90, step: 10),
+const _recent = [
+  _Food(
+    'Lentil soup',
+    300,
+    energy: 174,
+    protein: 10.5,
+    carbs: 25.5,
+    fat: 3.3,
+    fibre: 6,
+  ),
+  _Food(
+    'Rye bread',
+    40,
+    energy: 90,
+    protein: 2.7,
+    carbs: 17,
+    fat: 0.7,
+    fibre: null,
+  ),
 ];
 
 /// The page that adds food to a meal, put together from the components. A plus
@@ -40,14 +101,16 @@ class _AddFoodExampleState extends State<AddFoodExample> {
   final Map<_Food, int?> _added = {_often.first: 150};
   _Food? _open = _often.first;
 
-  int _energy(_Food food, int grams) =>
-      (food.energy / food.amount * grams).round();
+  /// How much of something is in [grams] of the food, if [usual] is in its
+  /// usual amount
+  int _in(_Food food, int grams, num usual) =>
+      (usual / food.amount * grams).round();
 
   @override
   Widget build(BuildContext context) {
     final total = _added.entries.fold(
       0,
-      (sum, entry) => sum + _energy(entry.key, entry.value ?? 0),
+      (sum, entry) => sum + _in(entry.key, entry.value ?? 0, entry.key.energy),
     );
     final foods = _added.length == 1 ? '1 food' : '${_added.length} foods';
     return AppPage(
@@ -136,7 +199,7 @@ class _AddFoodExampleState extends State<AddFoodExample> {
     final isAdded = _added.containsKey(food);
     final isOpen = isAdded && food == _open;
     final grams = isAdded ? _added[food] ?? 0 : food.amount;
-    final energy = '${_energy(food, grams)} kcal';
+    final energy = '${_in(food, grams, food.energy)} kcal';
     return QuickAddTile(
       title: food.name,
       // While the row is open, the amount is in its field
@@ -150,9 +213,26 @@ class _AddFoodExampleState extends State<AddFoodExample> {
           ? 'Change the amount of ${food.name}'
           : 'Add ${food.name}, ${food.amount} g',
       onTap: () {},
+      nutrients: isOpen ? _nutrients(food, grams) : null,
       editor: isOpen ? _editor(food) : null,
     );
   }
+
+  NutrientAmounts _nutrients(_Food food, int grams) => NutrientAmounts([
+    for (final (nutrient, label, usual) in [
+      (Nutrient.protein, 'Protein', food.protein),
+      (Nutrient.carbs, 'Carbs', food.carbs),
+      (Nutrient.fat, 'Fat', food.fat),
+      (Nutrient.fibre, 'Fibre', food.fibre),
+    ])
+      NutrientAmount(
+        nutrient: nutrient,
+        label: label,
+        amount: usual == null ? null : '${_in(food, grams, usual)}',
+        unit: 'g',
+        unknownLabel: 'not known',
+      ),
+  ]);
 
   Widget _editor(_Food food) => Wrap(
     alignment: .spaceBetween,

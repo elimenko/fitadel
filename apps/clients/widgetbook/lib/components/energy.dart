@@ -1,6 +1,7 @@
 import 'package:fitadel_design_system/fitadel_design_system.dart';
 import 'package:fitadel_widgetbook/interactive.dart';
 import 'package:fitadel_widgetbook/state_sheet.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook/widgetbook.dart';
 
 const _split = EnergySplit(protein: 272, carbs: 500, fat: 225);
@@ -237,5 +238,37 @@ final nutrientUseCases = WidgetbookComponent(
         'EnergySplitBar': EnergySplitBar(_split),
       }),
     ),
+    WidgetbookUseCase(
+      name: 'Amounts in a food',
+      builder: (_) => StateSheet({
+        'All known': _amounts(
+          ['Protein', 'Carbs', 'Fat', 'Fibre'],
+          ['47', '0', '5', '0'],
+          'g',
+        ),
+        'Large amounts, one not known': _amounts(
+          ['Белки', 'Углеводы', 'Жиры', 'Клетчатка'],
+          ['104', '318', '120', null],
+          'г',
+        ),
+      }),
+    ),
   ],
 );
+
+Widget _amounts(List<String> labels, List<String?> amounts, String unit) =>
+    Card(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        child: NutrientAmounts([
+          for (final (index, nutrient) in Nutrient.values.indexed)
+            NutrientAmount(
+              nutrient: nutrient,
+              label: labels[index],
+              amount: amounts[index],
+              unit: unit,
+              unknownLabel: 'not known',
+            ),
+        ]),
+      ),
+    );

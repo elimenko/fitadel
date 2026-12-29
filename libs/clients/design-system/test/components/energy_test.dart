@@ -137,4 +137,39 @@ void main() {
     expect(top(.carbs), top(.protein));
     expect(top(.fat), greaterThan(top(.protein)));
   });
+
+  group('NutrientAmounts', () {
+    NutrientAmounts amounts({String? fibre}) => NutrientAmounts([
+      for (final (nutrient, label, amount) in [
+        (Nutrient.protein, 'Белки', '104'),
+        (Nutrient.carbs, 'Углеводы', '318'),
+        (Nutrient.fat, 'Жиры', '120'),
+        (Nutrient.fibre, 'Клетчатка', fibre),
+      ])
+        NutrientAmount(
+          nutrient: nutrient,
+          label: label,
+          amount: amount,
+          unit: 'г',
+          unknownLabel: 'неизвестно',
+        ),
+    ]);
+
+    testWidgets('say in words what is not known', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await pumpComponent(tester, amounts());
+
+      expect(find.text('–'), findsOne);
+      expect(find.semantics.byLabel('Клетчатка\nнеизвестно'), findsOne);
+      expect(find.semantics.byLabel('Белки\n104 г'), findsOne);
+      semantics.dispose();
+    });
+
+    testWidgets('take one row in a card on a phone 360 wide', (tester) async {
+      await pumpComponent(tester, amounts(fibre: '40'), width: 360 - 2 * 36);
+
+      double top(String label) => tester.getTopLeft(find.text(label)).dy;
+      expect(top('Клетчатка'), top('Белки'));
+    });
+  });
 }
