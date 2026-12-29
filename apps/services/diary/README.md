@@ -144,7 +144,7 @@ The entry isn't logged in any of these cases. Manual entries need no catalog.
 Logging a food entry, or copying one, publishes `FoodLogged` (food id and time, no
 user) to Kafka's `diary.food-logged` topic, for the catalog's counts
 ([ADR-0012](../../../docs/adr/0012-kafka-events-with-outbox.md),
-[contract](../../../libs/diary/events/README.md)). Manual entries and replayed
+[contract](../../../libs/services/diary-events/README.md)). Manual entries and replayed
 requests publish nothing.
 
 - **Outbox:** the event is written to `outbox_event` in the same transaction as the

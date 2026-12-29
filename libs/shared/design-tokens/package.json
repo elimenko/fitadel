@@ -1,10 +1,10 @@
 {
-  "name": "@fitadel/shared-design-tokens",
+  "name": "@fitadel/design-tokens",
   "version": "0.0.1",
   "private": true,
   "type": "module",
   "nx": {
-    "name": "shared-design-tokens",
+    "name": "design-tokens",
     "targets": {
       "tokens-generate": {
         "command": "node src/generate.ts",
@@ -22,7 +22,7 @@
           }
         ],
         "outputs": [
-          "{workspaceRoot}/libs/app/design-system/lib/src/generated"
+          "{workspaceRoot}/libs/clients/design-system/lib/src/generated"
         ]
       }
     },

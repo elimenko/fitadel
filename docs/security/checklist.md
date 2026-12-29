@@ -41,7 +41,7 @@ when the system gains something new (file uploads, a web app, payments).
 ## API behavior (ASVS V4)
 
 - Errors are RFC 9457 problem details with the right status code
-  (`libs/shared/http`). Every response, including errors, is in the OpenAPI document.
+  (`libs/services/http`). Every response, including errors, is in the OpenAPI document.
 - The work one request can cause is bounded: list sizes, batch sizes, page sizes.
 
 ## Errors and logging (ASVS V16)

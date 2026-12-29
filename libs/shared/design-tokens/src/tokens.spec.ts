@@ -1,5 +1,5 @@
 // Rules for the token files themselves. Contrast is tested on the generated colours, in
-// libs/app/design-system/test/contrast_test.dart.
+// libs/clients/design-system/test/contrast_test.dart.
 import { readFileSync } from 'node:fs';
 
 interface Token {

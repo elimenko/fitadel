@@ -33,12 +33,9 @@ import { type ServiceError, Metadata, status } from '@grpc/grpc-js';
 import { generateKeyPair } from 'jose';
 import { Client, Pool } from 'pg';
 import type { BarcodeLookupDto, Food, SearchResultDto } from './food/food.dto';
-import {
-  FakeIdentity,
-  routesOpenWithoutToken,
-} from '@fitadel/shared-auth/testing';
-import { configureHttp, type ProblemDetails } from '@fitadel/shared-http';
-import { recordTelemetry } from '@fitadel/shared-telemetry/testing';
+import { FakeIdentity, routesOpenWithoutToken } from '@fitadel/auth/testing';
+import { configureHttp, type ProblemDetails } from '@fitadel/http';
+import { recordTelemetry } from '@fitadel/telemetry/testing';
 import { SpanKind } from '@opentelemetry/api';
 import { importOffDump } from './import/off-import';
 import { WHEY_BARCODE, wheyProtein } from './off/off-api-product.fixture';
@@ -48,7 +45,7 @@ const telemetry = recordTelemetry();
 
 const workspaceRoot = join(__dirname, '../../../..');
 /** The gRPC contract's .proto files, as the build copies them */
-const PROTO_DIR = join(workspaceRoot, 'libs/catalog/grpc/proto');
+const PROTO_DIR = join(workspaceRoot, 'libs/services/catalog-grpc/proto');
 const projectRoot = join(__dirname, '..');
 
 /** The same pinned image as local development (compose.yaml is the single source). */

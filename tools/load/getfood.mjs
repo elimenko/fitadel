@@ -41,7 +41,10 @@ async function foodIds() {
   return [...ids];
 }
 
-const proto = join(import.meta.dirname, '../../libs/catalog/grpc/proto');
+const proto = join(
+  import.meta.dirname,
+  '../../libs/services/catalog-grpc/proto',
+);
 const { fitadel } = loadPackageDefinition(
   loadSync('fitadel/catalog/v1/food_service.proto', {
     includeDirs: [proto],

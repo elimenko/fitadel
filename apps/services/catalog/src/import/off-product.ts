@@ -1,4 +1,4 @@
-import { kcalFromMacros } from '@fitadel/shared-nutrition';
+import { kcalFromMacros } from '@fitadel/nutrition';
 import { toGtin14 } from '../food/barcode';
 
 /** The fields we read from an Open Food Facts product (JSONL dump or API). */

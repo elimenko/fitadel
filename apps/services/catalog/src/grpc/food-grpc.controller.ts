@@ -8,7 +8,7 @@ import {
   AccessTokenVerifier,
   InvalidAccessToken,
   type Viewer,
-} from '@fitadel/shared-auth';
+} from '@fitadel/auth';
 import { type Metadata, status } from '@grpc/grpc-js';
 import { Controller, Logger, UseInterceptors } from '@nestjs/common';
 import { RpcException } from '@nestjs/microservices';

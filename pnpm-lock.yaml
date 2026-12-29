@@ -484,24 +484,24 @@ importers:
       '@bufbuild/protobuf':
         specifier: 2.17.0
         version: 2.17.0
+      '@fitadel/auth':
+        specifier: workspace:*
+        version: link:../../../libs/services/auth
       '@fitadel/catalog-grpc':
         specifier: workspace:*
-        version: link:../../../libs/catalog/grpc
+        version: link:../../../libs/services/catalog-grpc
       '@fitadel/diary-events':
         specifier: workspace:*
-        version: link:../../../libs/diary/events
-      '@fitadel/shared-auth':
+        version: link:../../../libs/services/diary-events
+      '@fitadel/http':
         specifier: workspace:*
-        version: link:../../../libs/shared/auth
-      '@fitadel/shared-http':
+        version: link:../../../libs/services/http
+      '@fitadel/nutrition':
         specifier: workspace:*
-        version: link:../../../libs/shared/http
-      '@fitadel/shared-nutrition':
+        version: link:../../../libs/services/nutrition
+      '@fitadel/telemetry':
         specifier: workspace:*
-        version: link:../../../libs/shared/nutrition
-      '@fitadel/shared-telemetry':
-        specifier: workspace:*
-        version: link:../../../libs/shared/telemetry
+        version: link:../../../libs/services/telemetry
       '@grpc/grpc-js':
         specifier: 1.14.7
         version: 1.14.7
@@ -605,21 +605,21 @@ importers:
       '@bufbuild/protobuf':
         specifier: 2.17.0
         version: 2.17.0
+      '@fitadel/auth':
+        specifier: workspace:*
+        version: link:../../../libs/services/auth
       '@fitadel/catalog-grpc':
         specifier: workspace:*
-        version: link:../../../libs/catalog/grpc
+        version: link:../../../libs/services/catalog-grpc
       '@fitadel/diary-events':
         specifier: workspace:*
-        version: link:../../../libs/diary/events
-      '@fitadel/shared-auth':
+        version: link:../../../libs/services/diary-events
+      '@fitadel/http':
         specifier: workspace:*
-        version: link:../../../libs/shared/auth
-      '@fitadel/shared-http':
+        version: link:../../../libs/services/http
+      '@fitadel/telemetry':
         specifier: workspace:*
-        version: link:../../../libs/shared/http
-      '@fitadel/shared-telemetry':
-        specifier: workspace:*
-        version: link:../../../libs/shared/telemetry
+        version: link:../../../libs/services/telemetry
       '@grpc/grpc-js':
         specifier: 1.14.7
         version: 1.14.7
@@ -717,9 +717,9 @@ importers:
 
   apps/services/identity:
     dependencies:
-      '@fitadel/shared-telemetry':
+      '@fitadel/telemetry':
         specifier: workspace:*
-        version: link:../../../libs/shared/telemetry
+        version: link:../../../libs/services/telemetry
       '@nestjs/common':
         specifier: ^11.2.14
         version: 11.2.14(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0)
@@ -812,19 +812,19 @@ importers:
         specifier: ^11.2.14
         version: 11.2.14(@nestjs/common@11.2.14(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/core@11.2.14)(@nestjs/microservices@11.2.14)(@nestjs/platform-express@11.2.14)
 
-  libs/catalog/grpc: {}
+  libs/services/auth: {}
 
-  libs/diary/events: {}
+  libs/services/catalog-grpc: {}
 
-  libs/shared/auth: {}
+  libs/services/diary-events: {}
+
+  libs/services/http: {}
+
+  libs/services/nutrition: {}
+
+  libs/services/telemetry: {}
 
   libs/shared/design-tokens: {}
-
-  libs/shared/http: {}
-
-  libs/shared/nutrition: {}
-
-  libs/shared/telemetry: {}
 
   tools/fitadel-dev:
     dependencies:

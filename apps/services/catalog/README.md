@@ -77,7 +77,7 @@ The rules:
 
 **Users** are identity's accounts. Requests carry an access token,
 `Authorization: Bearer <token>`, verified here with identity's published keys
-([@fitadel/shared-auth](../../../libs/shared/auth),
+([@fitadel/auth](../../../libs/services/auth),
 [authentication.md](../../../docs/architecture/authentication.md)). Reading (search,
 barcode, a food by id) works without one; adding, changing and retiring foods need one.
 Endpoints only see a `Viewer { id, roles }`.
@@ -111,7 +111,7 @@ very common words (`protein`) take up to about 200 ms, since every match is scor
 Other services read foods over gRPC on `GRPC_PORT` (default 50051), from the same
 process as the REST API ([ADR-0011](../../../docs/adr/0011-grpc-between-services.md)).
 The gateway never routes this port. The contract is in
-[libs/catalog/grpc](../../../libs/catalog/grpc).
+[libs/services/catalog-grpc](../../../libs/services/catalog-grpc).
 
 `FoodService.GetFood` follows the REST API's rules: the caller forwards the user's
 access token in the `authorization` metadata, and without one only public foods are
@@ -134,7 +134,7 @@ and alerts are in [tools/observability](../../../tools/observability/README.md#s
 The catalog counts how often each food is logged in Fitadel, from the diary's
 `FoodLogged` events in Kafka
 ([ADR-0012](../../../docs/adr/0012-kafka-events-with-outbox.md),
-[contract](../../../libs/diary/events/README.md)), in `food_log_count`. The count ranks
+[contract](../../../libs/services/diary-events/README.md)), in `food_log_count`. The count ranks
 barcode matches; `popularity` stays what Open Food Facts reports.
 
 - **Consumer group `catalog`:** a new group starts at the topic's beginning; after

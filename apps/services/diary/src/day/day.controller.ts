@@ -15,7 +15,7 @@ import {
 import { ApiBearerAuth, ApiNoContentResponse, ApiTags } from '@nestjs/swagger';
 import type { Response } from 'express';
 import { ZodResponse } from 'nestjs-zod';
-import { ApiProblem, preferredLanguages } from '@fitadel/shared-http';
+import { ApiProblem, preferredLanguages } from '@fitadel/http';
 import type { OnBehalfOf } from '../catalog/catalog-foods';
 import { SignedInViewer, type Viewer } from '../auth/viewer';
 import {

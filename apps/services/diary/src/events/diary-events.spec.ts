@@ -1,4 +1,4 @@
-import { recordTelemetry } from '@fitadel/shared-telemetry/testing';
+import { recordTelemetry } from '@fitadel/telemetry/testing';
 import { context, SpanKind, trace } from '@opentelemetry/api';
 import type { Db } from '../prisma/prisma.service';
 import { OutboxEvents } from './diary-events';

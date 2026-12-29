@@ -114,8 +114,9 @@ apps/
   clients/    the app (Flutter) and the playground with its components
   services/   backend services
 libs/
-  app/        Dart packages of the app: design system, lint rules
-  <domain>/   libraries grouped by domain (catalog, diary), plus shared/
+  clients/    Dart packages of the app: design system, lint rules
+  services/   what services share: contracts, token checks, HTTP conventions, telemetry
+  shared/     what both sides use: the design tokens
 openspec/
   specs/      the system's behavior, one spec per capability
   changes/    proposed and in-progress changes; archive/ keeps finished ones

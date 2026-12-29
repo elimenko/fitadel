@@ -5,8 +5,8 @@ import {
   AccessTokenGuard,
   AccessTokenVerifier,
   remoteKeys,
-} from '@fitadel/shared-auth';
-import { ProblemDetailsFilter } from '@fitadel/shared-http';
+} from '@fitadel/auth';
+import { ProblemDetailsFilter } from '@fitadel/http';
 import { ConfigService } from '@nestjs/config';
 import type { Env } from '../config/env';
 import { DayModule } from '../day/day.module';

@@ -1,5 +1,5 @@
 // Writes the design tokens as Dart for the app (ADR-0017). Run it through Nx:
-// `pnpm nx tokens-generate shared-design-tokens`. Node.js runs TypeScript as it is, by
+// `pnpm nx tokens-generate design-tokens`. Node.js runs TypeScript as it is, by
 // leaving the types out, so there is nothing to build.
 import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
@@ -221,12 +221,14 @@ ${repeat(textStyles.keys(), (role) => `'${role}': ${role},`)}
   ),
 ];
 
-const file = pathTo('../../../app/design-system/lib/src/generated/tokens.dart');
+const file = pathTo(
+  '../../../clients/design-system/lib/src/generated/tokens.dart',
+);
 await mkdir(dirname(file), { recursive: true });
 await writeFile(
   file,
   `// GENERATED from libs/shared/design-tokens: change the JSON files there and run
-// \`pnpm nx tokens-generate shared-design-tokens\`.
+// \`pnpm nx tokens-generate design-tokens\`.
 // dart format off
 // ignore_for_file: type=lint
 

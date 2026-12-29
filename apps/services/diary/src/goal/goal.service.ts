@@ -1,5 +1,5 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
-import { ProblemException } from '@fitadel/shared-http';
+import { ProblemException } from '@fitadel/http';
 import type { Goal as GoalRow } from '../generated/prisma/client';
 import { fromDbDate, toDbDate } from '../calendar-date';
 import { PrismaService } from '../prisma/prisma.service';

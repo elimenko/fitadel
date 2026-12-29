@@ -4,7 +4,7 @@
   "files": [],
   "references": [
     {
-      "path": "./libs/shared/nutrition"
+      "path": "./libs/services/nutrition"
     },
     {
       "path": "./apps/services/catalog"
@@ -16,22 +16,22 @@
       "path": "./tools/fitadel-dev"
     },
     {
-      "path": "./libs/shared/auth"
+      "path": "./libs/services/auth"
     },
     {
       "path": "./apps/services/diary"
     },
     {
-      "path": "./libs/shared/telemetry"
+      "path": "./libs/services/telemetry"
     },
     {
-      "path": "./libs/shared/http"
+      "path": "./libs/services/http"
     },
     {
-      "path": "./libs/catalog/grpc"
+      "path": "./libs/services/catalog-grpc"
     },
     {
-      "path": "./libs/diary/events"
+      "path": "./libs/services/diary-events"
     },
     {
       "path": "./libs/shared/design-tokens"

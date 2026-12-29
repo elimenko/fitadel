@@ -1,5 +1,5 @@
 // Must be the first import: it instruments modules as they load
-import { shutdownTelemetry } from '@fitadel/shared-telemetry';
+import { shutdownTelemetry } from '@fitadel/telemetry';
 
 import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
@@ -12,7 +12,7 @@ import {
   configureHttp,
   createOpenApiDocument,
   serveApiDocs,
-} from '@fitadel/shared-http';
+} from '@fitadel/http';
 
 const apiInfo: ApiInfo = {
   title: 'Fitadel diary API',
