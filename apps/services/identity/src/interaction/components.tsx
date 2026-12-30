@@ -1,5 +1,7 @@
 import type { ComponentProps, ReactNode } from 'react';
 import { PASSWORD_MIN_LENGTH } from '../account/password-policy';
+import { BAR_COLORS } from '../generated/design-tokens';
+import { ASSETS_PATH } from './assets';
 import { Logo } from './logo';
 import { STYLES } from './styles';
 
@@ -22,7 +24,20 @@ export function Layout({
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        {(['light', 'dark'] as const).map((scheme) => (
+          <meta
+            key={scheme}
+            name="theme-color"
+            media={`(prefers-color-scheme: ${scheme})`}
+            content={BAR_COLORS[scheme]}
+          />
+        ))}
         <title>{`${title} · Fitadel`}</title>
+        <link
+          rel="icon"
+          type="image/svg+xml"
+          href={`${ASSETS_PATH}/icon.svg`}
+        />
         {/* Our own constant, allowed by its hash in the Content Security Policy */}
         <style dangerouslySetInnerHTML={{ __html: STYLES }} />
       </head>

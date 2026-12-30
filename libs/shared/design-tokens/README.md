@@ -11,7 +11,11 @@ files are generated from it and committed:
   identity, for the sign-in pages: CSS variables such as `--color-text-soft` for the role
   `textSoft`. They have the dark and the light theme and the sky at midday;
 - [logo.ts](../../../apps/services/identity/src/generated/logo.ts) in identity: the logo on the
-  sign-in pages.
+  sign-in pages;
+- [Android resources](../../../apps/clients/app/android/app/src/generated/res) in the app: its
+  icon, and the logo and colours of the start screen;
+- `icon.svg` in the [web version](../../../apps/clients/app/web/icon.svg) and in
+  [identity](../../../apps/services/identity/src/assets/icon.svg): the icon in a browser's tab.
 
 | File in `tokens/`                 | Holds                                                                   |
 | --------------------------------- | ----------------------------------------------------------------------- |
@@ -45,5 +49,10 @@ program that opens the file knows no roles and shows no colours.
 1. Change the file and run `pnpm nx tokens-generate design-tokens`. It stops when the logo has
    something it can't draw everywhere, such as a filled shape. Teach
    [logo.ts](src/logo.ts) and [generate.ts](src/generate.ts) to draw it then.
-2. Run `pnpm nx test design-tokens`.
-3. Look at the sign-in pages in a browser, in both themes.
+2. Run `pnpm nx test design-tokens`. It says when a line can hardly be seen on the background
+   of Android's icon.
+3. Look at the sign-in pages and their tab in a browser, and at the app's icon and start screen
+   on a phone, in both themes.
+
+The background of Android's icon is one of the skies: `ICON_SKY` in [icon.ts](src/icon.ts) says
+which one.

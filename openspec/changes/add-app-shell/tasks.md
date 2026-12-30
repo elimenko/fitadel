@@ -17,7 +17,7 @@
 
 ## 2. Icon, start screen and tab icons
 
-- [ ] 2.1 Generate Android's vectors and colours (design.md, decision 5) into
+- [x] 2.1 Generate Android's vectors and colours (design.md, decision 5) into
       `apps/clients/app/android/app/src/generated/res`, use them in the manifest, the styles
       and Gradle, set `minSdk` to 26, and delete Flutter's pictures. Verify:
       `pnpm nx build-android app` passes, and `aapt2 dump badging` on the APK shows our icon
@@ -26,7 +26,7 @@
       `theme-color` of the sign-in pages, and delete Flutter's web pictures. Verify:
       identity's page test finds the file behind the link; in Chrome and Safari both tabs show
       the logo, in the light and in the dark theme.
-- [ ] 2.3 Test the contrast of the logo on the icon's background: at least 3:1 along the whole
+- [x] 2.3 Test the contrast of the logo on the icon's background: at least 3:1 along the whole
       outer arc. Verify: `pnpm nx test design-tokens` passes, and the test fails for the midday
       sky with its middle colour halfway down (2.85:1).
 - [ ] 2.4 Look at the icon on a phone: among other apps, in the colours of the wallpaper, and

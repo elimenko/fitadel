@@ -1,0 +1,7 @@
+<!-- GENERATED from libs/shared/design-tokens: change the files there and run
+     `pnpm nx tokens-generate design-tokens`. -->
+<resources>
+    <color name="background">#07101A</color>
+    <color name="burned">#FF5A3C</color>
+    <color name="accent">#FFD596</color>
+</resources>

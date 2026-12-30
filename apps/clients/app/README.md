@@ -1,8 +1,9 @@
 # app
 
-The Fitadel app for Android and the web, built with Flutter
+The Fitadel app for Android (8 and later) and the web, built with Flutter
 ([ADR-0015](../../../docs/adr/0015-flutter-for-android-and-web.md)). Its look comes from
-[design-system](../../../libs/clients/design-system/README.md).
+[design-system](../../../libs/clients/design-system/README.md), and its icon from
+[design-tokens](../../../libs/shared/design-tokens/README.md#changing-the-logo).
 
 ```bash
 cd apps/clients/app

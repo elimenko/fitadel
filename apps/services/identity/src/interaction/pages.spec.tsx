@@ -42,10 +42,13 @@ describe('every page', () => {
 
   it.each(pages)('%s loads only files that are there', (_, html) => {
     const urls = [
-      ...html.matchAll(/url\(([^)]+)\)|\s(?:src|srcset)="([^"]+)"/gi),
-    ].map(([, inStyles, inMarkup]) => inStyles ?? inMarkup);
+      ...html.matchAll(
+        /url\(([^)]+)\)|\s(?:src|srcset)="([^"]+)"|<link [^>]*href="([^"]+)"/gi,
+      ),
+    ].map(([, inStyles, inMarkup, inLink]) => inStyles ?? inMarkup ?? inLink);
 
     expect(urls).toContain(`${ASSETS_PATH}/manrope.woff2`);
+    expect(urls).toContain(`${ASSETS_PATH}/icon.svg`);
     for (const url of urls) {
       expect(url).toMatch(new RegExp(`^${ASSETS_PATH}/[^/]+$`));
       const file = url.slice(ASSETS_PATH.length);

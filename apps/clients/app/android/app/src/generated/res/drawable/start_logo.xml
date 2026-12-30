@@ -1,0 +1,24 @@
+<!-- GENERATED from libs/shared/design-tokens: change the files there and run
+     `pnpm nx tokens-generate design-tokens`. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+  <group
+      android:scaleX="1.505"
+      android:scaleY="1.505"
+      android:translateX="26.91"
+      android:translateY="38.95">
+    <path
+        android:pathData="M3.4 17a14.6 14.6 0 0 1 29.2 0"
+        android:strokeColor="@color/burned"
+        android:strokeWidth="5"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M10.8 17a7.2 7.2 0 0 1 9.7-6.8"
+        android:strokeColor="@color/accent"
+        android:strokeWidth="5"
+        android:strokeLineCap="round" />
+  </group>
+</vector>

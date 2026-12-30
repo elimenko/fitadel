@@ -25,6 +25,9 @@
         ],
         "outputs": [
           "{workspaceRoot}/libs/clients/design-system/lib/src/generated",
+          "{workspaceRoot}/apps/clients/app/android/app/src/generated",
+          "{workspaceRoot}/apps/clients/app/web/icon.svg",
+          "{workspaceRoot}/apps/services/identity/src/assets/icon.svg",
           "{workspaceRoot}/apps/services/identity/src/generated/design-tokens.ts",
           "{workspaceRoot}/apps/services/identity/src/generated/logo.ts"
         ]

@@ -1,0 +1,21 @@
+<!-- GENERATED from libs/shared/design-tokens: change the files there and run
+     `pnpm nx tokens-generate design-tokens`. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+  <path android:pathData="M0 0h108v108H0z">
+    <aapt:attr name="android:fillColor" xmlns:aapt="http://schemas.android.com/aapt">
+      <gradient
+          android:startX="0"
+          android:startY="18"
+          android:endX="0"
+          android:endY="90">
+        <item android:offset="0" android:color="#20204C" />
+        <item android:offset="0.5" android:color="#5B275F" />
+        <item android:offset="1" android:color="#7E302D" />
+      </gradient>
+    </aapt:attr>
+  </path>
+</vector>
