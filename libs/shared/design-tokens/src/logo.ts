@@ -31,15 +31,44 @@ function read(tag: string, written: string, expected: string[]) {
     attributes.get(name) ?? stop(`has no "${name}" on its <${tag}>`);
 }
 
+/** How many numbers follow each command of a path, or a multiple of it */
+const COMMANDS: Record<string, number> = {
+  M: 2,
+  L: 2,
+  H: 1,
+  V: 1,
+  C: 6,
+  S: 4,
+  Q: 4,
+  T: 2,
+  A: 7,
+  Z: 0,
+};
+
 /**
- * Browsers understand an arc whose two flags have no space after them, as tools that shrink
- * SVG files write it. Android would draw something else, or nothing.
+ * Browsers draw a path up to its first mistake, and understand an arc whose two flags have no
+ * space after them, as tools that shrink SVG files write it. Android draws neither.
  */
-function checkArcs(d: string) {
-  for (const [arc, written] of d.matchAll(/a([^a-z]*)/gi)) {
+function checkPath(d: string) {
+  if (!/^\s*m[a-z\d\s.,-]+$/i.test(d)) stop(`has a path that is none: "${d}"`);
+
+  for (const [part, command, written] of d.matchAll(/([a-z])([^a-z]*)/gi)) {
+    const count = COMMANDS[command.toUpperCase()];
+    if (count === undefined) stop(`has an unknown "${command}" in a path`);
+
     const numbers = written.match(/-?(\d+\.?\d*|\.\d+)/g) ?? [];
-    if (numbers.length % 7)
-      stop(`has an arc without spaces around its flags: ${arc}`);
+    const isComplete = count
+      ? numbers.length > 0 && numbers.length % count === 0
+      : numbers.length === 0;
+    if (!isComplete)
+      stop(`has too many or too few numbers in "${part.trim()}"`);
+    if (
+      command.toUpperCase() === 'A' &&
+      numbers.some(
+        (flag, index) => [3, 4].includes(index % 7) && !/^[01]$/.test(flag),
+      )
+    )
+      stop(`has flags that are not 0 or 1 in "${part.trim()}"`);
   }
 }
 
@@ -62,10 +91,10 @@ export function readLogo(svg: string, roles: Iterable<string>): Logo {
   if (attribute('fill') !== 'none' || attribute('stroke-linecap') !== 'round')
     stop('has something else than lines with round ends');
   const [x, y, width, height] = attribute('viewBox').split(' ').map(Number);
-  if (x !== 0 || y !== 0 || !width || !height)
+  if (x !== 0 || y !== 0 || !(width > 0) || !(height > 0))
     stop('has a "viewBox" that is not "0 0 width height"');
   const lineWidth = Number(attribute('stroke-width'));
-  if (!lineWidth) stop('has a "stroke-width" that is not a number');
+  if (!(lineWidth > 0)) stop('has a "stroke-width" that is not a size');
 
   const known = new Set(roles);
   const lines: Logo['lines'] = [];
@@ -76,7 +105,7 @@ export function readLogo(svg: string, roles: Iterable<string>): Logo {
       .replace(/-([a-z])/g, (_, letter: string) => letter.toUpperCase());
     if (!role || !known.has(role))
       stop(`has a colour that is not a role: ${attribute('stroke')}`);
-    checkArcs(attribute('d'));
+    checkPath(attribute('d'));
     lines.push({ role, d: attribute('d') });
     return '';
   });

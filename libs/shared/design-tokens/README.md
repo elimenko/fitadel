@@ -44,13 +44,14 @@ contrast is tested.
 
 [logo.svg](logo/logo.svg) is its only drawing. It consists of `<path>` lines with round ends and
 one width, each in the colour of a role: `stroke="var(--color-burned)"`. A browser or a drawing
-program that opens the file knows no roles and shows no colours.
+program that opens the file knows no roles and shows no colours. Keep the lines inside the
+`viewBox`: a browser cuts off what is outside, Android doesn't.
 
 1. Change the file and run `pnpm nx tokens-generate design-tokens`. It stops when the logo has
-   something it can't draw everywhere, such as a filled shape. Teach
+   something it can't draw everywhere, such as a filled shape or a see-through colour. Teach
    [logo.ts](src/logo.ts) and [generate.ts](src/generate.ts) to draw it then.
 2. Run `pnpm nx test design-tokens`. It says when a line can hardly be seen on the background
-   of Android's icon.
+   of Android's icon, or when some phones would cut it off.
 3. Look at the sign-in pages and their tab in a browser, and at the app's icon and start screen
    on a phone, in both themes.
 
