@@ -1,0 +1,10 @@
+<!-- GENERATED from libs/shared/design-tokens: change the files there and run
+     `pnpm nx tokens-generate design-tokens`. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -8 36 36" fill="none" stroke-width="5" stroke-linecap="round">
+  <style>
+    .line-1 { stroke: #D93A1F } .line-2 { stroke: #FFC45C }
+    @media (prefers-color-scheme: dark) { .line-1 { stroke: #FF5A3C } .line-2 { stroke: #FFD596 } }
+  </style>
+  <path class="line-1" d="M3.4 17a14.6 14.6 0 0 1 29.2 0" />
+  <path class="line-2" d="M10.8 17a7.2 7.2 0 0 1 9.7-6.8" />
+</svg>

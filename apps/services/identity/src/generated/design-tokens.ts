@@ -113,3 +113,9 @@ export const DESIGN_TOKENS = `
 }
 }
 `;
+
+/** The colour of the browser's bar in each theme: that of the sky right below it */
+export const BAR_COLORS = {
+  light: '#A6DAF1',
+  dark: '#09597D',
+};

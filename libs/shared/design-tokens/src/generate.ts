@@ -5,6 +5,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import StyleDictionary from 'style-dictionary';
+import { androidLogo, androidSky, tabIcon } from './icon.ts';
 import { readLogo } from './logo.ts';
 
 type Color = { components: number[]; alpha?: number };
@@ -80,16 +81,27 @@ function valueOf(tokens: Tokens, name: string): Token['value'] {
   return token.value;
 }
 
+/** A colour as #RRGGBB */
+function toHex(tokens: Tokens, name: string): string {
+  const value = valueOf(tokens, name);
+  if (typeof value !== 'object' || !('components' in value))
+    throw new Error(`"${name}" is not a colour`);
+  const bytes = value.components.map((part) => Math.round(part * 255));
+  return `#${Buffer.from(bytes).toString('hex').toUpperCase()}`;
+}
+
 /** Writes a file that says where it comes from; the path starts at the repository root */
 async function writeGenerated(relative: string, content: string) {
   const file = pathTo(`../../../../${relative}`);
+  const origin = [
+    'GENERATED from libs/shared/design-tokens: change the files there and run',
+    '`pnpm nx tokens-generate design-tokens`.',
+  ];
+  const comment = /\.(xml|svg)$/.test(file)
+    ? `<!-- ${origin.join('\n     ')} -->`
+    : `// ${origin.join('\n// ')}`;
   await mkdir(dirname(file), { recursive: true });
-  await writeFile(
-    file,
-    `// GENERATED from libs/shared/design-tokens: change the files there and run
-// \`pnpm nx tokens-generate design-tokens\`.
-${content}`,
-  );
+  await writeFile(file, `${comment}\n${content}`);
 }
 
 // Dart
@@ -321,10 +333,58 @@ ${variables('sky', cssSky('dark'))}
 }
 }
 \`;
+
+/** The colour of the browser's bar in each theme: that of the sky right below it */
+export const BAR_COLORS = {
+  light: '${toHex(sky, 'light.midday.top')}',
+  dark: '${toHex(sky, 'dark.midday.top')}',
+};
 `,
 );
 
 // The logo
+
+const inDark = (role: string) => toHex(dark, role);
+const inLight = (role: string) => toHex(themes.light, role);
+
+const resources = 'apps/clients/app/android/app/src/generated/res';
+const resourceName = (role: string) =>
+  role.replace(/[A-Z]/g, '_$&').toLowerCase();
+
+// Android's icon is the same in both themes
+await writeGenerated(
+  `${resources}/drawable/ic_launcher_foreground.xml`,
+  androidLogo(logo, inDark),
+);
+await writeGenerated(
+  `${resources}/drawable/ic_launcher_background.xml`,
+  androidSky((name) => toHex(sky, name)),
+);
+
+// The start screen has the phone's theme: Android picks one of the files with colours
+await writeGenerated(
+  `${resources}/drawable/start_logo.xml`,
+  androidLogo(logo, (role) => `@color/${resourceName(role)}`),
+);
+for (const [folder, colorOf] of [
+  ['values', inLight],
+  ['values-night', inDark],
+] as const) {
+  const roles = new Set(['background', ...logo.lines.map(({ role }) => role)]);
+  await writeGenerated(
+    `${resources}/${folder}/colors.xml`,
+    `<resources>
+${repeat(roles, (role) => `<color name="${resourceName(role)}">${colorOf(role)}</color>`)}
+</resources>
+`,
+  );
+}
+
+for (const file of [
+  'apps/clients/app/web/icon.svg',
+  'apps/services/identity/src/assets/icon.svg',
+])
+  await writeGenerated(file, tabIcon(logo, inLight, inDark));
 
 const logoOnPages = {
   viewBox: `0 0 ${logo.width} ${logo.height}`,
