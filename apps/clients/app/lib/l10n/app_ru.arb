@@ -1,0 +1,20 @@
+{
+  "@@locale": "ru",
+  "diary": "Дневник",
+  "diaryComesLater": "Здесь будут ваши приёмы пищи и калории.",
+  "goals": "Цели",
+  "goalsComeLater": "Здесь будут ваши цели.",
+  "settings": "Настройки",
+  "addFood": "Добавить еду",
+  "addFoodComesLater": "Здесь будут поиск и сканирование продуктов.",
+  "close": "Закрыть",
+  "theme": "Тема",
+  "auto": "Авто",
+  "autoHint": "«Авто»: как в телефоне.",
+  "dark": "Тёмная",
+  "light": "Светлая",
+  "background": "Фон",
+  "backgroundSky": "Небо",
+  "backgroundPlain": "Однотонный",
+  "language": "Язык"
+}

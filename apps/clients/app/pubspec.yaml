@@ -12,6 +12,8 @@ dependencies:
   flutter:
     sdk: flutter
   flutter_riverpod: 3.5.0
+  # The version that Flutter's own translations need
+  intl: any
   material_ui: 1.14.0
 
 dev_dependencies:
@@ -19,4 +21,6 @@ dev_dependencies:
     sdk: flutter
 
 flutter:
+  # Writes the words of lib/l10n as Dart, see l10n.yaml
+  generate: true
   uses-material-design: true

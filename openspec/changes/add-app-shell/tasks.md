@@ -43,10 +43,10 @@
 
 ## 4. English and Russian
 
-- [ ] 4.1 Set up gen-l10n in the app: `l10n.yaml`, `app_en.arb` and `app_ru.arb` with the
+- [x] 4.1 Set up gen-l10n in the app: `l10n.yaml`, `app_en.arb` and `app_ru.arb` with the
       words of prototype.md, and the generated files. Verify: `pnpm nx run-many -t lint test -p app`
       passes.
-- [ ] 4.2 Test that no language lacks a word, and let CI's Flutter job fail when the generated
+- [x] 4.2 Test that no language lacks a word, and let CI's Flutter job fail when the generated
       files are outdated. Verify: without one Russian word the test fails; with a changed word
       and the old generated files, the CI step fails; both put back.
 
