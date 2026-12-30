@@ -14,6 +14,17 @@ final pageUseCases = WidgetbookComponent(
         child: _OnPhone(child: DiaryExample(usualDay)),
       ),
     ),
+    WidgetbookUseCase(
+      name: 'With a footer',
+      builder: (_) => AppPage(
+        daytime: .midday,
+        header: const PageHeader('Goals'),
+        footer: MainButton(onPressed: () {}, child: const Text('Set a goal')),
+        children: const [
+          Text('There is no goal yet.', style: AppTextStyles.body),
+        ],
+      ),
+    ),
   ],
 );
 

@@ -141,8 +141,8 @@ const each = (tokens: Tokens, write: (name: string, token: Token) => string) =>
     })
     .join('\n');
 
-/** The same line for every name */
-const repeat = (names: Iterable<string>, write: (name: string) => string) =>
+/** The same line for every name, or for anything else */
+const repeat = <T>(names: Iterable<T>, write: (name: T) => string) =>
   [...names].map((name) => `    ${write(name)}`).join('\n');
 
 function colors(): string {
@@ -387,6 +387,28 @@ for (const file of [
   'apps/services/identity/src/assets/icon.svg',
 ])
   await writeGenerated(file, tabIcon(logo, inLight, inDark));
+
+await writeGenerated(
+  'libs/clients/design-system/lib/src/generated/logo.dart',
+  `// dart format off
+// ignore_for_file: type=lint
+
+import 'dart:ui';
+
+import 'package:fitadel_design_system/src/generated/tokens.dart';
+
+/// Fitadel's logo: lines with round ends
+abstract final class Logo {
+  static const size = Size(${toDart(logo.width)}, ${toDart(logo.height)});
+  static const lineWidth = ${toDart(logo.lineWidth)};
+
+  /// The lines from back to front, each as the \`d\` of an SVG path
+  static List<(Color, String)> lines(AppColors colors) => [
+${repeat(logo.lines, ({ role, d }) => `(colors.${role}, '${d}'),`)}
+  ];
+}
+`,
+);
 
 const logoOnPages = {
   viewBox: `0 0 ${logo.width} ${logo.height}`,

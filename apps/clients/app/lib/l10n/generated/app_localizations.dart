@@ -196,6 +196,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Language'**
   String get language;
+
+  /// No description provided for @whatItIsFor.
+  ///
+  /// In en, this message translates to:
+  /// **'What you eat and what you burn, day by day.'**
+  String get whatItIsFor;
+
+  /// No description provided for @signIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get signIn;
+
+  /// No description provided for @signingIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Signing in…'**
+  String get signingIn;
+
+  /// No description provided for @newHere.
+  ///
+  /// In en, this message translates to:
+  /// **'New here? You can create an account on the next page.'**
+  String get newHere;
+
+  /// No description provided for @signedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'You’ve been signed out. Sign in again to continue.'**
+  String get signedOut;
+
+  /// No description provided for @noConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Can’t reach Fitadel. Check your connection and try again.'**
+  String get noConnection;
+
+  /// No description provided for @signInFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The sign-in didn’t work. Try again.'**
+  String get signInFailed;
+
+  /// No description provided for @signInComesLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Signing in from the browser comes later. For now, use the Android app.'**
+  String get signInComesLater;
 }
 
 class _AppLocalizationsDelegate

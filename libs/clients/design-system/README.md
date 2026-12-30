@@ -27,12 +27,15 @@ so don't style it. Our own components are only for what Material doesn't have.
 | --------------------------------------- | ---------------------------------------------------------------------------------------------------- |
 | a page                                  | `AppPage` with a `PageHeader`                                                                        |
 | what stays at the bottom of a page      | `AppNavigationBar` on a main page, else `BottomBar`                                                  |
+| the button of a page with little on it  | the `footer` of `AppPage`, at the lower end where a thumb reaches it                                 |
 | the one main action of a page           | `MainButton`                                                                                         |
 | the main action of a small area         | Material's `FilledButton`                                                                            |
 | any other action                        | Material's `FilledButton.tonal`, or `TextButton` when people rarely need it                          |
 | one of several suggestions              | Material's `OutlinedButton`                                                                          |
 | an action with an icon only             | Material's `IconButton`, always with a `tooltip`                                                     |
 | an icon                                 | `AppIcon`                                                                                            |
+| the logo                                | `AppLogo`, next to the name                                                                          |
+| a message that something went wrong     | Material's `Card` with a `ListTile`: `AppIcons.problem` in the colour `error`, the text in `body`    |
 | things that belong together             | Material's `Card`, with `ListTile`s and a `Divider` between them                                     |
 | the name of a part of a page            | `SectionTitle`                                                                                       |
 | a choice of one from two to four        | `Segments`                                                                                           |
@@ -75,6 +78,7 @@ places it's allowed in:
 | `carbs`                          | with its amount in words, or only to decorate: in the light theme, no yellow is both clear and unlike fibre |
 | `outline`, `track`               | decoration only: too faint to carry meaning                                                                 |
 | `error`                          | an icon or a border, never words: the message next to it is in `text`                                       |
+| the logo                         | from 160 to 320 px down, on a dimmed page                                                                   |
 
 So the sky scrolls with the content, which `AppPage` takes care of, and a page with cards
 near its top is `dimmed`. While a page is scrolled, `AppPage` also lays the `background` colour

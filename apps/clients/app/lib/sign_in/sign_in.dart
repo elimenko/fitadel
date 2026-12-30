@@ -1,3 +1,24 @@
+/// Where a person is with signing in. It decides which pages they see, see
+/// `router.dart`.
+sealed class const SignInState();
+
+/// Nobody is signed in
+class const SignedOut([
+  /// Why, unless they never were or signed out themselves
+  final SignInProblem? problem,
+]) extends SignInState;
+
+/// The browser is open, or the app waits for the server
+class const SigningIn() extends SignInState;
+
+class const SignedIn(
+  /// The email address of the account
+  final String email,
+) extends SignInState;
+
+/// The web version, where nobody can sign in yet
+class const SignInComesLater() extends SignInState;
+
 /// Why a sign-in didn't work, or no longer does
 enum SignInProblem {
   /// The person closed the browser or pressed "Cancel" there

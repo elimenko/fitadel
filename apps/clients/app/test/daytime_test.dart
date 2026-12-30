@@ -75,17 +75,10 @@ void main() {
       await openApp(tester);
       expect(sky(tester), Daytime.morning);
 
-      tester.binding
-        ..handleAppLifecycleStateChanged(.inactive)
-        ..handleAppLifecycleStateChanged(.hidden)
-        ..handleAppLifecycleStateChanged(.paused);
+      leaveApp(tester);
       // No timer runs while the phone sleeps, so only the clock moves here
       time = DateTime(2026, 1, 15, 23);
-      tester.binding
-        ..handleAppLifecycleStateChanged(.hidden)
-        ..handleAppLifecycleStateChanged(.inactive)
-        ..handleAppLifecycleStateChanged(.resumed);
-      await tester.pump();
+      await returnToApp(tester);
 
       expect(sky(tester), Daytime.night);
     });

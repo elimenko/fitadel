@@ -52,17 +52,17 @@
 
 ## 4. Welcome page
 
-- [ ] 4.1 Add `AppLogo`, drawn from the generated logo, the icon of a message and the lower part
+- [x] 4.1 Add `AppLogo`, drawn from the generated logo, the icon of a message and the lower part
       of `AppPage` to the design system, with use cases in the playground. Verify:
       `pnpm nx test design-system` passes, with the logo in the contrast test for a dimmed
       page; the approved pictures look like prototype.md.
-- [ ] 4.2 Add the welcome page with its view model, and lead everyone who isn't signed in there.
+- [x] 4.2 Add the welcome page with its view model, and lead everyone who isn't signed in there.
       Verify: `pnpm nx test app` passes with one test for each scenario of "Only for people who
       are signed in", "Signing in" (with a fake browser), "Leaving the sign-in", "A sign-in
       that doesn't work", "Staying signed in", "A sign-in that ended elsewhere" and "The
       sign-in stays on the phone", and a message is announced to screen readers. Mutation: a
       cancelled sign-in counts as failed.
-- [ ] 4.3 Add the welcome page to the playground: "The first start", "While they sign in", "After
+- [x] 4.3 Add the welcome page to the playground: "The first start", "While they sign in", "After
       a long break", "No connection", "An answer to a sign-in nobody started" and "The web
       version". Verify: the approved pictures look like prototype.md.
 

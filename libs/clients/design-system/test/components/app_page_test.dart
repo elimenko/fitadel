@@ -55,6 +55,51 @@ void main() {
       expect(sky.bottom, bar.top);
     });
 
+    group('with a footer', () {
+      Future<void> open(WidgetTester tester, {required double content}) async {
+        tester.view
+          ..physicalSize = const Size(390, 844)
+          ..devicePixelRatio = 1
+          ..padding = const FakeViewPadding(bottom: 20);
+        addTearDown(tester.view.reset);
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: buildAppTheme(.dark, .sky),
+            home: AppPage(
+              daytime: .midday,
+              footer: const SizedBox(key: Key('footer'), height: 60),
+              children: [SizedBox(key: const Key('content'), height: content)],
+            ),
+          ),
+        );
+      }
+
+      Rect rect(WidgetTester tester, String key) =>
+          tester.getRect(find.byKey(Key(key)));
+
+      testWidgets('puts it at the lower end of the screen', (tester) async {
+        await open(tester, content: 100);
+
+        expect(rect(tester, 'content').top, AppSpacing.xxl);
+        expect(rect(tester, 'footer').bottom, 844 - 20 - AppSpacing.xxl);
+        expect(rect(tester, 'footer').left, AppSpacing.xl);
+      });
+
+      testWidgets('puts it after the content when the screen is too low', (
+        tester,
+      ) async {
+        await open(tester, content: 1000);
+        final between =
+            rect(tester, 'footer').top - rect(tester, 'content').bottom;
+        expect(between, AppSpacing.xxl);
+
+        await tester.drag(find.byType(AppPage), const Offset(0, -2000));
+        await tester.pumpAndSettle();
+
+        expect(rect(tester, 'footer').bottom, 844 - 20 - AppSpacing.xxl);
+      });
+    });
+
     group('below the clock of the phone', () {
       const statusBar = 40.0;
 

@@ -59,4 +59,30 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get language => 'Язык';
+
+  @override
+  String get whatItIsFor => 'Сколько съедено и сожжено, день за днём.';
+
+  @override
+  String get signIn => 'Войти';
+
+  @override
+  String get signingIn => 'Входим…';
+
+  @override
+  String get newHere => 'Нет аккаунта? Создайте его на следующем шаге.';
+
+  @override
+  String get signedOut => 'Сеанс завершён. Войдите снова, чтобы продолжить.';
+
+  @override
+  String get noConnection =>
+      'Нет связи с Fitadel. Проверьте интернет и попробуйте ещё раз.';
+
+  @override
+  String get signInFailed => 'Не получилось войти. Попробуйте ещё раз.';
+
+  @override
+  String get signInComesLater =>
+      'Вход из браузера появится позже. Пока пользуйтесь приложением для Android.';
 }

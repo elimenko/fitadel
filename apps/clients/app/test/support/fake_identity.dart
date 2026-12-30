@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:clock/clock.dart';
 import 'package:crypto/crypto.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -127,7 +128,7 @@ class FakeIdentity {
     final content = {
       'iss': _issuer,
       'aud': 'fitadel-android',
-      'exp': DateTime.now().millisecondsSinceEpoch ~/ 1000 + 3600,
+      'exp': clock.now().millisecondsSinceEpoch ~/ 1000 + 3600,
       'email': 'anna@example.com',
       ...claims,
     };

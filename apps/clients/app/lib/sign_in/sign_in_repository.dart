@@ -6,6 +6,12 @@ import 'package:fitadel/sign_in/identity_client.dart';
 import 'package:fitadel/sign_in/sign_in.dart';
 import 'package:fitadel/sign_in/sign_in_storage.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+/// Null in the web version, where nobody can sign in yet
+final Provider<SignInRepository?> signInRepositoryProvider = Provider(
+  (_) => throw UnimplementedError('main() opens it before the first page'),
+);
 
 /// The sign-in of the person who uses the app: gets it, keeps it, renews it and
 /// ends it. Whoever needs an access token asks here.

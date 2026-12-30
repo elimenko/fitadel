@@ -59,4 +59,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get language => 'Language';
+
+  @override
+  String get whatItIsFor => 'What you eat and what you burn, day by day.';
+
+  @override
+  String get signIn => 'Sign in';
+
+  @override
+  String get signingIn => 'Signing in…';
+
+  @override
+  String get newHere => 'New here? You can create an account on the next page.';
+
+  @override
+  String get signedOut => 'You’ve been signed out. Sign in again to continue.';
+
+  @override
+  String get noConnection =>
+      'Can’t reach Fitadel. Check your connection and try again.';
+
+  @override
+  String get signInFailed => 'The sign-in didn’t work. Try again.';
+
+  @override
+  String get signInComesLater =>
+      'Signing in from the browser comes later. For now, use the Android app.';
 }
