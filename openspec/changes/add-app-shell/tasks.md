@@ -67,18 +67,18 @@
 
 ## 6. Theme, background and language
 
-- [ ] 6.1 Add the settings: values, repository on `shared_preferences`, view model, and reading
+- [x] 6.1 Add the settings: values, repository on `shared_preferences`, view model, and reading
       them in `main()` before the first page (design.md, decision 2). Verify: unit tests for
       "The next start", "The next start in the chosen language" and "A choice the app doesn't
       know". Mutation: an unknown value resets every setting.
-- [ ] 6.2 Build the Settings page and connect theme, background and language to the app.
+- [x] 6.2 Build the Settings page and connect theme, background and language to the app.
       Verify: `pnpm nx test app` passes with one test for each remaining scenario of
       "Choosing the theme", "Choosing the background" and of `app/language`. Mutations: "Auto"
       passes English instead of no language; the plain background only reaches the dark theme.
-- [ ] 6.3 Add the use cases of Settings to the playground: "Choosing a theme", "Plain
+- [x] 6.3 Add the use cases of Settings to the playground: "Choosing a theme", "Plain
       background" and "The app in Russian". Verify: the approved pictures look like
       prototype.md, on a phone 320 wide and with large letters too.
-- [ ] 6.4 Describe in `docs/development/platforms.md` the two parts of the Android SDK that
+- [x] 6.4 Describe in `docs/development/platforms.md` the two parts of the Android SDK that
       `shared_preferences` needs. Verify: a build with an SDK folder without them installs
       them, as the page says; the time of CI's Flutter job before and after is in the commit
       message.

@@ -12,6 +12,7 @@ dependencies:
   fitadel_design_system: any
   flutter:
     sdk: flutter
+  flutter_riverpod: 3.5.0
   material_ui: 1.14.0
   widgetbook: 3.25.0
 

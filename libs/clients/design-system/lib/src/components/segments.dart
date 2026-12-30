@@ -11,6 +11,9 @@ class const Segments<T extends Object>({
   required final T selected,
   required final ValueChanged<T> onChanged,
 
+  /// What is chosen, such as "Theme". Screen readers say it before each option.
+  final String? label,
+
   /// Smaller, and only as wide as its words: for a choice next to a field
   final bool compact = false,
   super.key,
@@ -86,6 +89,7 @@ class const Segments<T extends Object>({
   Widget _segment(AppColors colors, T value, String words, double shrink) {
     final isSelected = value == selected;
     return Semantics(
+      label: label,
       inMutuallyExclusiveGroup: true,
       checked: isSelected,
       child: InkWell(
