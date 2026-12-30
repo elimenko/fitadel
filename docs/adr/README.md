@@ -36,3 +36,4 @@ Write it before significant work depends on the decision, not after the fact.
 | [0015](0015-flutter-for-android-and-web.md)             | Use Flutter for the Android and web app                                  | Accepted |
 | [0016](0016-app-layers-with-riverpod.md)                | Structure the app in layers, with Riverpod for state                     | Accepted |
 | [0017](0017-design-tokens-from-one-source.md)           | Generate design tokens for the app and the sign-in pages from one source | Accepted |
+| [0018](0018-android-sign-in-through-the-browser.md)     | Sign in to the Android app through the phone's browser                   | Accepted |
