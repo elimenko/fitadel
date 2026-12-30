@@ -28,7 +28,7 @@ class const AppPage({
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AnnotatedRegion(
-    value: _systemBars(Theme.brightnessOf(context)),
+    value: _systemBars(context),
     child: Scaffold(
       bottomNavigationBar: bottomBar,
       body: _ReadableStatusBar(
@@ -74,13 +74,15 @@ class const AppPage({
 
   /// The clock at the top of the phone and its buttons at the bottom: they lie
   /// on our page, so they need the colour that can be read there
-  static SystemUiOverlayStyle _systemBars(Brightness theme) {
+  static SystemUiOverlayStyle _systemBars(BuildContext context) {
+    final theme = Theme.brightnessOf(context);
     final icons = theme == .dark ? Brightness.light : Brightness.dark;
     return SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,
       statusBarIconBrightness: icons,
       statusBarBrightness: theme, // the same for iOS
-      systemNavigationBarColor: Colors.transparent,
+      // Only used before Android 15, where the page ends above the buttons
+      systemNavigationBarColor: context.colors.background,
       systemNavigationBarIconBrightness: icons,
       systemNavigationBarContrastEnforced: false,
     );

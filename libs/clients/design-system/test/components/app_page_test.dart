@@ -26,6 +26,12 @@ void main() {
         final bars = SystemChrome.latestStyle!;
         expect(bars.statusBarIconBrightness, icons);
         expect(bars.systemNavigationBarIconBrightness, icons);
+        // Before Android 15 the page ends above the buttons, and this is what
+        // they lie on
+        final ink = icons == .light ? Colors.white : Colors.black;
+        final behind = bars.systemNavigationBarColor!;
+        expect(behind.a, 1);
+        expect(contrast(ink, behind), greaterThan(4.5));
       });
     }
 
