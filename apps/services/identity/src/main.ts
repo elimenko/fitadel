@@ -10,8 +10,7 @@ import { AppModule } from './app/app.module';
 import { trustProxies } from './app/proxy';
 import type { Env } from './config/env';
 import { ASSETS_PATH } from './interaction/assets';
-import { OIDC_PROVIDER } from './oidc/oidc.module';
-import type Provider from 'oidc-provider';
+import { mountProvider } from './oidc/oidc.module';
 
 async function bootstrap() {
   // Buffer Nest's startup logs until the pino logger is ready
@@ -30,9 +29,7 @@ async function bootstrap() {
     maxAge: '1d',
   });
 
-  // The OpenID Provider is a Koa app; Express strips the /oidc prefix before handing
-  // requests over, and the issuer URL (OIDC_ISSUER) tells it where it lives.
-  app.use('/oidc', app.get<Provider>(OIDC_PROVIDER).callback());
+  mountProvider(app);
 
   // SIGTERM (Kubernetes, docker stop) or SIGINT (Ctrl+C): stop accepting requests,
   // finish in-flight ones and close the database pool, then flush telemetry last,

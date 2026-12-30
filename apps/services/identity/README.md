@@ -7,8 +7,9 @@ service trusts. Built with NestJS and
 ([ADR-0007](../../../docs/adr/0007-prisma-database-access.md)) on PostgreSQL. How it fits
 with the other components: [docs/architecture/authentication.md](../../../docs/architecture/authentication.md).
 
-> **Status:** Phase 2 in progress. The OpenID Provider runs at `/oidc` with sign-in,
-> registration confirmed by email, password reset, and sign-in with Google.
+> **Status:** the OpenID Provider runs at `/oidc` with sign-in, registration confirmed by
+> email, password reset and sign-in with Google. The Android app is a client; the web app
+> becomes one in Phase 5, Step 9.
 
 ## Running it
 
@@ -41,13 +42,27 @@ The service trusts the gateway's `X-Forwarded-For` entry as the client IP
 ([provider.ts](src/oidc/provider.ts)); discovery is at
 `/oidc/.well-known/openid-configuration`.
 
+- **Two clients:** `fitadel-android`, the app, and `fitadel-dev` for local tools, which
+  doesn't exist in production. Both are public: whatever runs on a person's own device
+  can't keep a secret.
 - **Authorization code with PKCE only**, for every client. Access tokens are ES256 JWTs
   for the API (`aud` = `OIDC_API_AUDIENCE`) with the account's `roles`; refresh
   tokens rotate on every use.
+- **The app has to sign in every time**, whatever its request says and even if the browser
+  is signed in. Any app on the phone can use its client id and its return address
+  ([ADR-0018](../../../docs/adr/0018-android-sign-in-through-the-browser.md)).
+- **A sign-in lasts** 14 days, in the app a year. It ends earlier when its refresh token isn't
+  used for 14 days, in the app for 90.
+- **A client signs out by revoking its refresh token** at `/oidc/token/revocation`
+  ([RFC 7009](https://www.rfc-editor.org/rfc/rfc7009)), which ends the grant and all of its
+  tokens. For another client's token, the answer is the same as for one that doesn't exist.
 - **Errors are generic for clients** (`invalid_grant`); the cause is logged as
   `detail`. Request parameters are never logged: they hold codes and tokens.
+- **The end of a grant is logged** with its client: `Signed out` as information, and
+  `Grant revoked` as a warning, when a code or a refresh token was used twice.
 - **Request logs never contain credentials:** `Authorization`, `Cookie` and
-  `Set-Cookie` are redacted.
+  `Set-Cookie` are redacted, and so is `Location`, which can hold a code. Requests to
+  `/oidc` aren't in the request log at all.
 
 ### Sign-in screens
 
@@ -79,7 +94,8 @@ When the provider needs the user, it redirects the browser to `/interaction/<uid
   stays in the sign-in flow: after confirming, the user signs in there and continues
   to the app (see Registration).
 - **Consent is automatic**: every client is first-party, so the grant gets what the
-  request asks for. A third-party client would need a consent page.
+  request asks for. A third-party client would need a consent page. Every sign-in gets a
+  grant of its own: it lasts its full time, and ending one leaves the others alone.
 - **The interaction cookie ties a `uid` to the browser** that started it, so a form
   posted from elsewhere finds no interaction (CSRF protection).
 

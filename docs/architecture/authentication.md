@@ -5,9 +5,9 @@ Fitadel runs its own OpenID Provider, the `identity` service
 External identity providers such as Google sit behind it, so their tokens never reach
 Fitadel's APIs.
 
-> **Status:** Phase 2 in progress. Each part below names the step that implements it.
-> The catalog accepts `identity`'s access tokens since Step 3; clients go through the
-> gateway since Step 4; users can sign in with Google since Step 5.
+> **Status:** in use. People sign in with a password or with Google since Phase 2, and the
+> services and the gateway check their tokens. The Android app is a client since Phase 5,
+> Step 5; the web app becomes one in Step 9.
 
 ## Components
 
@@ -21,19 +21,26 @@ Fitadel's APIs.
 
 ## Clients
 
-| Client            | Type                     | Redirect URI                         | Used by                        | Phase |
-| ----------------- | ------------------------ | ------------------------------------ | ------------------------------ | ----- |
-| `fitadel-dev`     | Public, PKCE             | Loopback, `http://127.0.0.1:<port>/` | Local tools and manual testing | 2     |
-| `fitadel-web`     | Confidential (BFF), PKCE | Web app callback                     | Web app                        | 5     |
-| `fitadel-android` | Public, PKCE             | App Link (verified HTTPS)            | Android app, via a Custom Tab  | 5     |
+| Client            | Type                     | Redirect URI                              | Used by                                                                                                   | Phase |
+| ----------------- | ------------------------ | ----------------------------------------- | --------------------------------------------------------------------------------------------------------- | ----- |
+| `fitadel-dev`     | Public, PKCE             | Loopback, `http://127.0.0.1:<port>/`      | Local tools and manual testing, never in production                                                       | 2     |
+| `fitadel-android` | Public, PKCE             | Private address, `app.fitadel:/signed-in` | Android app, through the phone's browser ([ADR-0018](../adr/0018-android-sign-in-through-the-browser.md)) | 5     |
+| `fitadel-web`     | Confidential (BFF), PKCE | Web app callback                          | Web app (planned)                                                                                         | 5     |
+
+`identity` asks for every sign-in of `fitadel-android`, even in a browser that is signed in:
+every app on the phone can use its client id and its private address, so these don't prove
+who is asking. An App Link on our own domain will (Phase 8).
 
 ## Tokens
 
-| Token         | Audience   | Format                       | Lifetime                                      | Checked by           |
-| ------------- | ---------- | ---------------------------- | --------------------------------------------- | -------------------- |
-| ID token      | The client | JWT                          | Short                                         | The client only      |
-| Access token  | The API    | JWT, `typ: at+jwt`, ES256    | About 10 minutes                              | Gateway and services |
-| Refresh token | `identity` | Opaque, stored by `identity` | Rotated on every use; reuse revokes the grant | `identity` only      |
+| Token         | Audience   | Format                       | Lifetime                                                                       | Checked by           |
+| ------------- | ---------- | ---------------------------- | ------------------------------------------------------------------------------ | -------------------- |
+| ID token      | The client | JWT                          | Short                                                                          | The client only      |
+| Access token  | The API    | JWT, `typ: at+jwt`, ES256    | About 10 minutes                                                               | Gateway and services |
+| Refresh token | `identity` | Opaque, stored by `identity` | 14 days, for the Android app 90; rotated on every use; reuse revokes the grant | `identity` only      |
+
+A renewal brings a new refresh token, and its days are counted anew. The grant behind it, the
+sign-in itself, doesn't get longer: it ends after 14 days, for the Android app after a year.
 
 ID tokens tell the client who signed in and are never sent to an API. Access tokens are
 verified locally against `identity`'s JWKS, cached and looked up by `kid`.
@@ -121,6 +128,56 @@ sequenceDiagram
 
 For readability the diagram shows the browser and the tool talking to `identity`
 directly; those requests pass through the gateway too, which forwards them unchanged.
+
+## Sign-in flow (`fitadel-android`)
+
+The app opens `identity`'s pages in the phone's browser and never sees a password. Its
+requests pass through the gateway too, which forwards them unchanged.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor P as Person
+    participant A as App
+    participant B as Browser
+    participant I as identity
+
+    P->>A: Sign in
+    A->>A: code_verifier, code_challenge, state, nonce
+    A->>B: open /oidc/auth?client_id=fitadel-android,<br/>redirect_uri=app.fitadel:/signed-in, code_challenge
+    B->>I: GET /oidc/auth
+    I-->>B: sign-in page, even if this browser is signed in
+    P->>B: password, Google, or a new account
+    B->>I: POST the form
+    I-->>B: 303 app.fitadel:/signed-in?code=...&state=...
+    B-->>A: this address
+    A->>A: check state
+    A->>I: POST /oidc/token with code and code_verifier
+    I-->>A: access token (aud = API), ID token, refresh token
+    A->>A: check iss, aud, exp and nonce of the ID token,<br/>store the refresh token, encrypted
+    loop when a request needs an access token and the last one has expired
+        A->>I: POST /oidc/token with the refresh token
+        alt the sign-in is valid
+            I-->>A: access token, new refresh token
+        else it ended: too old, a new password, a token used twice
+            I-->>A: 400 invalid_grant
+            A-->>P: welcome page, "You've been signed out"
+        end
+    end
+    P->>A: Sign out
+    A->>A: delete the tokens
+    A->>I: POST /oidc/token/revocation with the refresh token
+    I->>I: end the grant and all of its tokens
+```
+
+After signing out:
+
+- **An access token that was handed out before works until it expires,** within 10 minutes:
+  services check tokens without asking `identity`. The app forgets it at once.
+- **The browser is still signed in to `identity`,** for up to 14 days. The app gets nothing
+  from that, because this client always asks.
+- **Without a connection,** only the phone forgets the sign-in. `identity` ends it when its
+  refresh token expires, and nobody holds that token any more.
 
 ## Trust boundaries
 
