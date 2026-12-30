@@ -65,8 +65,8 @@ When the provider needs the user, it redirects the browser to `/interaction/<uid
   [design tokens](../../../libs/shared/design-tokens/README.md); only Google's button has
   colours and a font of its own. Dark or light follows the browser. The policy blocks
   `style` attributes, so everything goes into the stylesheet.
-- **The logo is one drawing**, [logo.tsx](src/interaction/logo.tsx), with its shape, size
-  and colours: to change the logo, replace that drawing.
+- **The logo and the icon in the browser's tab** are generated from one drawing in the
+  [design tokens](../../../libs/shared/design-tokens/README.md#changing-the-logo).
 - **The fonts and pictures** are in `src/assets`, served at `/interaction/assets`.
   `manrope.woff2` is the app's `Manrope.ttf`, compressed for browsers with
   `fonttools ttLib.woff2 compress` (from the Python package `fonttools[woff]`).
