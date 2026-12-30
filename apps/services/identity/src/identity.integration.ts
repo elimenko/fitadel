@@ -3,6 +3,9 @@
  * Each run provisions the database with tools/db and applies the migrations, exactly
  * as a fresh environment would. Run with `nx run identity:integration` (needs Docker).
  */
+import { ConfigService } from '@nestjs/config';
+import type { NestExpressApplication } from '@nestjs/platform-express';
+import { Test } from '@nestjs/testing';
 import { PrismaPg } from '@prisma/adapter-pg';
 import {
   PostgreSqlContainer,
@@ -13,13 +16,14 @@ import { createHash, randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { createServer as createHttpServer } from 'node:http';
 import { join } from 'node:path';
-import { exportJWK, generateKeyPair, SignJWT } from 'jose';
+import { decodeJwt, exportJWK, generateKeyPair, SignJWT } from 'jose';
+import { Logger, PARAMS_PROVIDER_TOKEN } from 'nestjs-pino';
 import { Client } from 'pg';
 import { AccountService } from './account/account.service';
 import { PasswordHasher } from './account/password-hasher';
 import { PasswordResetService } from './account/password-reset.service';
 import { RegistrationService } from './account/registration.service';
-import { envSchema } from './config/env';
+import { type Env, envSchema, validateEnv } from './config/env';
 import { PublicUrl } from './config/public-url';
 import { EmailOutboxSender, enqueueEmail } from './email/email-outbox';
 import {
@@ -82,6 +86,63 @@ async function queryAs(url: string, sql: string) {
     return await client.query(sql);
   } finally {
     await client.end();
+  }
+}
+
+/** What a browser does: keeps cookies and asks for HTML */
+class Browser {
+  private readonly cookies = new Map<string, string>();
+
+  constructor(private readonly origin: string) {}
+
+  /** One request; redirects are followed by hand */
+  async visit(path: string, form?: Record<string, string>) {
+    const response = await fetch(new URL(path, this.origin), {
+      method: form ? 'POST' : 'GET',
+      body: form && new URLSearchParams(form),
+      headers: {
+        accept: 'text/html',
+        cookie: [...this.cookies].map((cookie) => cookie.join('=')).join('; '),
+      },
+      redirect: 'manual',
+    });
+    for (const cookie of response.headers.getSetCookie()) {
+      const [, name, value] = /^([^=]+)=([^;]*)/.exec(cookie) ?? [];
+      this.cookies.set(name, value);
+    }
+    return {
+      status: response.status,
+      location: response.headers.get('location') ?? '',
+      policy: response.headers.get('content-security-policy'),
+      html: await response.text(),
+    };
+  }
+
+  /**
+   * Goes on by itself, over redirects and pages that send their own form, up to a page
+   * for people or to an address of an app
+   */
+  async open(path: string, form?: Record<string, string>) {
+    let answer = await this.visit(path, form);
+    for (;;) {
+      if (answer.location) {
+        const { origin } = new URL(answer.location, this.origin);
+        if (origin !== this.origin) return answer;
+        answer = await this.visit(answer.location);
+      } else if (answer.html.includes('document.forms[0].submit()')) {
+        const [, action] =
+          /<form [^>]*action="([^"]*)"/.exec(answer.html) ?? [];
+        const fields = answer.html.matchAll(/ name="([^"]*)" value="([^"]*)"/g);
+        answer = await this.visit(
+          action,
+          Object.fromEntries(
+            [...fields].map(([, name, value]) => [name, value]),
+          ),
+        );
+      } else {
+        return answer;
+      }
+    }
   }
 }
 
@@ -273,32 +334,8 @@ describe('oidc-provider storage', () => {
 
 describe("oidc-provider's own pages", () => {
   let db: PrismaClient;
-  let origin: string;
+  let browser: Browser;
   const server = createHttpServer();
-  const cookies = new Map<string, string>();
-
-  /** What a browser does: keeps cookies, asks for HTML; redirects are followed by hand */
-  async function visit(path: string, form?: Record<string, string>) {
-    const response = await fetch(new URL(path, origin), {
-      method: form ? 'POST' : 'GET',
-      body: form && new URLSearchParams(form),
-      headers: {
-        accept: 'text/html',
-        cookie: [...cookies].map((cookie) => cookie.join('=')).join('; '),
-      },
-      redirect: 'manual',
-    });
-    for (const cookie of response.headers.getSetCookie()) {
-      const [, name, value] = /^([^=]+)=([^;]*)/.exec(cookie) ?? [];
-      cookies.set(name, value);
-    }
-    return {
-      status: response.status,
-      location: response.headers.get('location') ?? '',
-      policy: response.headers.get('content-security-policy'),
-      html: await response.text(),
-    };
-  }
 
   const authorize = (clientId: string) =>
     `/auth?${new URLSearchParams({
@@ -347,7 +384,7 @@ describe("oidc-provider's own pages", () => {
       server.listen(0, '127.0.0.1', resolve),
     );
     const { port } = server.address() as { port: number };
-    origin = `http://127.0.0.1:${port}`;
+    browser = new Browser(`http://127.0.0.1:${port}`);
   });
 
   afterAll(async () => {
@@ -356,7 +393,7 @@ describe("oidc-provider's own pages", () => {
   });
 
   it('shows an error that has no app to go to', async () => {
-    const page = await visit(authorize('unknown'));
+    const page = await browser.visit(authorize('unknown'));
 
     expect(page.status).toBe(400);
     expect(page.html).toContain('Something went wrong');
@@ -365,13 +402,13 @@ describe("oidc-provider's own pages", () => {
   });
 
   it('signs out with our button in its form', async () => {
-    const start = await visit(authorize('fitadel-dev'));
-    const signIn = await visit(start.location);
-    await visit(signIn.location);
+    const start = await browser.visit(authorize('fitadel-dev'));
+    const signIn = await browser.visit(start.location);
+    await browser.visit(signIn.location);
     const session = { where: { model: 'Session' } };
     const before = await db.oidcPayload.count(session);
 
-    const question = await visit('/session/end');
+    const question = await browser.visit('/session/end');
     expect(question.html).toContain('Sign out?');
     expect(question.policy).toContain("default-src 'none'");
     /** An attribute of the first element of a kind; React chooses their order */
@@ -382,13 +419,13 @@ describe("oidc-provider's own pages", () => {
     expect(attribute('form', 'id')).not.toBe('');
     expect(attribute('button', 'form')).toBe(attribute('form', 'id'));
 
-    const answer = await visit(attribute('form', 'action'), {
+    const answer = await browser.visit(attribute('form', 'action'), {
       [attribute('input', 'name')]: attribute('input', 'value'),
       [attribute('button', 'name')]: attribute('button', 'value'),
     });
     expect(await db.oidcPayload.count(session)).toBe(before - 1);
 
-    const done = await visit(answer.location);
+    const done = await browser.visit(answer.location);
     expect(done.status).toBe(200);
     expect(done.html).toContain('You&#x27;re signed out');
     expect(done.policy).toContain("default-src 'none'");
@@ -1197,6 +1234,476 @@ describe('sign-in with Google (a fake Google)', () => {
     expect(await federation.finishGoogle(stolen, mine.state)).toBe('uid-pkce');
     expect(await federation.resultFor('uid-pkce')).toEqual({
       outcome: 'failed',
+    });
+  });
+});
+
+/** The whole service, the way main.ts starts it, with its real pages and its real log */
+describe('signing in from an app', () => {
+  const REDIRECT_URIS = {
+    'fitadel-android': 'app.fitadel:/signed-in',
+    'fitadel-dev': 'http://127.0.0.1/',
+  };
+  type ClientId = keyof typeof REDIRECT_URIS;
+  const APP = 'fitadel-android';
+  const ANNA = 'anna@fitadel.local';
+  const BORIS = 'boris@fitadel.local';
+  const DAY = 24 * 60 * 60 * 1000;
+  const password = 'river cat lantern';
+
+  let db: PrismaClient;
+  let env: Env;
+  let service: NestExpressApplication;
+  let origin: string;
+  let browser: Browser;
+  const log: string[] = [];
+
+  beforeAll(async () => {
+    db = new PrismaClient({
+      adapter: new PrismaPg({ connectionString: urls.app }),
+    });
+    const hash = await new PasswordHasher().hash(password);
+    for (const email of [ANNA, BORIS]) {
+      await db.account.create({
+        data: {
+          email,
+          emailVerifiedAt: new Date(),
+          password: { create: { hash } },
+        },
+      });
+    }
+    const { privateKey } = await generateKeyPair('ES256', {
+      extractable: true,
+    });
+    // Config is validated when AppModule is loaded, so set the env first
+    Object.assign(process.env, {
+      NODE_ENV: 'test',
+      LOG_LEVEL: 'info',
+      DATABASE_URL: urls.app,
+      PASSWORD_BREACH_CHECK: 'disabled',
+      OIDC_ISSUER: 'http://127.0.0.1/oidc',
+      OIDC_JWKS: JSON.stringify({
+        keys: [{ ...(await exportJWK(privateKey)), kid: 'k1' }],
+      }),
+      OIDC_COOKIE_KEYS: randomBytes(32).toString('hex'),
+    });
+    env = validateEnv(process.env);
+    const { AppModule } = await import('./app/app.module.js');
+    const { logOptions } = await import('./app/core.js');
+    const { mountProvider } = await import('./oidc/oidc.module.js');
+    const module = await Test.createTestingModule({ imports: [AppModule] })
+      // The other tests' emails stay where they are
+      .overrideProvider(EmailOutboxSender)
+      .useValue({})
+      .overrideProvider(PARAMS_PROVIDER_TOKEN)
+      .useFactory({
+        inject: [ConfigService],
+        factory: (config: ConfigService<Env, true>) => ({
+          pinoHttp: [
+            logOptions(config),
+            { write: (line: string) => log.push(line) },
+          ],
+        }),
+      })
+      .compile();
+    service = module.createNestApplication<NestExpressApplication>();
+    service.useLogger(service.get(Logger));
+    mountProvider(service);
+    await service.listen(0, '127.0.0.1');
+    origin = await service.getUrl();
+  });
+
+  beforeEach(() => {
+    browser = new Browser(origin);
+    log.length = 0;
+  });
+
+  afterAll(async () => {
+    await service?.close();
+    await db.$disconnect();
+  });
+
+  /** The page an app opens in the browser, and what the app keeps for itself */
+  function startSignIn(
+    client: ClientId,
+    params: Record<string, string | undefined> = {},
+  ) {
+    const verifier = randomBytes(32).toString('base64url');
+    const query = new URLSearchParams({
+      client_id: client,
+      response_type: 'code',
+      redirect_uri: REDIRECT_URIS[client],
+      scope: 'openid offline_access email api',
+      state: 'the-state',
+      nonce: 'the-nonce',
+      code_challenge: createHash('sha256').update(verifier).digest('base64url'),
+      code_challenge_method: 'S256',
+      prompt: 'login consent',
+    });
+    for (const [name, value] of Object.entries(params)) {
+      if (value === undefined) query.delete(name);
+      else query.set(name, value);
+    }
+    return { page: `/oidc/auth?${query}`, verifier };
+  }
+
+  /** Where the sign-in page sends the email and the password, if this is that page */
+  const signInForm = (html: string) =>
+    / action="(\/interaction\/[^"]*\/login)"/.exec(html)?.[1];
+
+  /** A request an app makes by itself, without the browser */
+  async function ask(path: string, form: Record<string, string>) {
+    const response = await fetch(`${origin}/oidc${path}`, {
+      method: 'POST',
+      body: new URLSearchParams(form),
+    });
+    const text = await response.text();
+    return {
+      status: response.status,
+      body: (text ? JSON.parse(text) : {}) as Record<string, string>,
+    };
+  }
+
+  const renew = (refreshToken: string, client: ClientId = APP) =>
+    ask('/token', {
+      grant_type: 'refresh_token',
+      client_id: client,
+      refresh_token: refreshToken,
+    });
+
+  const revoke = (token: string, client: ClientId = APP) =>
+    ask('/token/revocation', { client_id: client, token });
+
+  const ENDED = { status: 400, body: { error: 'invalid_grant' } };
+
+  /** From the app to the page, with email and password back to the app, to its tokens */
+  async function signIn(client: ClientId = APP, email = ANNA) {
+    const { page, verifier } = startSignIn(client);
+    const { html } = await browser.open(page);
+    const { location } = await browser.open(signInForm(html) ?? '', {
+      email,
+      password,
+    });
+    const answer = new URL(location).searchParams;
+    const code = answer.get('code') ?? '';
+    const { status, body } = await ask('/token', {
+      grant_type: 'authorization_code',
+      client_id: client,
+      redirect_uri: REDIRECT_URIS[client],
+      code,
+      code_verifier: verifier,
+    });
+    expect(status).toBe(200);
+    return { location, code, verifier, ...body } as Record<
+      | 'location'
+      | 'code'
+      | 'verifier'
+      | 'id_token'
+      | 'access_token'
+      | 'refresh_token',
+      string
+    >;
+  }
+
+  it('gives the app an answer of its own and tokens for the API', async () => {
+    const result = await signIn();
+
+    expect(result.location).toMatch(/^app\.fitadel:\/signed-in\?/);
+    expect(new URL(result.location).searchParams.get('state')).toBe(
+      'the-state',
+    );
+    expect(decodeJwt(result.id_token)).toMatchObject({
+      iss: env.OIDC_ISSUER,
+      aud: APP,
+      nonce: 'the-nonce',
+      email: ANNA,
+    });
+    expect(decodeJwt(result.access_token)).toMatchObject({
+      aud: env.OIDC_API_AUDIENCE,
+      scope: 'api',
+    });
+  });
+
+  it('sends nobody to another address in the name of the app', async () => {
+    const { page } = startSignIn(APP, {
+      redirect_uri: 'app.fitadel:/elsewhere',
+    });
+
+    const answer = await browser.open(page);
+
+    expect(answer).toMatchObject({ status: 400, location: '' });
+    expect(answer.html).toContain('invalid_redirect_uri');
+  });
+
+  it('knows the app in production, but not the tool for development', async () => {
+    const { Client: clients } = createProvider({
+      env: { ...env, NODE_ENV: 'production' },
+      prisma: db,
+      logger: { log: jest.fn(), warn: jest.fn(), error: jest.fn() },
+    });
+
+    expect(await clients.find('fitadel-android')).toBeDefined();
+    expect(await clients.find('fitadel-dev')).toBeUndefined();
+  });
+
+  describe('how long a sign-in lasts', () => {
+    let start: number;
+    const goToDay = (day: number) => jest.setSystemTime(start + day * DAY);
+
+    // Only the date is ours; timers and the network go on as always
+    beforeEach(() => {
+      jest.useFakeTimers({
+        doNotFake: [
+          'hrtime',
+          'nextTick',
+          'performance',
+          'queueMicrotask',
+          'setImmediate',
+          'clearImmediate',
+          'setInterval',
+          'clearInterval',
+          'setTimeout',
+          'clearTimeout',
+        ],
+      });
+      start = Date.now();
+    });
+
+    afterEach(() => jest.useRealTimers());
+
+    /** Renews on each of these days; the last token */
+    async function renewOn(days: number[], refreshToken: string) {
+      for (const day of days) {
+        goToDay(day);
+        const { status, body } = await renew(refreshToken);
+        expect({ day, status }).toEqual({ day, status: 200 });
+        refreshToken = body.refresh_token;
+      }
+      return refreshToken;
+    }
+
+    it.each<{ client: ClientId; token: number; grant: number }>([
+      { client: 'fitadel-android', token: 90, grant: 365 },
+      { client: 'fitadel-dev', token: 14, grant: 14 },
+    ])(
+      'keeps a token of $client for $token days, the grant for $grant',
+      async ({ client, token, grant }) => {
+        const { refresh_token } = await signIn(client);
+
+        const digest = (id: string) =>
+          new Uint8Array(createHash('sha256').update(id).digest());
+        const daysLeft = (row: { expiresAt: Date | null }) =>
+          ((row.expiresAt?.getTime() ?? 0) - Date.now()) / DAY;
+        const stored = await db.oidcPayload.findUniqueOrThrow({
+          where: {
+            model_id: { model: 'RefreshToken', id: digest(refresh_token) },
+          },
+        });
+        const behind = await db.oidcPayload.findUniqueOrThrow({
+          where: {
+            model_id: { model: 'Grant', id: digest(stored.grantId ?? '') },
+          },
+        });
+        expect(daysLeft(stored)).toBeCloseTo(token, 2);
+        expect(daysLeft(behind)).toBeCloseTo(grant, 2);
+      },
+    );
+
+    it('ends after 90 days without the app', async () => {
+      const { refresh_token } = await signIn();
+
+      goToDay(91);
+
+      expect(await renew(refresh_token)).toMatchObject(ENDED);
+    });
+
+    it('goes on with every use, but ends after a year', async () => {
+      const { refresh_token } = await signIn();
+
+      const last = await renewOn([89, 178, 267, 356], refresh_token);
+
+      goToDay(366);
+      expect(await renew(last)).toMatchObject(ENDED);
+    });
+
+    it('starts a new year with every sign-in from the same browser', async () => {
+      await signIn();
+      goToDay(10);
+      const { refresh_token } = await signIn();
+
+      await renewOn([99, 188, 277, 366], refresh_token);
+    });
+  });
+
+  describe('every sign-in of the app asks', () => {
+    it('asks again after signing out', async () => {
+      const { refresh_token } = await signIn();
+      await revoke(refresh_token);
+
+      const { html } = await browser.open(startSignIn(APP).page);
+
+      expect(signInForm(html)).toBeDefined();
+    });
+
+    it.each([undefined, 'consent', 'login', 'login consent'])(
+      'asks when another app uses its name, with prompt=%s',
+      async (prompt) => {
+        await signIn();
+
+        const answer = await browser.open(startSignIn(APP, { prompt }).page);
+
+        expect(answer.location).toBe('');
+        expect(signInForm(answer.html)).toBeDefined();
+        // Going on without signing in leads to the question again
+        const [, uid] = /\/interaction\/([^/]+)\//.exec(answer.html) ?? [];
+        const skipped = await browser.open(`/oidc/auth/${uid}`);
+        expect(skipped.location).toBe('');
+        expect(signInForm(skipped.html)).toBeDefined();
+      },
+    );
+
+    it.each(['none', 'select_account'])(
+      'gives another app an error, not a code, with prompt=%s',
+      async (prompt) => {
+        await signIn();
+
+        const { location } = await browser.open(
+          startSignIn(APP, { prompt }).page,
+        );
+
+        const answer = new URL(location).searchParams;
+        expect(answer.get('error')).toMatch(/_re(quired|quest)$/);
+        expect(answer.get('code')).toBeNull();
+      },
+    );
+
+    it("doesn't ask twice for the tool for development", async () => {
+      await signIn('fitadel-dev');
+
+      const { location } = await browser.open(
+        startSignIn('fitadel-dev', { prompt: undefined }).page,
+      );
+
+      expect(new URL(location).searchParams.get('code')).toBeTruthy();
+    });
+
+    it('lets another person sign in where the browser knows the first', async () => {
+      await signIn(APP, ANNA);
+
+      const { id_token } = await signIn(APP, BORIS);
+
+      expect(decodeJwt(id_token)).toMatchObject({ email: BORIS });
+    });
+  });
+
+  describe('signing out', () => {
+    it('ends the sign-in when a client revokes its token', async () => {
+      const { refresh_token } = await signIn();
+
+      expect((await revoke(refresh_token)).status).toBe(200);
+
+      expect(await renew(refresh_token)).toMatchObject(ENDED);
+    });
+
+    it('ends it too with a token that was renewed a moment ago', async () => {
+      const { refresh_token } = await signIn();
+      const { body } = await renew(refresh_token);
+
+      await revoke(refresh_token);
+
+      expect(await renew(body.refresh_token)).toMatchObject(ENDED);
+    });
+
+    it("doesn't revoke another client's token", async () => {
+      const { refresh_token } = await signIn();
+
+      // The answer is the same as for a token that doesn't exist
+      expect(await revoke(refresh_token, 'fitadel-dev')).toEqual(
+        await revoke('no-such-token', 'fitadel-dev'),
+      );
+
+      expect((await renew(refresh_token)).status).toBe(200);
+    });
+  });
+
+  describe('the log', () => {
+    const INFO = 30;
+    const WARN = 40;
+    type Line = Record<string, unknown> & {
+      res?: { statusCode: number; headers: Record<string, string> };
+    };
+    const lines = () => log.map((line) => JSON.parse(line) as Line);
+    const fromProvider = () =>
+      lines().filter(({ context }) => context === 'OpenIdProvider');
+
+    it('holds no password, code or token of a sign-in', async () => {
+      const { code, verifier, ...first } = await signIn();
+      const { body: second } = await renew(first.refresh_token);
+      await revoke(second.refresh_token);
+
+      const text = log.join('');
+      expect(text).toContain('/login');
+      for (const secret of [
+        password,
+        code,
+        verifier,
+        first.id_token,
+        first.access_token,
+        first.refresh_token,
+        second.id_token,
+        second.access_token,
+        second.refresh_token,
+      ]) {
+        expect(secret).toBeTruthy();
+        expect(text).not.toContain(secret);
+      }
+    });
+
+    it("doesn't say where an answer sends the browser", async () => {
+      await signIn();
+
+      const redirects = lines().filter(({ res }) => res?.statusCode === 303);
+      expect(redirects).not.toHaveLength(0);
+      for (const { res } of redirects) {
+        expect(res?.headers.location).toBe('[redacted]');
+      }
+    });
+
+    it('takes note of a sign-out', async () => {
+      const { refresh_token } = await signIn();
+      log.length = 0;
+
+      await revoke(refresh_token);
+
+      expect(fromProvider()).toEqual([
+        expect.objectContaining({
+          level: INFO,
+          msg: 'Signed out',
+          client: APP,
+          grantId: expect.any(String),
+        }),
+      ]);
+    });
+
+    it('warns of a token that was used twice', async () => {
+      const { refresh_token } = await signIn();
+      await renew(refresh_token);
+      log.length = 0;
+
+      await renew(refresh_token);
+
+      expect(fromProvider()).toEqual([
+        expect.objectContaining({
+          level: WARN,
+          msg: 'Grant revoked',
+          client: APP,
+        }),
+        expect.objectContaining({
+          level: WARN,
+          detail: 'refresh token already used',
+          client: APP,
+        }),
+      ]);
     });
   });
 });

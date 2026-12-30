@@ -12,20 +12,20 @@
 
 ## 2. `identity` knows the app
 
-- [ ] 2.1 Add the client `fitadel-android` for every environment, its lifetimes (design.md,
+- [x] 2.1 Add the client `fitadel-android` for every environment, its lifetimes (design.md,
       decision 4), and revocation for a client's own tokens. Verify: integration tests for the
       lifetimes of both clients, "ends the sign-in when a client revokes its token", "doesn't
       revoke another client's token", another return address, and production, where the app's
       client exists and `fitadel-dev` doesn't. Mutation: the 90 days for every client.
-- [ ] 2.2 Ask for every sign-in of this client (design.md, decision 2). Verify: integration
+- [x] 2.2 Ask for every sign-in of this client (design.md, decision 2). Verify: integration
       tests for "Signing in again" and "Another app in Fitadel's name" with every value of
       `prompt`, and one that `fitadel-dev` still isn't asked twice. Mutation: the rule without
       its condition on the client.
-- [ ] 2.3 Keep the code out of the request log, and log a sign-out as information (design.md,
+- [x] 2.3 Keep the code out of the request log, and log a sign-out as information (design.md,
       Security). Verify: a test that signs in with the app's client and finds neither the code
       nor a token in the log, and one each for a sign-out and a token used twice. Mutation: the
       header `Location` is logged.
-- [ ] 2.4 Update `docs/architecture/authentication.md` (status, clients, lifetimes, the app's
+- [x] 2.4 Update `docs/architecture/authentication.md` (status, clients, lifetimes, the app's
       sign-in and signing out) and identity's README (status, clients, revocation). Verify:
       `node tools/docs/check-mermaid.mjs` passes, and no page says that Phase 2 is in progress.
 

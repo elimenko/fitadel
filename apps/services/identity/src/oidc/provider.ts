@@ -6,6 +6,7 @@ import Provider, {
   type Configuration,
   type KoaContextWithOIDC,
   errors,
+  interactionPolicy,
 } from 'oidc-provider';
 import type { Env } from '../config/env';
 import type { PrismaClient } from '../generated/prisma/client';
@@ -16,20 +17,59 @@ import { providerPages } from './provider-pages';
 export const API_SCOPE = 'api';
 
 const ACCESS_TOKEN_TTL = 10 * 60;
+const DAY = 24 * 60 * 60;
 
-/**
- * Local tools and manual testing (tools/fitadel-dev): a public client (no secret) on a
- * loopback redirect whose port varies per run (RFC 8252).
- */
-const DEV_CLIENT: ClientMetadata = {
-  client_id: 'fitadel-dev',
+/** What runs on a person's own device can't keep a secret, so it has none (RFC 8252) */
+const PUBLIC_CLIENT = {
   application_type: 'native',
   token_endpoint_auth_method: 'none',
-  redirect_uris: ['http://127.0.0.1/'],
   grant_types: ['authorization_code', 'refresh_token'],
   response_types: ['code'],
   id_token_signed_response_alg: 'ES256',
+} satisfies Partial<ClientMetadata>;
+
+/** The Android app; the browser hands its answer to a private address (ADR-0018) */
+const APP_CLIENT: ClientMetadata = {
+  ...PUBLIC_CLIENT,
+  client_id: 'fitadel-android',
+  redirect_uris: ['app.fitadel:/signed-in'],
 };
+
+/**
+ * Local tools and manual testing (tools/fitadel-dev), on a loopback redirect whose port
+ * varies per run
+ */
+const DEV_CLIENT: ClientMetadata = {
+  ...PUBLIC_CLIENT,
+  client_id: 'fitadel-dev',
+  redirect_uris: ['http://127.0.0.1/'],
+};
+
+/** A lifetime in days: people stay signed in to the app for longer than elsewhere */
+const daysFor =
+  (days: { app: number; others: number }) =>
+  (_ctx: KoaContextWithOIDC, { clientId }: { clientId?: string }) =>
+    (clientId === APP_CLIENT.client_id ? days.app : days.others) * DAY;
+
+/**
+ * When to ask for a sign-in: the engine's rules, and for the app every time. Any app on
+ * the phone can use its name and its private address, so a browser that is still signed
+ * in must not be enough to get a code (ADR-0018).
+ */
+function signInPolicy() {
+  const { Check, base } = interactionPolicy;
+  const policy = base();
+  policy
+    .get('login')
+    ?.checks.add(
+      new Check('app_always_asks', 'a sign-in is required', ({ oidc }) =>
+        oidc.client?.clientId === APP_CLIENT.client_id && !oidc.result?.login
+          ? Check.REQUEST_PROMPT
+          : Check.NO_NEED_TO_PROMPT,
+      ),
+    );
+  return policy;
+}
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -76,7 +116,8 @@ export function createProvider({
     cookies: { keys: env.OIDC_COOKIE_KEYS },
 
     // Anyone can run fitadel-dev, so it never exists in production
-    clients: env.NODE_ENV === 'production' ? [] : [DEV_CLIENT],
+    clients:
+      env.NODE_ENV === 'production' ? [APP_CLIENT] : [APP_CLIENT, DEV_CLIENT],
     // Authorization code flow only: no implicit or hybrid tokens in the redirect
     responseTypes: ['code'],
     // PKCE for every client, confidential ones included (OAuth 2.1)
@@ -120,13 +161,16 @@ export function createProvider({
       AuthorizationCode: 60,
       IdToken: 10 * 60,
       Interaction: 60 * 60,
-      Session: 14 * 24 * 60 * 60,
-      Grant: 14 * 24 * 60 * 60,
-      RefreshToken: 14 * 24 * 60 * 60,
+      Session: 14 * DAY,
+      // A sign-in ends without use (every renewal brings a new refresh token), and at the
+      // latest together with its grant
+      RefreshToken: daysFor({ app: 90, others: 14 }),
+      Grant: daysFor({ app: 365, others: 14 }),
     },
 
     // Our own screens (InteractionController) instead of the built-in development ones
     interactions: {
+      policy: signInPolicy(),
       url: (_ctx, interaction) => `/interaction/${interaction.uid}`,
     },
     renderError: providerPages.renderError,
@@ -137,6 +181,13 @@ export function createProvider({
         enabled: true,
         logoutSource: providerPages.logoutSource,
         postLogoutSuccessSource: providerPages.postLogoutSuccessSource,
+      },
+      // How the app signs out (RFC 7009). For the token of another client, the answer is
+      // the same as for one that doesn't exist.
+      revocation: {
+        enabled: true,
+        allowedPolicy: (_ctx, client, token) =>
+          token.clientId === client.clientId,
       },
       // Access tokens are JWTs for our API, verified locally by the gateway and services
       resourceIndicators: {
@@ -183,8 +234,17 @@ export function createProvider({
   provider.on('server_error', (_ctx: KoaContextWithOIDC, error: Error) =>
     logger.error(error, 'OpenID Provider error'),
   );
-  provider.on('grant.revoked', (_ctx: KoaContextWithOIDC, grantId: string) =>
-    logger.warn({ grantId }, 'Grant revoked'),
+  provider.on(
+    'grant.revoked',
+    ({ oidc }: KoaContextWithOIDC, grantId: string) => {
+      const details = { grantId, client: oidc.client?.clientId };
+      if (oidc.route === 'revocation') {
+        logger.log(details, 'Signed out');
+      } else {
+        // A code or a token was used twice, so somebody else may have it
+        logger.warn(details, 'Grant revoked');
+      }
+    },
   );
 
   return provider;
