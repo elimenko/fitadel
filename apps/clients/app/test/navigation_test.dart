@@ -45,7 +45,7 @@ void main() {
 
   testWidgets('Coming back to a page', (tester) async {
     // Low enough for the page to scroll
-    await openApp(tester, screen: const Size(390, 160));
+    await openApp(tester, screen: const Size(390, 460));
     double place() => tester
         .state<ScrollableState>(
           find.descendant(
@@ -56,7 +56,7 @@ void main() {
         .position
         .pixels;
     await goTo(tester, 'Settings');
-    await tester.drag(find.byType(AppPage), const Offset(0, -10));
+    await tester.drag(find.byType(AppPage), const Offset(0, -30));
     await tester.pumpAndSettle();
     final left = place();
     expect(left, greaterThan(0));

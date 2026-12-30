@@ -31,16 +31,25 @@ void main() {
           options: const {'a': 'Deficit', 'b': 'Surplus'},
           selected: 'a',
           onChanged: (_) {},
+          label: 'Goal',
         ),
       );
 
       expect(
         tester.getSemantics(find.text('Deficit')),
-        isSemantics(isChecked: true, isInMutuallyExclusiveGroup: true),
+        isSemantics(
+          label: 'Goal\nDeficit',
+          isChecked: true,
+          isInMutuallyExclusiveGroup: true,
+        ),
       );
       expect(
         tester.getSemantics(find.text('Surplus')),
-        isSemantics(isChecked: false, isInMutuallyExclusiveGroup: true),
+        isSemantics(
+          label: 'Goal\nSurplus',
+          isChecked: false,
+          isInMutuallyExclusiveGroup: true,
+        ),
       );
       semantics.dispose();
     });

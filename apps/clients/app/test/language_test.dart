@@ -1,0 +1,112 @@
+/// The scenarios of openspec/specs/app/language
+library;
+
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'support/open_app.dart';
+
+void main() {
+  const russian = Locale('ru', 'RU');
+  const polish = Locale('pl', 'PL');
+
+  /// Everything the open page says, to eyes and to screen readers
+  Set<String> words(WidgetTester tester) {
+    final nodes = find.semantics.byPredicate((_) => true).evaluate();
+    return {
+      for (final text in tester.widgetList<RichText>(find.byType(RichText)))
+        text.text.toPlainText(),
+      for (final node in nodes) ...[
+        node.label,
+        node.value,
+        node.hint,
+        node.tooltip,
+      ],
+    };
+  }
+
+  /// Goes through the whole app and returns the titles of its pages. No word
+  /// may have a letter of the other [alphabet], apart from that language's name.
+  Future<List<String>> readEveryPage(
+    WidgetTester tester, {
+    required String alphabet,
+    required String except,
+  }) async {
+    final titles = <String>[];
+    await onEveryPage(tester, () {
+      titles.add(openPage(tester));
+      for (final said in words(tester)) {
+        expect(
+          said.replaceAll(except, ''),
+          isNot(matches('[$alphabet]')),
+          reason: 'on the page "${titles.last}"',
+        );
+      }
+    });
+    return titles;
+  }
+
+  testWidgets('The app in Russian', (tester) async {
+    await openApp(tester, languages: [russian]);
+
+    expect(await readEveryPage(tester, alphabet: 'A-Za-z', except: 'English'), [
+      'Дневник',
+      'Цели',
+      'Настройки',
+      'Добавить еду',
+    ]);
+  });
+
+  testWidgets('A phone in Russian', (tester) async {
+    await openApp(tester, languages: [russian]);
+
+    expect(openPage(tester), 'Дневник');
+  });
+
+  testWidgets('A phone with several languages', (tester) async {
+    await openApp(tester, languages: [polish, russian]);
+
+    expect(openPage(tester), 'Дневник');
+  });
+
+  testWidgets('A phone in another language', (tester) async {
+    await openApp(tester, languages: [polish]);
+
+    expect(openPage(tester), 'Diary');
+  });
+
+  testWidgets('Choosing a language', (tester) async {
+    await openApp(tester, languages: [russian]);
+    await goTo(tester, 'Настройки');
+
+    await tester.tap(find.text('English'));
+    await tester.pumpAndSettle();
+
+    expect(
+      await readEveryPage(tester, alphabet: 'А-Яа-яЁё', except: 'Русский'),
+      ['Diary', 'Goals', 'Settings', 'Add food'],
+    );
+  });
+
+  testWidgets("Finding one's own language", (tester) async {
+    await openApp(tester);
+    await goTo(tester, 'Settings');
+    for (final next in ['Русский', 'English']) {
+      expect(find.text('English'), findsOneWidget);
+      expect(find.text('Русский'), findsOneWidget);
+      await tester.tap(find.text(next));
+      await tester.pumpAndSettle();
+    }
+  });
+
+  testWidgets('The next start in the chosen language', (tester) async {
+    await openApp(tester, languages: [russian]);
+    await goTo(tester, 'Настройки');
+    await tester.tap(find.text('English'));
+    await tester.pumpAndSettle();
+
+    await startAgain(tester);
+
+    expect(openPage(tester), 'Diary');
+  });
+}

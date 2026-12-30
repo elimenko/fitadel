@@ -16,10 +16,13 @@ dependencies:
   # The version that Flutter's own translations need
   intl: any
   material_ui: 1.14.0
+  shared_preferences: 2.5.6
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  # A storage in memory for the tests, in the version that shared_preferences needs
+  shared_preferences_platform_interface: any
 
 flutter:
   # Writes the words of lib/l10n as Dart, see l10n.yaml
