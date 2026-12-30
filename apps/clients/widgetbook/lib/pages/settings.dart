@@ -1,6 +1,8 @@
 import 'package:fitadel/settings/settings.dart';
 import 'package:fitadel/settings/settings_page.dart';
 import 'package:fitadel/settings/settings_repository.dart';
+import 'package:fitadel/sign_in/account.dart';
+import 'package:fitadel/sign_in/sign_in.dart';
 import 'package:fitadel_design_system/fitadel_design_system.dart';
 import 'package:fitadel_widgetbook/pages/page_of_app.dart';
 import 'package:material_ui/material_ui.dart';
@@ -25,6 +27,23 @@ final settingsUseCases = WidgetbookComponent(
         child: _settings(context, language: .ru, daytime: .night),
       ),
     ),
+    WidgetbookUseCase(
+      name: 'Looking at the account',
+      builder: (context) =>
+          _settings(context, email: 'aleksandra.konstantinova@example.com'),
+    ),
+    WidgetbookUseCase(
+      name: 'Changing their mind',
+      builder: (context) => Navigator(
+        onGenerateInitialRoutes: (navigator, _) => [
+          MaterialPageRoute<void>(builder: (_) => _settings(context)),
+          DialogRoute<bool>(
+            context: navigator.context,
+            builder: (_) => const SignOutQuestion(),
+          ),
+        ],
+      ),
+    ),
   ],
 );
 
@@ -35,10 +54,12 @@ Widget _settings(
   ThemeMode theme = .system,
   Language language = .system,
   Daytime daytime = .midday,
+  String email = 'anna@example.com',
 }) => pageOfApp(
   const SettingsPage(),
   inBar: 2,
   daytime: daytime,
+  signIn: SignedIn(email),
   data: [
     settingsRepositoryProvider.overrideWithValue(
       _InventedSettings(

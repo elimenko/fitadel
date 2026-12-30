@@ -61,6 +61,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get language => 'Language';
 
   @override
+  String get account => 'Account';
+
+  @override
+  String get signOut => 'Sign out';
+
+  @override
+  String get signOutQuestion => 'Sign out of Fitadel?';
+
+  @override
+  String get signOutHint =>
+      'Your diary stays in your account. Sign in again to see it.';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
   String get whatItIsFor => 'What you eat and what you burn, day by day.';
 
   @override

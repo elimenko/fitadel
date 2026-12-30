@@ -1,5 +1,4 @@
 import 'package:fitadel/sign_in/sign_in.dart';
-import 'package:fitadel/sign_in/sign_in_view_model.dart';
 import 'package:fitadel/sign_in/welcome_page.dart';
 import 'package:fitadel_design_system/fitadel_design_system.dart';
 import 'package:fitadel_widgetbook/pages/page_of_app.dart';
@@ -40,17 +39,5 @@ final welcomeUseCases = WidgetbookComponent(
   ],
 );
 
-Widget _welcome(SignInState state, {Daytime daytime = .midday}) => pageOfApp(
-  const WelcomePage(),
-  daytime: daytime,
-  data: [signInProvider.overrideWith(() => _InventedSignIn(state))],
-);
-
-/// Stays as it is, whatever people press
-class _InventedSignIn(final SignInState _state) extends SignInViewModel {
-  @override
-  SignInState build() => _state;
-
-  @override
-  Future<void> signIn(Locale language) async {}
-}
+Widget _welcome(SignInState state, {Daytime daytime = .midday}) =>
+    pageOfApp(const WelcomePage(), daytime: daytime, signIn: state);

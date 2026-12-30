@@ -68,10 +68,10 @@
 
 ## 5. The account in Settings
 
-- [ ] 5.1 Show the account in Settings and let people sign out, after a question. Verify:
+- [x] 5.1 Show the account in Settings and let people sign out, after a question. Verify:
       `pnpm nx test app` passes with one test for each scenario of "Whose account it is" and
       "Signing out". Mutation: signing out waits for the server before it deletes anything.
-- [ ] 5.2 Update the use cases of Settings in the playground, and add "Changing their mind" with
+- [x] 5.2 Update the use cases of Settings in the playground, and add "Changing their mind" with
       the question. Verify: the approved pictures look like prototype.md, also with a long
       address and large letters.
 
