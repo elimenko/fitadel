@@ -19,3 +19,30 @@ Press `r` in the terminal to reload after a change. For a phone, see
 | `pnpm nx test app`          | the tests                                       |
 | `pnpm nx build-web app`     | the web version, in `build/web`                 |
 | `pnpm nx build-android app` | a debug APK, in `build/app/outputs/flutter-apk` |
+
+## Where things go
+
+The app has the layers of
+[ADR-0016](../../../docs/adr/0016-app-layers-with-riverpod.md), sorted by feature:
+
+| What                                                          | Where                                                     |
+| ------------------------------------------------------------- | --------------------------------------------------------- |
+| the frame: the start, the look, the pages' addresses, the bar | `main.dart`, `app.dart`, `router.dart`, `main_pages.dart` |
+| everything that belongs to one feature                        | its folder, such as `settings/`                           |
+| a page: shows the state and passes on what people do          | `settings_page.dart`                                      |
+| a view model: the state and the logic behind it               | `settings_view_model.dart`, a Riverpod notifier           |
+| a repository: the only code that knows a storage or API       | `settings_repository.dart`                                |
+| the values they hand to each other                            | `settings.dart`                                           |
+| everything the app says                                       | `l10n/app_en.arb` and `l10n/app_ru.arb`                   |
+
+A simple page may have only its own file. Pages that need nothing from outside, such as the bar
+of the main pages, take plain values and callbacks like the components of the design system.
+
+## Adding a page
+
+1. Write what it says into both files in `lib/l10n`. The running app and `flutter gen-l10n` turn
+   them into Dart, and a page reads them as `context.words.diary`.
+2. Add the page to its feature's folder and its address to `router.dart`.
+3. Show it in the playground, under _Pages_, in every state a spec describes
+   ([widgetbook](../widgetbook/README.md#adding-a-page-of-the-app)).
+4. Write a test for each scenario of the spec and give it the scenario's name.

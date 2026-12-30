@@ -1,5 +1,5 @@
 name: fitadel_widgetbook
-description: A playground with the components of the app, alone and in every state
+description: A playground with the components and pages of the app, in every state
 publish_to: none
 version: 0.1.0
 resolution: workspace
@@ -8,6 +8,7 @@ environment:
   sdk: ^3.14.0
 
 dependencies:
+  fitadel: any
   fitadel_design_system: any
   flutter:
     sdk: flutter

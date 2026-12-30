@@ -52,16 +52,16 @@
 
 ## 5. Main pages
 
-- [ ] 5.1 Add the routes: the shell with Diary, Goals and Settings, Add food above it, and
+- [x] 5.1 Add the routes: the shell with Diary, Goals and Settings, Add food above it, and
       going back (design.md, decision 1). The pages have their title and sentence. Verify:
       `pnpm nx test app` passes with one test for each scenario of `app/navigation`, on a
       screen low enough to scroll. Mutations: going back always leaves the app; the shell
       builds its pages anew each time.
-- [ ] 5.2 Make the playground depend on the app, and add the folder "Pages" with the use cases
+- [x] 5.2 Make the playground depend on the app, and add the folder "Pages" with the use cases
       "Opening the app", "Going to another main page" and "Opening and closing Add food".
       Verify: `pnpm nx test widgetbook` passes, and the approved pictures look like
       prototype.md.
-- [ ] 5.3 Record the conventions in the app's README (ADR-0016): a folder per feature, which
+- [x] 5.3 Record the conventions in the app's README (ADR-0016): a folder per feature, which
       file holds what, words, routes, and pages in the playground. Update the playground's
       README. Verify: the new files follow what it says.
 
