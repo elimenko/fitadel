@@ -1,6 +1,8 @@
 import 'package:fitadel_design_system/src/app_background.dart';
+import 'package:fitadel_design_system/src/app_theme.dart';
 import 'package:fitadel_design_system/src/components/page_header.dart';
 import 'package:fitadel_design_system/src/generated/tokens.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -29,32 +31,34 @@ class const AppPage({
     value: _systemBars(Theme.brightnessOf(context)),
     child: Scaffold(
       bottomNavigationBar: bottomBar,
-      body: LayoutBuilder(
-        builder: (context, screen) => SingleChildScrollView(
-          child: ConstrainedBox(
-            // The sky fills the screen behind a short page too
-            constraints: BoxConstraints(minHeight: screen.maxHeight),
-            child: AppBackground(
-              daytime: daytime,
-              dimmed: dimmed,
-              child: SafeArea(
-                bottom: bottomBar == null,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxl),
-                  child: Column(
-                    mainAxisSize: .min,
-                    crossAxisAlignment: .stretch,
-                    spacing: spacing,
-                    children: [
-                      ?header,
-                      for (final child in children)
-                        Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: AppSpacing.xl,
+      body: _ReadableStatusBar(
+        child: LayoutBuilder(
+          builder: (context, screen) => SingleChildScrollView(
+            child: ConstrainedBox(
+              // The sky fills the screen behind a short page too
+              constraints: BoxConstraints(minHeight: screen.maxHeight),
+              child: AppBackground(
+                daytime: daytime,
+                dimmed: dimmed,
+                child: SafeArea(
+                  bottom: bottomBar == null,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: _edge),
+                    child: Column(
+                      mainAxisSize: .min,
+                      crossAxisAlignment: .stretch,
+                      spacing: spacing,
+                      children: [
+                        ?header,
+                        for (final child in children)
+                          Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.xl,
+                            ),
+                            child: child,
                           ),
-                          child: child,
-                        ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -64,6 +68,9 @@ class const AppPage({
       ),
     ),
   );
+
+  /// Between the content and the upper and lower end of the page
+  static const double _edge = AppSpacing.xxl;
 
   /// The clock at the top of the phone and its buttons at the bottom: they lie
   /// on our page, so they need the colour that can be read there
@@ -76,6 +83,69 @@ class const AppPage({
       systemNavigationBarColor: Colors.transparent,
       systemNavigationBarIconBrightness: icons,
       systemNavigationBarContrastEnforced: false,
+    );
+  }
+}
+
+/// Lays the colour of the page behind the phone's clock and symbols while the
+/// page scrolls below them
+class const _ReadableStatusBar({required final Widget child})
+    extends StatefulWidget {
+  @override
+  State<_ReadableStatusBar> createState() => _ReadableStatusBarState();
+}
+
+class _ReadableStatusBarState extends State<_ReadableStatusBar> {
+  /// From 0 at the top of the page to 1 when its content reaches the clock
+  double _strength = 0;
+
+  bool _follow(Notification notification) {
+    // The depth leaves out what scrolls inside of the page. The second kind
+    // comes when a page opens in its middle or changes its length.
+    final page = switch (notification) {
+      ScrollUpdateNotification(depth: 0, :final metrics) => metrics,
+      ScrollMetricsNotification(depth: 0, :final metrics) => metrics,
+      _ => null,
+    };
+    if (page != null) {
+      final strength = clampDouble(page.pixels / AppPage._edge, 0, 1);
+      if (strength != _strength) setState(() => _strength = strength);
+    }
+    return false;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final color = context.colors.background;
+    return NotificationListener(
+      onNotification: _follow,
+      child: Stack(
+        children: [
+          widget.child,
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            // It fades out below the clock, so that nothing is cut off
+            height: MediaQuery.paddingOf(context).top * 1.4,
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: .topCenter,
+                    end: .bottomCenter,
+                    colors: [
+                      for (final opacity in [0.92, 0.8, 0.0])
+                        color.withValues(alpha: opacity * _strength),
+                    ],
+                    stops: const [0, 0.6, 1],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
