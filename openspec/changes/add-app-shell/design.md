@@ -139,6 +139,9 @@ language. Material's own words, such as "Back" for screen readers, come with it.
   lists these words in a file, and a test fails unless that list is empty.
 - The generated files are committed (ADR-0017). `flutter pub get` writes them again, so CI's
   Flutter job only checks that nothing changed after it.
+- Which language it is follows a rule of our own, the first one of the phone that the app
+  speaks. Flutter's own rule prefers a later one that matches to the letter: "en" without a
+  country before "ru-RU".
 - _`slang`_ has shorter calls and groups of words, but it's one more tool and package for
   something the SDK does.
 - _`easy_localization`_ looks words up by text while the app runs, so a typing mistake shows
@@ -153,13 +156,13 @@ means converting files and renaming calls.
 (`var(--color-burned)`). The generator stops with a message for anything else, so a future
 logo with filled shapes extends the generator instead of losing a part of itself somewhere.
 
-| Place                  | File                                                                         | Colours                        |
-| ---------------------- | ---------------------------------------------------------------------------- | ------------------------------ |
-| Android's icon         | vectors for the background, the logo and the one-colour logo                 | dark theme, on the evening sky |
-| Android's start screen | a vector, and the colours of both themes                                     | the phone's theme              |
-| Tab icons              | one SVG for the web version, one next to the fonts of the sign-in pages      | the browser's theme            |
-| Sign-in pages          | the markup of the logo in `src/generated`, used by `logo.tsx`                | CSS variables, as before       |
-| The browser's bar      | the top colour of the midday sky, for the `theme-color` of the sign-in pages | the browser's theme            |
+| Place                  | File                                                                          | Colours                        |
+| ---------------------- | ----------------------------------------------------------------------------- | ------------------------------ |
+| Android's icon         | vectors for the background and the logo; its shape alone for one-colour icons | dark theme, on the evening sky |
+| Android's start screen | a vector, and the colours of both themes                                      | the phone's theme              |
+| Tab icons              | one SVG for the web version, one next to the fonts of the sign-in pages       | the browser's theme            |
+| Sign-in pages          | the lines of the logo as data in `src/generated`, drawn by `logo.tsx`         | CSS variables, as before       |
+| The browser's bar      | the top colour of the midday sky, for the `theme-color` of the sign-in pages  | the browser's theme            |
 
 - **The icon's background is one line in the generator:** the evening sky of the dark theme,
   with its middle colour halfway down. Another sky is another name there. A test keeps the
@@ -185,6 +188,9 @@ it, and brings it in over the first 24 px of scrolling. This is what
 [Android's guide](https://developer.android.com/develop/ui/compose/system/system-bars)
 recommends for apps that draw up to the edge.
 
+At the bottom, the page continues below the phone's buttons only from Android 15 on. On older
+versions these buttons lie on a bar of their own, in the background colour of the app's theme.
+
 - _An opaque bar_ would cut off the sky on every page.
 - _Hiding the clock while scrolling_ takes something away that people look for.
 
@@ -206,10 +212,11 @@ The components stay free of Riverpod (ADR-0016): only this folder of the playgro
 - **Authentication and tokens:** not applicable: signing in is the next change.
 - **Input validation:** what the device has stored counts as input: a value the app doesn't
   know becomes the default. The generator refuses an SVG with anything but lines.
-- **Injection:** the logo's markup on the sign-in pages is our own constant, like the
-  stylesheet. Pages still allow no scripts.
+- **Injection:** the sign-in pages get the logo as data and draw it with React, not as HTML of
+  its own. Pages still allow no scripts.
 - **API behavior:** not applicable: no endpoint changes. The new tab icon is a static file.
-- **Errors and logging:** nothing is logged.
+- **Errors and logging:** if the device can't read or keep the settings, the app goes on without
+  them and the device's log says why. Nothing else is logged.
 - **Data protection:** the device keeps three choices, which say nothing about health. They
   leave it with nobody but the phone's own backup, which the next change switches off.
 - **Configuration and secrets:** none. The new packages come from the Flutter and Dart teams;
@@ -224,7 +231,8 @@ The components stay free of Riverpod (ADR-0016): only this folder of the playgro
   adding if it bothers anyone.
 - [`shared_preferences` needs two more parts of the Android SDK: platform 35 and CMake, 224 MB
   together. Gradle installs them by itself] → Written down in `platforms.md`. The Flutter job
-  in CI gets slower; its time before and after goes into the commit message.
+  in CI gets slower: its time before is in the commit message, its time after in the pull
+  request.
 - [Every new page needs its words twice from now on] → Wanted: a missing one fails a test.
 - [The sky changes from one moment to the next at 17:00] → Rare to be looking at just then; a
   slow change can come later.
