@@ -16,8 +16,23 @@ class const FitadelApp({super.key}) extends ConsumerWidget {
       darkTheme: buildAppTheme(.dark, settings.background),
       themeMode: settings.theme,
       locale: settings.language.locale,
+      localeListResolutionCallback: _firstSpoken,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
     );
+  }
+
+  /// The first of the phone's languages that the app speaks, or else English.
+  /// Flutter by itself would skip "ru-RU" for a later "en", because that one
+  /// matches to the letter.
+  static Locale _firstSpoken(List<Locale>? phone, Iterable<Locale> spoken) {
+    final languages = {
+      for (final locale in spoken) locale.languageCode: locale,
+    };
+    return (phone ?? const [])
+            .map((locale) => languages[locale.languageCode])
+            .nonNulls
+            .firstOrNull ??
+        const Locale('en');
   }
 }
