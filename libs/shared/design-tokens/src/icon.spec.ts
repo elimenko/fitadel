@@ -71,4 +71,21 @@ describe("the app's icon", () => {
 
     expect(Math.min(...contrasts)).toBeGreaterThanOrEqual(3);
   });
+
+  // Phones cut an icon of 108 to a circle, a square or anything in between, and all of
+  // them show what is within 33 of its middle
+  it('is complete in every shape', () => {
+    const { scale, x, y } = placeLogo(logo);
+    const [right, bottom] = [x + logo.width * scale, y + logo.height * scale];
+
+    for (const corner of [
+      [x, y],
+      [right, y],
+      [x, bottom],
+      [right, bottom],
+    ])
+      expect(Math.hypot(corner[0] - 54, corner[1] - 54)).toBeLessThanOrEqual(
+        33,
+      );
+  });
 });

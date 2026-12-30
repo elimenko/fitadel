@@ -81,11 +81,13 @@ function valueOf(tokens: Tokens, name: string): Token['value'] {
   return token.value;
 }
 
-/** A colour as #RRGGBB */
+/** A colour as #RRGGBB, which has no place for how see-through it is */
 function toHex(tokens: Tokens, name: string): string {
   const value = valueOf(tokens, name);
   if (typeof value !== 'object' || !('components' in value))
     throw new Error(`"${name}" is not a colour`);
+  if ((value.alpha ?? 1) < 1)
+    throw new Error(`"${name}" is see-through, so an icon can't have it`);
   const bytes = value.components.map((part) => Math.round(part * 255));
   return `#${Buffer.from(bytes).toString('hex').toUpperCase()}`;
 }
