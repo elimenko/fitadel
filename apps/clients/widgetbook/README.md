@@ -28,9 +28,9 @@ components work together. A page leaves when the app has it.
 ## Adding a page of the app
 
 _Pages_ has the real pages of the [app](../app/README.md), so that they get the same pictures
-and checks as components. A use case shows a page in one state, inside of `MainPages` if it's a
-main page, and gives it invented data in place of its repositories. It gets the name of the
-scenario it belongs to, too.
+and checks as components. A use case shows a page in one state: `pageOfApp` gives it invented
+data in place of its repositories, a time of the day that stands still, and the bar if it's a
+main page. It gets the name of the scenario it belongs to, too.
 
 ## Approved pictures
 

@@ -26,7 +26,8 @@ void main() {
   }
 
   /// Goes through the whole app and returns the titles of its pages. No word
-  /// may have a letter of the other [alphabet], apart from that language's name.
+  /// may have a letter of the other [alphabet], apart from the name of its
+  /// language.
   Future<List<String>> readEveryPage(
     WidgetTester tester, {
     required String alphabet,

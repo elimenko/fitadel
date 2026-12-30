@@ -2,8 +2,7 @@ import 'package:fitadel/settings/settings.dart';
 import 'package:fitadel/settings/settings_page.dart';
 import 'package:fitadel/settings/settings_repository.dart';
 import 'package:fitadel_design_system/fitadel_design_system.dart';
-import 'package:fitadel_widgetbook/pages/main_pages.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fitadel_widgetbook/pages/page_of_app.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook/widgetbook.dart';
 
@@ -23,7 +22,7 @@ final settingsUseCases = WidgetbookComponent(
       builder: (context) => Localizations.override(
         context: context,
         locale: const Locale('ru'),
-        child: _settings(context, language: .ru),
+        child: _settings(context, language: .ru, daytime: .night),
       ),
     ),
   ],
@@ -35,8 +34,12 @@ Widget _settings(
   BuildContext context, {
   ThemeMode theme = .system,
   Language language = .system,
-}) => ProviderScope(
-  overrides: [
+  Daytime daytime = .midday,
+}) => pageOfApp(
+  const SettingsPage(),
+  inBar: 2,
+  daytime: daytime,
+  data: [
     settingsRepositoryProvider.overrideWithValue(
       _InventedSettings(
         Settings(
@@ -47,7 +50,6 @@ Widget _settings(
       ),
     ),
   ],
-  child: mainPage(2, const SettingsPage()),
 );
 
 /// Keeps nothing
