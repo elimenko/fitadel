@@ -8,6 +8,7 @@ import 'package:fitadel_design_system/fitadel_design_system.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'support/contrast.dart';
 import 'support/sky_at.dart';
 
 final Map<String, ThemeData> _themes = {
@@ -16,11 +17,6 @@ final Map<String, ThemeData> _themes = {
   'light': buildAppTheme(.light, .sky),
   'light plain': buildAppTheme(.light, .plain),
 };
-
-double _contrast(Color a, Color b) {
-  final luminances = [a.computeLuminance(), b.computeLuminance()]..sort();
-  return (luminances.last + 0.05) / (luminances.first + 0.05);
-}
 
 /// Everything that can lie under a colour in a theme
 class _Places(final AppTheme theme) {
@@ -69,7 +65,7 @@ void main() {
       void check(String what, Color color, Set<Color> under, double minimum) {
         test('$what has a contrast of $minimum', () {
           final lowest = under
-              .map((place) => _contrast(Color.alphaBlend(color, place), place))
+              .map((place) => contrast(Color.alphaBlend(color, place), place))
               .reduce(min);
           expect(lowest, greaterThanOrEqualTo(minimum));
         });

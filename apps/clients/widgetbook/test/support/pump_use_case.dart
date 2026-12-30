@@ -11,7 +11,8 @@ final Iterable<WidgetbookUseCase> allUseCases = _root.leaves
     .cast<WidgetbookUseCase>();
 
 /// Shows a use case on a phone whose screen is as high as the page, so that
-/// nothing is left out
+/// nothing is left out. A page that opens in its middle gets a usual screen:
+/// it's about how the page looks while it scrolls.
 Future<void> pumpUseCase(
   WidgetTester tester,
   WidgetbookUseCase useCase,
@@ -39,10 +40,8 @@ Future<void> pumpUseCase(
   final hidden = tester
       .stateList<ScrollableState>(find.byType(Scrollable))
       .map((scrollable) => scrollable.position)
-      .where((position) => position.axis == .vertical)
+      .where((position) => position.axis == .vertical && position.pixels == 0)
       .fold<double>(0, (most, position) => max(most, position.maxScrollExtent));
-  if (hidden > 0) {
-    tester.view.physicalSize += Offset(0, hidden);
-    await tester.pumpAndSettle();
-  }
+  tester.view.physicalSize += Offset(0, hidden);
+  await tester.pumpAndSettle();
 }

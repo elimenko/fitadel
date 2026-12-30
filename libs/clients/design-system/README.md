@@ -77,6 +77,7 @@ places it's allowed in:
 | `error`                          | an icon or a border, never words: the message next to it is in `text`                                       |
 
 So the sky scrolls with the content, which `AppPage` takes care of, and a page with cards
-near its top is `dimmed`.
+near its top is `dimmed`. While a page is scrolled, `AppPage` also lays the `background` colour
+behind the phone's clock, which would get lost in what passes below it.
 
 Run `pnpm nx test design-system` for the tests.

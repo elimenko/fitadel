@@ -6,6 +6,7 @@ import 'package:fitadel_widgetbook/components/diary.dart';
 import 'package:fitadel_widgetbook/components/energy.dart';
 import 'package:fitadel_widgetbook/components/fields.dart';
 import 'package:fitadel_widgetbook/components/navigation.dart';
+import 'package:fitadel_widgetbook/components/page.dart';
 import 'package:fitadel_widgetbook/examples/add_food.dart';
 import 'package:fitadel_widgetbook/examples/diary.dart';
 import 'package:fitadel_widgetbook/examples/goals.dart';
@@ -41,6 +42,7 @@ final List<WidgetbookNode> useCases = [
       nutrientUseCases,
       weekUseCases,
       mealUseCases,
+      pageUseCases,
       headerUseCases,
       barUseCases,
     ],

@@ -1,10 +1,8 @@
-import 'dart:ui' as ui;
-
 import 'package:fitadel_design_system/fitadel_design_system.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'support/colors_of.dart';
 import 'support/sky_at.dart';
 
 void main() {
@@ -33,35 +31,8 @@ void main() {
         ),
       ),
     );
-    final boundary = tester.renderObject<RenderRepaintBoundary>(
-      find.byType(RepaintBoundary),
-    );
-    final bytes = await tester.runAsync(() async {
-      final image = await boundary.toImage();
-      return await image.toByteData(format: ui.ImageByteFormat.rawStraightRgba);
-    });
-    Color colorAt(Offset point) {
-      final pixel = point.dy.toInt() * page.width.toInt() + point.dx.toInt();
-      return Color.fromARGB(
-        bytes!.getUint8(pixel * 4 + 3),
-        bytes.getUint8(pixel * 4),
-        bytes.getUint8(pixel * 4 + 1),
-        bytes.getUint8(pixel * 4 + 2),
-      );
-    }
-
-    return colorAt;
+    return await colorsOf(tester);
   }
-
-  Matcher closeTo(Color color) => isA<Color>().having(
-    (actual) => [
-      (actual.r - color.r).abs(),
-      (actual.g - color.g).abs(),
-      (actual.b - color.b).abs(),
-    ],
-    'difference from $color',
-    everyElement(lessThan(2 / 255)),
-  );
 
   final points = [
     for (var y = 5.0; y < page.height; y += 95)
@@ -85,7 +56,7 @@ void main() {
           // The middle of the pixel
           final center = point + const Offset(0.5, 0.5);
           final expected = skyAt(skies[daytime]!, center, page.width);
-          expect(colorAt(point), closeTo(expected), reason: '$point');
+          expect(colorAt(point), isCloseTo(expected), reason: '$point');
         }
       });
     }
@@ -100,14 +71,17 @@ void main() {
 
     const point = Offset(320, 40);
     final sky = skyAt(AppSky.dark[Daytime.midday]!, point, page.width);
-    expect(colorAt(point), closeTo(Color.alphaBlend(AppColors.dark.veil, sky)));
+    expect(
+      colorAt(point),
+      isCloseTo(Color.alphaBlend(AppColors.dark.veil, sky)),
+    );
   });
 
   testWidgets('is a single colour when plain', (tester) async {
     final colorAt = await draw(tester, buildAppTheme(.light, .plain));
 
     for (final point in points) {
-      expect(colorAt(point), closeTo(AppColors.lightPlain.background));
+      expect(colorAt(point), isCloseTo(AppColors.lightPlain.background));
     }
   });
 }

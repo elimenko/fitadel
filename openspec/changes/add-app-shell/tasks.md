@@ -34,11 +34,11 @@
 
 ## 3. Readable status bar
 
-- [ ] 3.1 Add the colour behind the status bar to `AppPage` (design.md, decision 6). Verify:
+- [x] 3.1 Add the colour behind the status bar to `AppPage` (design.md, decision 6). Verify:
       `pnpm nx test design-system` passes, with tests that it is absent before scrolling,
       covers the clock afterwards, and never takes a tap. Mutation: the colour stays at
       opacity 0; the test for "Scrolling a long page" fails.
-- [ ] 3.2 Add the use case "Page / Scrolling a long page" to the playground with approved
+- [x] 3.2 Add the use case "Page / Scrolling a long page" to the playground with approved
       pictures. Verify: they look like prototype.md, and no other picture changes.
 
 ## 4. English and Russian
