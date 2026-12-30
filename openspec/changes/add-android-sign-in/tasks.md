@@ -2,12 +2,12 @@
 
 ## 1. The decision, tried on a phone
 
-- [ ] 1.1 Sign in on a real phone with a throwaway build: the local stack through
+- [x] 1.1 Sign in on a real phone with a throwaway build: the local stack through
       `adb reverse`, the client added by hand, and `flutter_web_auth_2` with an Auth Tab and
       with an ordinary Custom Tab. Verify: with both, signing in, "Cancel" on the page and
       closing the tab each come back to the app as what they are; phone, Android and browser
       versions are in the commit message. If neither works, stop and report.
-- [ ] 1.2 Add ADR-0018 with the text the user approved, and its row in the index. Verify:
+- [x] 1.2 Add ADR-0018 with the text the user approved, and its row in the index. Verify:
       `pnpm exec prettier --check docs/adr` passes and the link in the index works.
 
 ## 2. `identity` knows the app
