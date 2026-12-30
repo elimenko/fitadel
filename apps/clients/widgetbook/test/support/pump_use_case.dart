@@ -28,9 +28,8 @@ Future<void> pumpUseCase(
   addTearDown(tester.view.reset);
   addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 
-  final app = MaterialApp(
-    debugShowCheckedModeBanner: false,
-    home: WidgetbookScope(
+  final app = inApp(
+    WidgetbookScope(
       state: WidgetbookState(root: _root),
       child: inTheme(theme, Builder(builder: useCase.build)),
     ),

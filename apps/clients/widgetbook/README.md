@@ -1,6 +1,6 @@
 # widgetbook
 
-A playground with the components of the app, each alone and in every state, built with
+A playground with the components and pages of the app, each alone and in every state, built with
 [Widgetbook](https://docs.widgetbook.io) (the free package only). What Storybook is for the
 web, this is for Flutter.
 
@@ -24,6 +24,13 @@ twice as large. It can't see whether that also looks good, so try both under _Ad
 
 _Examples_ are pages made of the components alone, with invented data, to see whether the
 components work together. A page leaves when the app has it.
+
+## Adding a page of the app
+
+_Pages_ has the real pages of the [app](../app/README.md), so that they get the same pictures
+and checks as components. A use case shows a page in one state, inside of `MainPages` if it's a
+main page, and gives it invented data in place of its repositories. It gets the name of the
+scenario it belongs to, too.
 
 ## Approved pictures
 
