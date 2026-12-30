@@ -82,6 +82,6 @@ None.
 - `apps/services/identity`: the logo comes from the generated file; its pages get a tab icon
   and a colour for the browser's bar.
 - CI: the check for outdated generated files covers the new ones.
-- New packages: `go_router` and `shared_preferences` (Flutter team), `clock` (Dart team), and
-  Flutter's own `flutter_localizations` with `intl`.
+- New packages: `go_router` and `shared_preferences` (Flutter team), `clock` and `intl` (Dart
+  team).
 - APIs, databases, Kafka and the gateway: none.
