@@ -14,7 +14,9 @@
         "cache": true,
         "inputs": [
           "{projectRoot}/tokens/**/*",
-          "{projectRoot}/src/generate.ts",
+          "{projectRoot}/logo/**/*",
+          "{projectRoot}/src/**/*.ts",
+          "!{projectRoot}/src/**/*.spec.ts",
           {
             "externalDependencies": [
               "style-dictionary"
@@ -23,7 +25,8 @@
         ],
         "outputs": [
           "{workspaceRoot}/libs/clients/design-system/lib/src/generated",
-          "{workspaceRoot}/apps/services/identity/src/generated/design-tokens.ts"
+          "{workspaceRoot}/apps/services/identity/src/generated/design-tokens.ts",
+          "{workspaceRoot}/apps/services/identity/src/generated/logo.ts"
         ]
       }
     },

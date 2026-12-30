@@ -2,15 +2,15 @@
 
 ## 1. One drawing of the logo
 
-- [ ] 1.1 Add `libs/shared/design-tokens/logo/logo.svg` with the two lines of identity's
+- [x] 1.1 Add `libs/shared/design-tokens/logo/logo.svg` with the two lines of identity's
       `logo.tsx`, and a module that reads it: size, line width, and each line's shape and
       colour role. It stops with a message for anything else. Verify:
       `pnpm nx test design-tokens` passes, with tests for the real logo, a filled shape, a
       colour that isn't a role, and an unknown role.
-- [ ] 1.2 Let `tokens-generate` write the logo's markup to
+- [x] 1.2 Let `tokens-generate` write the logo's markup to
       `apps/services/identity/src/generated/logo.ts`, and use it in `logo.tsx`. Verify:
       `pnpm nx test identity` passes, and the HTML of the sign-in page is the same as before.
-- [ ] 1.3 Let CI's check for outdated generated files look at the whole checkout instead of two
+- [x] 1.3 Let CI's check for outdated generated files look at the whole checkout instead of two
       patterns, and describe "Changing the logo" in the README of design-tokens. Verify: with
       a changed line in `logo.svg`, `tokens-generate` changes every generated file with a
       logo, and the check fails; put back afterwards.

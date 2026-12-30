@@ -1,10 +1,11 @@
-// Writes the design tokens as Dart for the app and as CSS for the sign-in pages
-// (ADR-0017). Run it through Nx: `pnpm nx tokens-generate design-tokens`. Node.js runs
-// TypeScript as it is, by leaving the types out, so there is nothing to build.
-import { mkdir, writeFile } from 'node:fs/promises';
+// Writes the design tokens and the logo for the app and the sign-in pages (ADR-0017). Run
+// it through Nx: `pnpm nx tokens-generate design-tokens`. Node.js runs TypeScript as it is,
+// by leaving the types out, so there is nothing to build, and imports need their `.ts`.
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import StyleDictionary from 'style-dictionary';
+import { readLogo } from './logo.ts';
 
 type Color = { components: number[]; alpha?: number };
 type Dimension = { value: number; unit: 'px' };
@@ -68,6 +69,10 @@ const sky = await read('sky', ['sky']);
 const spacing = await read('space', ['layout']);
 const radii = await read('radius', ['layout']);
 const textStyles = await read('text', ['text']);
+const logo = readLogo(
+  await readFile(pathTo('../logo/logo.svg'), 'utf8'),
+  dark.keys(),
+);
 
 function valueOf(tokens: Tokens, name: string): Token['value'] {
   const token = tokens.get(name);
@@ -81,7 +86,7 @@ async function writeGenerated(relative: string, content: string) {
   await mkdir(dirname(file), { recursive: true });
   await writeFile(
     file,
-    `// GENERATED from libs/shared/design-tokens: change the JSON files there and run
+    `// GENERATED from libs/shared/design-tokens: change the files there and run
 // \`pnpm nx tokens-generate design-tokens\`.
 ${content}`,
   );
@@ -261,11 +266,15 @@ function toCss(value: Token['value']): string {
   return `${value.fontWeight} ${value.fontSize.value / 16}rem/${value.lineHeight} ${value.fontFamily}, system-ui, sans-serif`;
 }
 
-/** One variable per token, `textSoft` as `--color-text-soft` */
+/** The variable of a token: `--color-text-soft` for the colour `textSoft` */
+const variableOf = (group: string, name: string) =>
+  `--${group}-${name.replace(/[A-Z]/g, '-$&').toLowerCase()}`;
+
+/** One line of CSS per token, or two */
 const variables = (group: string, tokens: Tokens) =>
   [...tokens]
     .map(([name, { value }]) => {
-      const variable = `--${group}-${name.replace(/[A-Z]/g, '-$&').toLowerCase()}`;
+      const variable = variableOf(group, name);
       const lines = [`  ${variable}: ${toCss(value)};`];
       // CSS sets the distance between letters apart from the font
       if (typeof value === 'object' && 'fontSize' in value) {
@@ -312,5 +321,24 @@ ${variables('sky', cssSky('dark'))}
 }
 }
 \`;
+`,
+);
+
+// The logo
+
+const logoOnPages = {
+  viewBox: `0 0 ${logo.width} ${logo.height}`,
+  strokeWidth: logo.lineWidth,
+  lines: logo.lines.map(({ role, d }) => ({
+    stroke: `var(${variableOf('color', role)})`,
+    d,
+  })),
+};
+
+await writeGenerated(
+  'apps/services/identity/src/generated/logo.ts',
+  `
+/** Fitadel's logo: lines with round ends, in the colours of the page's theme */
+export const LOGO = ${JSON.stringify(logoOnPages, null, 2)};
 `,
 );

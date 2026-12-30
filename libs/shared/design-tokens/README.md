@@ -1,15 +1,17 @@
 # design-tokens
 
-The look of Fitadel as data: colours, skies, text styles, distances and rounded corners
-([ADR-0017](../../../docs/adr/0017-design-tokens-from-one-source.md)). The source is JSON in the
-[Design Tokens format](https://www.designtokens.org/). Two files are generated from it and
-committed:
+The look of Fitadel as data: colours, skies, text styles, distances, rounded corners, and the
+logo ([ADR-0017](../../../docs/adr/0017-design-tokens-from-one-source.md)). The source is JSON in
+the [Design Tokens format](https://www.designtokens.org/), and an SVG file for the logo. These
+files are generated from it and committed:
 
 - [tokens.dart](../../clients/design-system/lib/src/generated/tokens.dart) in the design
   system, for the app;
 - [design-tokens.ts](../../../apps/services/identity/src/generated/design-tokens.ts) in
   identity, for the sign-in pages: CSS variables such as `--color-text-soft` for the role
-  `textSoft`. They have the dark and the light theme and the sky at midday.
+  `textSoft`. They have the dark and the light theme and the sky at midday;
+- [logo.ts](../../../apps/services/identity/src/generated/logo.ts) in identity: the logo on the
+  sign-in pages.
 
 | File in `tokens/`                 | Holds                                                                   |
 | --------------------------------- | ----------------------------------------------------------------------- |
@@ -33,3 +35,15 @@ contrast is tested.
    used to the [contrast test](../../clients/design-system/test/contrast_test.dart).
 4. Look at the result in the [playground](../../../apps/clients/widgetbook/README.md) and
    update its pictures. The sign-in pages have no pictures: open them in a browser.
+
+## Changing the logo
+
+[logo.svg](logo/logo.svg) is its only drawing. It consists of `<path>` lines with round ends and
+one width, each in the colour of a role: `stroke="var(--color-burned)"`. A browser or a drawing
+program that opens the file knows no roles and shows no colours.
+
+1. Change the file and run `pnpm nx tokens-generate design-tokens`. It stops when the logo has
+   something it can't draw everywhere, such as a filled shape. Teach
+   [logo.ts](src/logo.ts) and [generate.ts](src/generate.ts) to draw it then.
+2. Run `pnpm nx test design-tokens`.
+3. Look at the sign-in pages in a browser, in both themes.

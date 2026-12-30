@@ -1,4 +1,4 @@
-// GENERATED from libs/shared/design-tokens: change the JSON files there and run
+// GENERATED from libs/shared/design-tokens: change the files there and run
 // `pnpm nx tokens-generate design-tokens`.
 
 /** The design tokens as CSS variables, in the light and in the dark theme */
