@@ -31,19 +31,19 @@
 
 ## 3. The app can sign in, without a page yet
 
-- [ ] 3.1 Add the address given at build time (design.md, decision 9) and Android's manifest:
+- [x] 3.1 Add the address given at build time (design.md, decision 9) and Android's manifest:
       permission for the internet, the way back from the browser, no backup and no copy to
       another phone. Describe running the app on a phone against the local stack in the app's
       README. Verify: unit tests for `https`, `localhost` and any other `http` address; the
       merged manifest of a release build has all four.
-- [ ] 3.2 Add the client of `identity` on `oauth2`: whether it answers, the request, the answer,
+- [x] 3.2 Add the client of `identity` on `oauth2`: whether it answers, the request, the answer,
       the claims of the ID token, renewing, revoking, and errors of our own. Verify: unit tests
       with a fake server for each step, "An answer to a sign-in nobody started", a wrong `iss`,
       `aud`, `nonce` and an expired ID token, and that no message holds a token. Mutations: each
       of the five checks left out, one at a time.
-- [ ] 3.3 Add the encrypted storage. Verify: unit tests that data it can't read counts as signed
+- [x] 3.3 Add the encrypted storage. Verify: unit tests that data it can't read counts as signed
       out and is deleted.
-- [ ] 3.4 Add the repository with the rules of design.md, decisions 1, 5, 6 and 8. Verify: unit
+- [x] 3.4 Add the repository with the rules of design.md, decisions 1, 5, 6 and 8. Verify: unit
       tests that the try after a closed tab uses an ordinary one, that two requests for a token
       renew once, that the new refresh token is stored before the access token is handed out,
       that only `invalid_grant` ends a sign-in, and that a renewal which finishes after signing
