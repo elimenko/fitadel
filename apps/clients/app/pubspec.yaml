@@ -8,6 +8,7 @@ environment:
   sdk: ^3.14.0
 
 dependencies:
+  clock: 1.1.3
   fitadel_design_system: any
   flutter:
     sdk: flutter
@@ -19,6 +20,8 @@ dependencies:
   shared_preferences: 2.5.6
 
 dev_dependencies:
+  # The version that flutter_test needs
+  fake_async: any
   flutter_test:
     sdk: flutter
   # A storage in memory for the tests, in the version that shared_preferences needs

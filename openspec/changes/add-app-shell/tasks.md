@@ -85,7 +85,7 @@
 
 ## 7. The sky of the day
 
-- [ ] 7.1 Add the part of the day (design.md, decision 3) and use it on every page. Verify:
+- [x] 7.1 Add the part of the day (design.md, decision 3) and use it on every page. Verify:
       `pnpm nx test app` passes with tests one minute before and at each of the four hours, for
       "A new part of the day begins" and for "Coming back later". Mutations: `>=` becomes `>`
       at the hour; nothing happens when the app comes back.

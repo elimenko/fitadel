@@ -1,3 +1,4 @@
+import 'package:fitadel/daytime.dart';
 import 'package:fitadel/l10n/words.dart';
 import 'package:fitadel/settings/settings.dart';
 import 'package:fitadel/settings/settings_view_model.dart';
@@ -12,7 +13,7 @@ class const SettingsPage({super.key}) extends ConsumerWidget {
     final settings = ref.watch(settingsProvider);
     final change = ref.watch(settingsProvider.notifier).change;
     return AppPage(
-      daytime: .midday,
+      daytime: ref.watch(daytimeProvider),
       dimmed: true,
       header: PageHeader(words.settings),
       children: [
