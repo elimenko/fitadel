@@ -68,60 +68,74 @@ void main() {
     expect(place(), left);
   });
 
-  group('adding food', () {
-    Future<void> openAddFood(WidgetTester tester) async {
-      await openApp(tester);
-      await goTo(tester, 'Goals');
-      await tester.tap(find.bySemanticsLabel('Add food'));
-      await tester.pumpAndSettle();
-      expect(openPage(tester), 'Add food');
-    }
+  Future<void> openAddFood(WidgetTester tester) async {
+    await openApp(tester);
+    await goTo(tester, 'Goals');
+    await tester.tap(find.bySemanticsLabel('Add food'));
+    await tester.pumpAndSettle();
+    expect(openPage(tester), 'Add food');
+  }
 
-    testWidgets('Opening and closing Add food', (tester) async {
-      await openAddFood(tester);
+  testWidgets('Opening and closing Add food', (tester) async {
+    await openAddFood(tester);
 
-      await tester.tap(find.byTooltip('Close'));
-      await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Close'));
+    await tester.pumpAndSettle();
 
-      expect(openPage(tester), 'Goals');
+    expect(openPage(tester), 'Goals');
+  });
+
+  group('going back', () {
+    /// What the app has told the phone, by the name of the call
+    final told = <String, Object?>{};
+
+    setUp(() {
+      told.clear();
+      final phone =
+          TestWidgetsFlutterBinding.ensureInitialized().defaultBinaryMessenger
+            ..setMockMethodCallHandler(SystemChannels.platform, (call) async {
+              told[call.method] = call.arguments;
+              return null;
+            });
+      addTearDown(
+        () => phone.setMockMethodCallHandler(SystemChannels.platform, null),
+      );
     });
+
+    /// Whether the phone asks the app. If not, newer ones just close it.
+    Object? asksTheApp() => told['SystemNavigator.setFrameworkHandlesBack'];
 
     testWidgets('Back from Add food', (tester) async {
       await openAddFood(tester);
+      expect(asksTheApp(), isTrue);
 
       await goBack(tester);
 
       expect(openPage(tester), 'Goals');
     });
-  });
 
-  testWidgets('Back from another main page', (tester) async {
-    await openApp(tester);
-    await goTo(tester, 'Goals');
+    testWidgets('Back from another main page', (tester) async {
+      await openApp(tester);
+      await goTo(tester, 'Goals');
+      expect(asksTheApp(), isTrue);
 
-    await goBack(tester);
+      await goBack(tester);
 
-    expect(openPage(tester), 'Diary');
-  });
+      expect(openPage(tester), 'Diary');
+    });
 
-  testWidgets('Back from the Diary', (tester) async {
-    final calls = <String>[];
-    final phone = tester.binding.defaultBinaryMessenger
-      ..setMockMethodCallHandler(SystemChannels.platform, (call) async {
-        calls.add(call.method);
-        return null;
-      });
-    addTearDown(
-      () => phone.setMockMethodCallHandler(SystemChannels.platform, null),
-    );
-    await openApp(tester);
-    // Also after other pages were open
-    await goTo(tester, 'Goals');
-    await goBack(tester);
-    expect(calls, isNot(contains('SystemNavigator.pop')));
+    testWidgets('Back from the Diary', (tester) async {
+      await openApp(tester);
+      // Also after other pages were open
+      await goTo(tester, 'Goals');
+      await goBack(tester);
+      expect(asksTheApp(), isFalse);
+      expect(told, isNot(contains('SystemNavigator.pop')));
 
-    await goBack(tester);
+      // Older phones ask every time
+      await goBack(tester);
 
-    expect(calls, contains('SystemNavigator.pop'));
+      expect(told, contains('SystemNavigator.pop'));
+    });
   });
 }

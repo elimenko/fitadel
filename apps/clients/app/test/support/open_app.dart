@@ -24,6 +24,7 @@ Future<void> openApp(
   addTearDown(tester.platformDispatcher.clearAllTestValues);
   SharedPreferencesAsyncPlatform.instance =
       InMemorySharedPreferencesAsync.withData(stored);
+  tester.binding.handleAppLifecycleStateChanged(.resumed);
   await app.main();
   await tester.pumpAndSettle();
 }
