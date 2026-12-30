@@ -63,6 +63,8 @@ UI/UX is designed mobile-first on every platform.
 - [ ] Terraform: remote state, modules, plans on pull requests
 - [ ] Deployments from GitHub Actions to AWS through OpenID Connect, with no stored keys
 - [ ] Cloud environment: network, PostgreSQL, Kafka, the services and the web app
+- [ ] A domain of our own, for the web app, the sign-in pages and the way back into the
+      Android app
 - [ ] Continuous delivery on merge; running cost and teardown documented
 - [ ] Monitoring and alerting for the cloud environment: the Phase 3 SLO alerts, with
       real notifications
