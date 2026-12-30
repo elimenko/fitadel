@@ -64,11 +64,19 @@ void main() {
     expect(openPage(tester), 'Дневник');
   });
 
-  testWidgets('A phone with several languages', (tester) async {
-    await openApp(tester, languages: [polish, russian]);
+  for (final (languages, title) in [
+    ([polish, russian], 'Дневник'),
+    // A later language isn't better for having no country
+    ([polish, russian, const Locale('en')], 'Дневник'),
+    ([polish, const Locale('en', 'US'), const Locale('ru')], 'Diary'),
+  ]) {
+    final names = languages.join(', ');
+    testWidgets('A phone with several languages: $names', (tester) async {
+      await openApp(tester, languages: languages);
 
-    expect(openPage(tester), 'Дневник');
-  });
+      expect(openPage(tester), title);
+    });
+  }
 
   testWidgets('A phone in another language', (tester) async {
     await openApp(tester, languages: [polish]);
