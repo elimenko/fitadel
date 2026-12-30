@@ -88,13 +88,20 @@ void main() {
     expect(openPage(tester), 'Дневник');
   });
 
-  testWidgets("choices that can't be read count as not chosen", (tester) async {
+  testWidgets("goes on with a storage that doesn't work", (tester) async {
     await openApp(tester);
     SharedPreferencesAsyncPlatform.instance = _BrokenStorage();
 
     await startAgain(tester);
+    await tester.pump();
 
     expect(look(tester), (Brightness.light, BackgroundStyle.sky));
+    expect(tester.takeException(), isA<PlatformException>());
+
+    await choose(tester, 'Dark');
+
+    expect(look(tester), (Brightness.dark, BackgroundStyle.sky));
+    expect(tester.takeException(), isA<PlatformException>());
   });
 }
 
@@ -104,6 +111,13 @@ final class _BrokenStorage extends InMemorySharedPreferencesAsync {
   @override
   Future<Map<String, Object>> getPreferences(
     GetPreferencesParameters parameters,
+    SharedPreferencesOptions options,
+  ) => throw PlatformException(code: 'broken');
+
+  @override
+  Future<bool> setString(
+    String key,
+    String value,
     SharedPreferencesOptions options,
   ) => throw PlatformException(code: 'broken');
 }
