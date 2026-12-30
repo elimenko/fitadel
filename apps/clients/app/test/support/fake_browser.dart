@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_web_auth_2_platform_interface/flutter_web_auth_2_platform_interface.dart';
 
@@ -10,7 +12,7 @@ class FakeBrowser extends FlutterWebAuth2Platform {
 
   /// What the person does with the page that opens. Gives the address that the
   /// browser goes to then, or null when they close it.
-  Uri? Function(Uri page) person;
+  FutureOr<Uri?> Function(Uri page) person;
 
   /// Whether each page so far opened in an Auth Tab, not in an ordinary one
   final authTabs = <bool>[];
@@ -22,7 +24,7 @@ class FakeBrowser extends FlutterWebAuth2Platform {
     required Map<String, dynamic> options,
   }) async {
     authTabs.add(options['preferAuthTabs'] as bool);
-    final address = person(Uri.parse(url));
+    final address = await person(Uri.parse(url));
     if (address != null && address.isScheme(callbackUrlScheme)) {
       return '$address';
     }

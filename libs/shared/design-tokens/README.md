@@ -7,6 +7,8 @@ files are generated from it and committed:
 
 - [tokens.dart](../../clients/design-system/lib/src/generated/tokens.dart) in the design
   system, for the app;
+- [logo.dart](../../clients/design-system/lib/src/generated/logo.dart) there too: the logo on the
+  app's pages;
 - [design-tokens.ts](../../../apps/services/identity/src/generated/design-tokens.ts) in
   identity, for the sign-in pages: CSS variables such as `--color-text-soft` for the role
   `textSoft`. They have the dark and the light theme and the sky at midday;
@@ -52,8 +54,9 @@ program that opens the file knows no roles and shows no colours. Keep the lines 
    [logo.ts](src/logo.ts) and [generate.ts](src/generate.ts) to draw it then.
 2. Run `pnpm nx test design-tokens`. It says when a line can hardly be seen on the background
    of Android's icon, or when some phones would cut it off.
-3. Look at the sign-in pages and their tab in a browser, and at the app's icon and start screen
-   on a phone, in both themes.
+3. Update the pictures of the [playground](../../../apps/clients/widgetbook/README.md) and look at
+   them. Look at the sign-in pages and their tab in a browser, and at the app's icon and start
+   screen on a phone, in both themes.
 
 The background of Android's icon is one of the skies: `ICON_SKY` in [icon.ts](src/icon.ts) says
 which one.

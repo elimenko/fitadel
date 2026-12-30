@@ -22,6 +22,10 @@ class const AppPage({
   /// Between the sections
   final double spacing = AppSpacing.xxl,
 
+  /// For a page with little on it: sits at the lower end of the screen. When
+  /// that is too low, it comes after the sections and scrolls with them.
+  final Widget? footer,
+
   /// Stays in place while the page scrolls
   final Widget? bottomBar,
   super.key,
@@ -46,17 +50,21 @@ class const AppPage({
                     padding: const EdgeInsets.symmetric(vertical: _edge),
                     child: Column(
                       mainAxisSize: .min,
+                      mainAxisAlignment: .spaceBetween,
                       crossAxisAlignment: .stretch,
                       spacing: spacing,
                       children: [
-                        ?header,
-                        for (final child in children)
-                          Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: AppSpacing.xl,
-                            ),
-                            child: child,
-                          ),
+                        Column(
+                          crossAxisAlignment: .stretch,
+                          spacing: spacing,
+                          children: [
+                            ?header,
+                            for (final child in children)
+                              Padding(padding: _sides, child: child),
+                          ],
+                        ),
+                        if (footer case final footer?)
+                          Padding(padding: _sides, child: footer),
                       ],
                     ),
                   ),
@@ -71,6 +79,8 @@ class const AppPage({
 
   /// Between the content and the upper and lower end of the page
   static const double _edge = AppSpacing.xxl;
+
+  static const _sides = EdgeInsets.symmetric(horizontal: AppSpacing.xl);
 
   /// The clock at the top of the phone and its buttons at the bottom: they lie
   /// on our page, so they need the colour that can be read there

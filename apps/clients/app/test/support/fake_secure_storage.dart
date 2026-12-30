@@ -12,6 +12,10 @@ class FakeSecureStorage extends TestFlutterSecureStoragePlatform {
     FlutterSecureStoragePlatform.instance = this;
   }
 
+  /// What an earlier start has stored for a person who signed in then
+  static const signedIn =
+      '{"refreshToken": "secret-old", "email": "anna@example.com"}';
+
   /// What it can no longer do
   Set<String> broken = const {};
 

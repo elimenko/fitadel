@@ -1,5 +1,5 @@
+import 'package:fitadel_design_system/src/svg_path.dart';
 import 'package:flutter/widgets.dart';
-import 'package:path_parsing/path_parsing.dart';
 
 /// The icons of the app: thin lines with round ends, in a box of 24 x 24. Each
 /// one is the `d` of an SVG path.
@@ -48,38 +48,16 @@ enum AppIcons(final String _data) {
   calendar(
     'M6.6 4.8h10.8a3 3 0 0 1 3 3v9.6a3 3 0 0 1-3 3H6.6a3 3 0 0 1-3-3V7.8 '
     'a3 3 0 0 1 3-3zM3.6 9.6h16.8M8.4 2.4v4.8M15.6 2.4v4.8',
+  ),
+
+  // Messages
+  problem(
+    'M3.3 12a8.7 8.7 0 1 0 17.4 0a8.7 8.7 0 1 0-17.4 0M12 7.6v5.2M12 16.3v.01',
   );
 
   static final _outlines = <AppIcons, Path>{};
 
-  Path get _outline => _outlines[this] ??= () {
-    final builder = _PathBuilder();
-    writeSvgPathDataToPath(_data, builder);
-    return builder.path;
-  }();
-}
-
-class _PathBuilder() extends PathProxy {
-  final path = Path();
-
-  @override
-  void moveTo(double x, double y) => path.moveTo(x, y);
-
-  @override
-  void lineTo(double x, double y) => path.lineTo(x, y);
-
-  @override
-  void cubicTo(
-    double x1,
-    double y1,
-    double x2,
-    double y2,
-    double x3,
-    double y3,
-  ) => path.cubicTo(x1, y1, x2, y2, x3, y3);
-
-  @override
-  void close() => path.close();
+  Path get _outline => _outlines[this] ??= readSvgPath(_data);
 }
 
 /// Shows one of the [AppIcons]. As with Material's `Icon`, size and colour come

@@ -20,12 +20,12 @@ final Map<String, ThemeData> _themes = {
 
 /// Everything that can lie under a colour in a theme
 class _Places(final AppTheme theme) {
-  /// The page below a height: every colour of its skies, or its only one
-  Set<Color> page({double from = 24}) => switch (theme.skies) {
+  /// The page between two heights: every colour of its skies, or its only one
+  Set<Color> page({double from = 24, double to = 860}) => switch (theme.skies) {
     null => {theme.colors.background},
     final skies => {
       for (final sky in skies.values)
-        for (var y = from; y <= 860; y += 10)
+        for (var y = from; y <= to; y += 10)
           for (var x = 0.0; x <= 390; x += 15) skyAt(sky, Offset(x, y), 390),
     },
   };
@@ -40,6 +40,10 @@ class _Places(final AppTheme theme) {
   late final Set<Color> belowHeader = page(from: 110);
 
   late final Set<Color> dimmedPage = on(_colors.veil, page());
+
+  /// Between the midday sun and the light above the morning's horizon. In a
+  /// browser the page has no status bar, so the logo begins higher there.
+  late final Set<Color> logo = on(_colors.veil, page(from: 160, to: 320));
 
   /// In the lower part of a page, or below the header of a dimmed one
   late final Set<Color> cards = on(_colors.surface, {
@@ -144,6 +148,8 @@ void main() {
       ]) {
         check(what, color, places.grooves, graphic);
       }
+      // Not its inner arc: the outer one is enough to see the logo
+      check('the logo', colors.burned, places.logo, graphic);
       check('balance', colors.balance, places.belowHeader, graphic);
       check(
         'strong outline on the page',

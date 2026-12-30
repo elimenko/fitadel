@@ -14,9 +14,11 @@ import 'package:fitadel_widgetbook/examples/goals.dart';
 import 'package:fitadel_widgetbook/foundations/background.dart';
 import 'package:fitadel_widgetbook/foundations/colors.dart';
 import 'package:fitadel_widgetbook/foundations/icons.dart';
+import 'package:fitadel_widgetbook/foundations/logo.dart';
 import 'package:fitadel_widgetbook/foundations/text_styles.dart';
 import 'package:fitadel_widgetbook/pages/main_pages.dart';
 import 'package:fitadel_widgetbook/pages/settings.dart';
+import 'package:fitadel_widgetbook/pages/welcome.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook/widgetbook.dart';
 
@@ -31,6 +33,7 @@ final List<WidgetbookNode> useCases = [
       colorUseCases,
       textStyleUseCases,
       iconUseCases,
+      logoUseCases,
     ],
   ),
   WidgetbookFolder(
@@ -53,7 +56,7 @@ final List<WidgetbookNode> useCases = [
   // The pages of the app itself, with invented data
   WidgetbookFolder(
     name: 'Pages',
-    children: [mainPageUseCases, settingsUseCases],
+    children: [welcomeUseCases, mainPageUseCases, settingsUseCases],
   ),
   // Pages made of the components alone. Each one leaves when the app has it.
   WidgetbookFolder(

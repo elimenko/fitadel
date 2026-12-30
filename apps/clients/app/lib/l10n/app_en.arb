@@ -20,5 +20,13 @@
   "backgroundSky": "Sky",
   "backgroundPlain": "Plain",
   "@backgroundPlain": { "description": "A single colour" },
-  "language": "Language"
+  "language": "Language",
+  "whatItIsFor": "What you eat and what you burn, day by day.",
+  "signIn": "Sign in",
+  "signingIn": "Signing in…",
+  "newHere": "New here? You can create an account on the next page.",
+  "signedOut": "You’ve been signed out. Sign in again to continue.",
+  "noConnection": "Can’t reach Fitadel. Check your connection and try again.",
+  "signInFailed": "The sign-in didn’t work. Try again.",
+  "signInComesLater": "Signing in from the browser comes later. For now, use the Android app."
 }

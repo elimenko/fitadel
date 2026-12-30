@@ -12,6 +12,18 @@ final cardUseCases = WidgetbookComponent(
         'Card': const Card(
           child: SizedBox(height: 80, child: Center(child: Text('Content'))),
         ),
+        'A message that something went wrong': Builder(
+          builder: (context) => Card(
+            child: ListTile(
+              leading: const AppIcon(AppIcons.problem),
+              iconColor: context.colors.error,
+              title: const Text(
+                'Can’t reach Fitadel. Try again.',
+                style: AppTextStyles.body,
+              ),
+            ),
+          ),
+        ),
         'With rows': Card(
           child: Column(
             children: [

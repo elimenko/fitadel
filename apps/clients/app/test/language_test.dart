@@ -25,30 +25,36 @@ void main() {
     };
   }
 
-  /// Goes through the whole app and returns the titles of its pages. No word
-  /// may have a letter of the other [alphabet], apart from the name of its
-  /// language.
+  /// No word on the open page may have a letter of the other [alphabet], apart
+  /// from names.
+  void readPage(
+    WidgetTester tester, {
+    required String alphabet,
+    required Pattern except,
+  }) {
+    for (final said in words(tester)) {
+      expect(said.replaceAll(except, ''), isNot(matches('[$alphabet]')));
+    }
+  }
+
+  /// Goes through the whole app and returns the titles of its pages
   Future<List<String>> readEveryPage(
     WidgetTester tester, {
     required String alphabet,
-    required String except,
+    required Pattern except,
   }) async {
     final titles = <String>[];
     await onEveryPage(tester, () {
       titles.add(openPage(tester));
-      for (final said in words(tester)) {
-        expect(
-          said.replaceAll(except, ''),
-          isNot(matches('[$alphabet]')),
-          reason: 'on the page "${titles.last}"',
-        );
-      }
+      readPage(tester, alphabet: alphabet, except: except);
     });
     return titles;
   }
 
   testWidgets('The app in Russian', (tester) async {
-    await openApp(tester, languages: [russian]);
+    await openApp(tester, languages: [russian], signedIn: false);
+    readPage(tester, alphabet: 'A-Za-z', except: 'Fitadel');
+    await signIn(tester);
 
     expect(await readEveryPage(tester, alphabet: 'A-Za-z', except: 'English'), [
       'Дневник',

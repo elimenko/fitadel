@@ -33,9 +33,7 @@ void main() {
   /// Opens the app of a person who signed in before
   Future<SignInRepository> openSignedIn() {
     identity.refreshToken = 'secret-old';
-    phone = FakeSecureStorage.install(
-      stored: '{"refreshToken": "secret-old", "email": "anna@example.com"}',
-    );
+    phone = FakeSecureStorage.install(stored: FakeSecureStorage.signedIn);
     return open();
   }
 
