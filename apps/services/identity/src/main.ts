@@ -24,10 +24,10 @@ async function bootstrap() {
   trustProxies(app, config.get('TRUST_PROXY_HOPS', { infer: true }));
 
   // The font and the pictures of the sign-in pages. The build copies them next to this
-  // file; browsers ask again after 30 days.
+  // file. Browsers ask again after a day, so that a new logo soon reaches their tabs too.
   app.useStaticAssets(join(__dirname, 'assets'), {
     prefix: ASSETS_PATH,
-    maxAge: '30d',
+    maxAge: '1d',
   });
 
   // The OpenID Provider is a Koa app; Express strips the /oidc prefix before handing
