@@ -129,6 +129,17 @@ jobs:
       - run: flutter pub get --enforce-lockfile
         if: steps.affected.outputs.projects != '[]'
 
+      # `flutter pub get` has just written the words of the app as Dart (its l10n.yaml)
+      - name: Check that the generated files are up to date
+        if: steps.affected.outputs.projects != '[]'
+        run: |
+          changes=$(git status --porcelain)
+          if [ -n "$changes" ]; then
+            echo "$changes"
+            echo "Generated files are out of date: run 'flutter pub get' and commit"
+            exit 1
+          fi
+
       - run: pnpm nx affected -t lint test --exclude='*,!tag:platform:flutter' --output-style=static
         if: steps.affected.outputs.projects != '[]'
 

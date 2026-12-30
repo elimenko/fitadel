@@ -1,0 +1,10 @@
+# Flutter writes the words of the app as Dart from the files in lib/l10n: with every build,
+# `flutter run` and `flutter pub get`
+arb-dir: lib/l10n
+template-arb-file: app_en.arb
+output-dir: lib/l10n/generated
+output-localization-file: app_localizations.dart
+# Words that a language lacks; test/l10n_test.dart expects none
+untranslated-messages-file: lib/l10n/generated/untranslated.json
+nullable-getter: false
+format: true
