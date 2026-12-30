@@ -20,6 +20,25 @@ Press `r` in the terminal to reload after a change. For a phone, see
 | `pnpm nx build-web app`     | the web version, in `build/web`                 |
 | `pnpm nx build-android app` | a debug APK, in `build/app/outputs/flutter-apk` |
 
+### On a phone, with the local stack
+
+The app expects Fitadel at `http://localhost:8080`, which is the gateway of the local stack. On a
+phone that address means the phone itself, so `adb` has to lead it to the computer:
+
+```bash
+docker compose up -d             # in the repository root
+pnpm nx serve identity           # keeps running; its README has the first start
+adb reverse tcp:8080 tcp:8080    # the phone's port 8080 leads to the computer's
+cd apps/clients/app && flutter run
+```
+
+- `adb` is in the folder `platform-tools` of the Android SDK
+  ([platforms.md](../../../docs/development/platforms.md)).
+- If the app stops reaching Fitadel, run `adb reverse` again: the phone forgets it when it's
+  unplugged, and sometimes when it's unlocked.
+- For Fitadel somewhere else, add `--dart-define=FITADEL_URL=https://…` to `flutter run` or
+  `flutter build`. The app refuses to start with an `http` address other than `localhost`.
+
 ## Where things go
 
 The app has the layers of
@@ -28,6 +47,7 @@ The app has the layers of
 | What                                                                   | Where                                                                     |
 | ---------------------------------------------------------------------- | ------------------------------------------------------------------------- |
 | the frame: the start, the look, the sky, the pages' addresses, the bar | `main.dart`, `app.dart`, `daytime.dart`, `router.dart`, `main_pages.dart` |
+| the server's address, and what goes into the phone's log               | `server.dart`, `report.dart`                                              |
 | everything that belongs to one feature                                 | its folder, such as `settings/`                                           |
 | a page: shows the state and passes on what people do                   | `settings_page.dart`                                                      |
 | a view model: the state and the logic behind it                        | `settings_view_model.dart`, a Riverpod notifier                           |

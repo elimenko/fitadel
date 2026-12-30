@@ -1,3 +1,4 @@
+import 'package:fitadel/report.dart';
 import 'package:fitadel/settings/settings.dart';
 import 'package:fitadel_design_system/fitadel_design_system.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -24,7 +25,7 @@ class SettingsRepository(
       );
     } on Object catch (error, stack) {
       // Choices that can't be read count as not chosen
-      _report('reading', error, stack);
+      report('reading the settings', error, stack);
     }
     // Null for a choice that this version of the app doesn't have
     T? read<T extends Enum>(String key, List<T> choices) =>
@@ -58,18 +59,7 @@ class SettingsRepository(
         if (choice != null) await _storage.setString(key, choice.name);
       }
     } on Object catch (error, stack) {
-      _report('keeping', error, stack);
+      report('keeping the settings', error, stack);
     }
   }
-
-  /// Writes to the device's log what the app goes on without
-  static void _report(String what, Object error, StackTrace stack) =>
-      FlutterError.reportError(
-        FlutterErrorDetails(
-          exception: error,
-          stack: stack,
-          library: 'fitadel',
-          context: ErrorDescription('while $what the settings'),
-        ),
-      );
 }
