@@ -9,7 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 final NotifierProvider<SignInViewModel, SignInState> signInProvider =
     NotifierProvider(SignInViewModel.new);
 
-/// Whether someone is signed in, and signs them in
+/// Whether someone is signed in, and signs them in and out
 class SignInViewModel extends Notifier<SignInState> {
   @override
   SignInState build() {
@@ -58,5 +58,11 @@ class SignInViewModel extends Notifier<SignInState> {
       report('signing in', error.runtimeType, stack);
       state = const SignedOut(.failed);
     }
+  }
+
+  /// Signs the person out. They don't wait for the server.
+  void signOut() {
+    unawaited(ref.read(signInRepositoryProvider)?.signOut());
+    state = const SignedOut();
   }
 }

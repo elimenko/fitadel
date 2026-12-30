@@ -286,6 +286,153 @@ void main() {
     expectWelcomePage(tester, message: signedOut);
   });
 
+  scenario('Looking at the account', (tester) async {
+    await openApp(tester, signedIn: false);
+    await signIn(tester);
+
+    await goTo(tester, 'Settings');
+    expect(find.text('anna@example.com'), findsOneWidget);
+
+    // Also from what the phone has stored
+    identity.isReachable = false;
+    await startAgain(tester);
+    await tester.pumpAndSettle();
+    await goTo(tester, 'Settings');
+    expect(find.text('anna@example.com'), findsOneWidget);
+  });
+
+  group('Signing out:', () {
+    Future<void> openQuestion(WidgetTester tester) async {
+      await goTo(tester, 'Settings');
+      await tester.tap(find.text('Sign out'));
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsOneWidget);
+    }
+
+    Future<void> answer(WidgetTester tester, String answer) async {
+      await tester.tap(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.text(answer),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    scenario('Signing out in Settings', (tester) async {
+      await openApp(tester);
+
+      await openQuestion(tester);
+      await answer(tester, 'Sign out');
+
+      expectWelcomePage(tester);
+      expect(storage.signIn, isNull);
+      // Nobody can use a copy of it either
+      expect(identity.refreshToken, isNull);
+    });
+
+    for (final (how, change) in <(String, Future<void> Function(WidgetTester))>[
+      ('with "Cancel"', (tester) => answer(tester, 'Cancel')),
+      ('by going back', goBack),
+      (
+        'by tapping beside the question',
+        (tester) async {
+          await tester.tapAt(const Offset(10, 10));
+          await tester.pumpAndSettle();
+        },
+      ),
+    ]) {
+      scenario('Changing their mind $how', (tester) async {
+        await openApp(tester);
+
+        await openQuestion(tester);
+        await change(tester);
+
+        expect(find.byType(AlertDialog), findsNothing);
+        expect(openPage(tester), 'Settings');
+        expect(storage.signIn, isNotNull);
+        expect(identity.refreshToken, isNotNull);
+      });
+    }
+
+    scenario('Signing out without a connection', (tester) async {
+      await openApp(tester);
+      final noticed = Completer<void>();
+      identity
+        ..isReachable = false
+        ..delay = noticed.future;
+
+      await openQuestion(tester);
+      await answer(tester, 'Sign out');
+
+      expectWelcomePage(tester);
+      expect(storage.signIn, isNull);
+
+      // They asked for it, so there is nothing to tell them
+      noticed.complete();
+      await tester.pumpAndSettle();
+      expectWelcomePage(tester);
+    });
+
+    scenario('the next person sees their own account', (tester) async {
+      await openApp(tester);
+      await openQuestion(tester);
+      await answer(tester, 'Sign out');
+
+      identity.claims = const {'email': 'boris@example.com'};
+      await signIn(tester);
+
+      expectDiary(tester);
+      await goTo(tester, 'Settings');
+      expect(find.text('boris@example.com'), findsOneWidget);
+      expect(find.text('anna@example.com', skipOffstage: false), findsNothing);
+    });
+
+    scenario('the question leaves with the page', (tester) async {
+      await openApp(tester);
+      await openQuestion(tester);
+      leaveApp(tester);
+      identity.end();
+      await tester.pump(const Duration(minutes: 10));
+
+      await returnToApp(tester);
+
+      expect(find.byType(AlertDialog), findsNothing);
+      expectWelcomePage(tester, message: signedOut);
+    });
+
+    scenario('screen readers say the question', (tester) async {
+      await openApp(tester);
+
+      await openQuestion(tester);
+
+      expect(
+        find.semantics.byPredicate(
+          (node) =>
+              node.label == 'Sign out of Fitadel?' &&
+              node.flagsCollection.namesRoute,
+        ),
+        findsOne,
+      );
+    });
+
+    scenario('the welcome page keeps the chosen look', (tester) async {
+      await openApp(tester);
+      await goTo(tester, 'Settings');
+      await tester.tap(find.text('Dark'));
+      await tester.tap(find.text('Русский'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Выйти'));
+      await tester.pumpAndSettle();
+      await answer(tester, 'Выйти');
+
+      expectWelcomePage(tester);
+      expect(find.text('Войти'), findsOneWidget);
+      final page = tester.element(find.byType(AppPage));
+      expect(Theme.brightnessOf(page), Brightness.dark);
+    });
+  });
+
   scenario('A new phone', (tester) async {
     await openApp(tester);
     // If Android copied the data after all, the key would still be missing

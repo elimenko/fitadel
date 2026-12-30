@@ -56,12 +56,19 @@ void main() {
     readPage(tester, alphabet: 'A-Za-z', except: 'Fitadel');
     await signIn(tester);
 
-    expect(await readEveryPage(tester, alphabet: 'A-Za-z', except: 'English'), [
+    final names = RegExp('Fitadel|English|anna@example.com');
+    expect(await readEveryPage(tester, alphabet: 'A-Za-z', except: names), [
       'Дневник',
       'Цели',
       'Настройки',
       'Добавить еду',
     ]);
+
+    await goTo(tester, 'Настройки');
+    await tester.tap(find.text('Выйти'));
+    await tester.pumpAndSettle();
+    expect(find.text('Выйти из Fitadel?'), findsOneWidget);
+    readPage(tester, alphabet: 'A-Za-z', except: names);
   });
 
   testWidgets('A phone in Russian', (tester) async {

@@ -20,7 +20,8 @@ class FakeIdentity {
   /// What it answers instead of what it should
   http.Response? answer;
 
-  /// What its answers wait for on their way to the phone
+  /// What its answers wait for on their way to the phone, or how long the phone
+  /// takes to notice that it can't reach it
   Future<void>? delay;
 
   /// What it writes into an ID token instead of what it should
@@ -64,7 +65,10 @@ class FakeIdentity {
         ? request.bodyFields
         : const <String, String>{};
     requests.add((what, sent));
-    if (!isReachable) throw http.ClientException('Connection failed');
+    if (!isReachable) {
+      await delay;
+      throw http.ClientException('Connection failed');
+    }
     final result =
         answer ??
         switch (what) {

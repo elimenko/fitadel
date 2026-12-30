@@ -2,6 +2,7 @@ import 'package:fitadel/daytime.dart';
 import 'package:fitadel/l10n/words.dart';
 import 'package:fitadel/settings/settings.dart';
 import 'package:fitadel/settings/settings_view_model.dart';
+import 'package:fitadel/sign_in/account.dart';
 import 'package:fitadel_design_system/fitadel_design_system.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -17,6 +18,7 @@ class const SettingsPage({super.key}) extends ConsumerWidget {
       dimmed: true,
       header: PageHeader(words.settings),
       children: [
+        const Account(),
         _Choice(
           words.theme,
           options: {

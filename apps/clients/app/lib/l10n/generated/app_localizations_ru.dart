@@ -61,6 +61,22 @@ class AppLocalizationsRu extends AppLocalizations {
   String get language => 'Язык';
 
   @override
+  String get account => 'Аккаунт';
+
+  @override
+  String get signOut => 'Выйти';
+
+  @override
+  String get signOutQuestion => 'Выйти из Fitadel?';
+
+  @override
+  String get signOutHint =>
+      'Дневник останется в вашем аккаунте. Чтобы увидеть его снова, войдите.';
+
+  @override
+  String get cancel => 'Отмена';
+
+  @override
   String get whatItIsFor => 'Сколько съедено и сожжено, день за днём.';
 
   @override

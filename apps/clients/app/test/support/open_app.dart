@@ -90,8 +90,8 @@ Future<void> goBack(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
-/// Opens every page of the app one after the other, in any language, and lets
-/// [look] at each
+/// Opens every page for people who are signed in, one after the other and in
+/// any language, and lets [look] at each
 Future<void> onEveryPage(WidgetTester tester, void Function() look) async {
   Future<void> open(AppIcons icon) async {
     await tester.tap(

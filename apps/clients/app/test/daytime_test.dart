@@ -69,6 +69,19 @@ void main() {
     });
   });
 
+  testWidgets('A new part of the day begins on the welcome page', (
+    tester,
+  ) async {
+    await from(tester, DateTime(2026, 1, 15, 16, 59), () async {
+      await openApp(tester, signedIn: false);
+      expect(sky(tester), Daytime.midday);
+
+      await tester.pump(const Duration(minutes: 1));
+
+      expect(sky(tester), Daytime.evening);
+    });
+  });
+
   testWidgets('Coming back later', (tester) async {
     var time = DateTime(2026, 1, 15, 9);
     await withClock(Clock(() => time), () async {

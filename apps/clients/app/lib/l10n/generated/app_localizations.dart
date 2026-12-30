@@ -197,6 +197,36 @@ abstract class AppLocalizations {
   /// **'Language'**
   String get language;
 
+  /// No description provided for @account.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get account;
+
+  /// No description provided for @signOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get signOut;
+
+  /// No description provided for @signOutQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out of Fitadel?'**
+  String get signOutQuestion;
+
+  /// No description provided for @signOutHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your diary stays in your account. Sign in again to see it.'**
+  String get signOutHint;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
   /// No description provided for @whatItIsFor.
   ///
   /// In en, this message translates to:
