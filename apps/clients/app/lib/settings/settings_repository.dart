@@ -22,8 +22,9 @@ class SettingsRepository(
       stored = await storage.getAll(
         allowList: const {'theme', 'background', 'language'},
       );
-    } on Object {
+    } on Object catch (error, stack) {
       // Choices that can't be read count as not chosen
+      _report('reading', error, stack);
     }
     // Null for a choice that this version of the app doesn't have
     T? read<T extends Enum>(String key, List<T> choices) =>
@@ -41,18 +42,34 @@ class SettingsRepository(
     );
   }
 
-  /// Keeps these choices for the next start, and the others as they are
+  /// Keeps these choices for the next start, and the others as they are. If the
+  /// device can't, they last until the app is closed.
   Future<void> save({
     ThemeMode? theme,
     BackgroundStyle? background,
     Language? language,
   }) async {
-    for (final (key, choice) in [
-      ('theme', theme),
-      ('background', background),
-      ('language', language),
-    ]) {
-      if (choice != null) await _storage.setString(key, choice.name);
+    try {
+      for (final (key, choice) in [
+        ('theme', theme),
+        ('background', background),
+        ('language', language),
+      ]) {
+        if (choice != null) await _storage.setString(key, choice.name);
+      }
+    } on Object catch (error, stack) {
+      _report('keeping', error, stack);
     }
   }
+
+  /// Writes to the device's log what the app goes on without
+  static void _report(String what, Object error, StackTrace stack) =>
+      FlutterError.reportError(
+        FlutterErrorDetails(
+          exception: error,
+          stack: stack,
+          library: 'fitadel',
+          context: ErrorDescription('while $what the settings'),
+        ),
+      );
 }
