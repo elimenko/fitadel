@@ -10,12 +10,13 @@ the same way from every page.
 ### Requirement: Main pages
 
 The app SHALL have three main pages: Diary, Goals and Settings. From each of them the other
-two SHALL be one tap away, and it SHALL be clear which one is open. The app SHALL open with
-the Diary.
+two SHALL be one tap away, and it SHALL be clear which one is open. For a person who is
+signed in, the app SHALL open with the Diary.
 
 #### Scenario: Opening the app
 
-- **WHEN** a person opens the app
+- **GIVEN** a person who is signed in
+- **WHEN** they open the app
 - **THEN** they see the Diary, marked as the open page
 - **AND** they can go to Goals and to Settings
 

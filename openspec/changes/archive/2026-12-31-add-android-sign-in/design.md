@@ -3,7 +3,7 @@
 ## Context
 
 `identity` is a complete OpenID Provider
-([authentication](../../../docs/architecture/authentication.md)): authorization code with
+([authentication](../../../../docs/architecture/authentication.md)): authorization code with
 PKCE, refresh tokens that change on every use, pages for signing in, registering and
 resetting a password. Its only client is `fitadel-dev`, which exists outside production.
 `add-app-shell` gives the app its pages, settings and routes.
