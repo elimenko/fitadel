@@ -11,7 +11,7 @@ export const FEDERATION_TTL_MS = 10 * 60 * 1000;
 
 /** What the sign-in page does once the browser is back from Google */
 export type FederationResult =
-  | { outcome: 'signed_in'; accountId: string }
+  | { outcome: 'signed_in'; accountId: string; startedAt: Date }
   | { outcome: 'link_required'; email: string }
   | { outcome: 'email_unverified' }
   | { outcome: 'failed' };
@@ -78,6 +78,7 @@ export class FederationService {
           interactionUid,
           codeVerifier: checks.codeVerifier,
           nonce: checks.nonce,
+          startedAt: now,
           expiresAt: new Date(now.getTime() + FEDERATION_TTL_MS),
         },
       }),
@@ -127,6 +128,7 @@ export class FederationService {
       accountId: 'accountId' in result ? result.accountId : null,
       issuer: 'issuer' in result ? result.issuer : null,
       subject: 'subject' in result ? result.subject : null,
+      startedAt: attempt.startedAt,
       expiresAt: new Date(now.getTime() + FEDERATION_TTL_MS),
     };
     await this.prisma.federationResult.upsert({
@@ -154,6 +156,7 @@ export class FederationService {
       select: {
         outcome: true,
         accountId: true,
+        startedAt: true,
         expiresAt: true,
         account: { select: { email: true } },
       },
@@ -166,7 +169,11 @@ export class FederationService {
       where: { interactionUid },
     });
     if (row.outcome === 'signed_in' && row.accountId) {
-      return { outcome: 'signed_in', accountId: row.accountId };
+      return {
+        outcome: 'signed_in',
+        accountId: row.accountId,
+        startedAt: row.startedAt,
+      };
     }
     return row.outcome === 'email_unverified'
       ? { outcome: 'email_unverified' }

@@ -83,7 +83,7 @@ export class GoogleController {
         return this.provider.interactionFinished(
           req,
           res,
-          signedIn(result.accountId, new Date()),
+          signedIn(result.accountId, result.startedAt),
         );
       case 'link_required':
         return renderPage(
