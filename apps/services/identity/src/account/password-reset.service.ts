@@ -26,7 +26,8 @@ const CLEANUP_INTERVAL_MS = 60 * 60 * 1000;
 /**
  * "Forgot password": an emailed link proves the inbox, then a new password replaces the
  * old one and every session and refresh token of the account is revoked. A reset is
- * what people do when they think someone else got in, so it has to get them out.
+ * what people do when they think someone else got in, so it has to get them out. A
+ * sign-in that was under way with the old password no longer counts (signInPolicy).
  */
 @Injectable()
 export class PasswordResetService implements OnModuleInit, OnModuleDestroy {
@@ -131,6 +132,13 @@ export class PasswordResetService implements OnModuleInit, OnModuleDestroy {
       // (10 minutes): they're checked without asking identity.
       const revoked = await tx.$executeRaw`
         DELETE FROM oidc_payload WHERE payload->>'accountId' = ${accountId}`;
+      // Sign-in pages that are open in a browser of theirs stay, for the new password.
+      // The engine only shows them together with the session they began with, so they
+      // forget it.
+      await tx.$executeRaw`
+        UPDATE oidc_payload SET payload = payload - 'session'
+        WHERE model = 'Interaction' AND payload->'prompt'->>'name' = 'login'
+          AND payload->'session'->>'accountId' = ${accountId}`;
       await enqueueEmail(tx, passwordChangedEmail({ to: account.email }));
 
       this.logger.log({ accountId, revoked }, 'Password reset');

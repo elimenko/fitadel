@@ -45,6 +45,8 @@ model AccountPassword {
   account   Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
   /// PHC string: $argon2id$v=19$m=…,t=…,p=…$<salt>$<hash>
   hash      String
+  /// When the person chose it. A sign-in from before no longer counts (provider.ts), so
+  /// a better hash of the same password keeps this date.
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
 
   @@map("account_password")

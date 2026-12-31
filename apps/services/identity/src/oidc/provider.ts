@@ -51,23 +51,45 @@ const daysFor =
   (_ctx: KoaContextWithOIDC, { clientId }: { clientId?: string }) =>
     (clientId === APP_CLIENT.client_id ? days.app : days.others) * DAY;
 
-/**
- * When to ask for a sign-in: the engine's rules, and for the app every time. Any app on
- * the phone can use its name and its private address, so a browser that is still signed
- * in must not be enough to get a code (ADR-0018).
- */
-function signInPolicy() {
+/** When to ask for a sign-in: the engine's rules and two of ours */
+function signInPolicy(prisma: PrismaClient) {
   const { Check, base } = interactionPolicy;
   const policy = base();
-  policy
-    .get('login')
-    ?.checks.add(
-      new Check('app_always_asks', 'a sign-in is required', ({ oidc }) =>
-        oidc.client?.clientId === APP_CLIENT.client_id && !oidc.result?.login
-          ? Check.REQUEST_PROMPT
-          : Check.NO_NEED_TO_PROMPT,
-      ),
-    );
+  const askIf = (
+    reason: string,
+    isNeeded: (oidc: KoaContextWithOIDC['oidc']) => boolean | Promise<boolean>,
+  ) =>
+    policy
+      .get('login')
+      ?.checks.add(
+        new Check(reason, 'a sign-in is required', async ({ oidc }) =>
+          (await isNeeded(oidc))
+            ? Check.REQUEST_PROMPT
+            : Check.NO_NEED_TO_PROMPT,
+        ),
+      );
+
+  // For the app every time. Any app on the phone can use its name and its private
+  // address, so a browser that is still signed in must not be enough to get a code
+  // (ADR-0018).
+  askIf(
+    'app_always_asks',
+    ({ client, result }) =>
+      client?.clientId === APP_CLIENT.client_id && !result?.login,
+  );
+
+  // After a new password, for everyone who signed in before it. A reset deletes what is
+  // stored, but it can't know of a sign-in that is just under way. Sign-ins are dated in
+  // whole seconds: in doubt, it was before.
+  askIf('password_changed', async ({ session }) => {
+    if (!session?.accountId) return false;
+    const password = await prisma.accountPassword.findUnique({
+      where: { accountId: session.accountId },
+      select: { updatedAt: true },
+    });
+    const signedInAt = (session.loginTs ?? 0) * 1000;
+    return password !== null && signedInAt <= password.updatedAt.getTime();
+  });
   return policy;
 }
 
@@ -170,7 +192,7 @@ export function createProvider({
 
     // Our own screens (InteractionController) instead of the built-in development ones
     interactions: {
-      policy: signInPolicy(),
+      policy: signInPolicy(prisma),
       url: (_ctx, interaction) => `/interaction/${interaction.uid}`,
     },
     renderError: providerPages.renderError,

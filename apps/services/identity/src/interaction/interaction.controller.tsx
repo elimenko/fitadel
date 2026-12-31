@@ -45,6 +45,7 @@ import {
   type SignInPageProps,
 } from './pages';
 import { renderPage } from './render';
+import { signedIn } from './signed-in';
 
 const signInForm = z.object({
   email: z.string().trim().min(1).max(254),
@@ -117,6 +118,8 @@ export class InteractionController {
     if (details.prompt.name !== 'login') {
       return renderPage(res, 400, <ErrorPage message={EXPIRED} />);
     }
+    // Before the password is looked at: a new one may come while this one is checked
+    const startedAt = new Date();
     // Back from Google to link an existing account: the page keeps saying so
     const linkingGoogle = await this.federation.isLinkPending(uid);
     const signInPage = (props: Omit<SignInPageProps, 'uid'>) => (
@@ -196,7 +199,7 @@ export class InteractionController {
     // The password proved this account is theirs: connect the Google identity that
     // brought them here (a no-op for an ordinary sign-in)
     await this.federation.linkAfterSignIn(uid, accountId);
-    await this.finish(req, res, { login: { accountId } });
+    await this.finish(req, res, signedIn(accountId, startedAt));
   }
 
   @Get(':uid/register')

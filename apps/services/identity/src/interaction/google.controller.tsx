@@ -8,6 +8,7 @@ import {
 import { OIDC_PROVIDER } from '../oidc/oidc.module';
 import { ErrorPage, SignInPage } from './pages';
 import { renderPage } from './render';
+import { signedIn } from './signed-in';
 
 /** Binds Google's callback to the browser that started the attempt */
 const STATE_COOKIE = 'fitadel_google_state';
@@ -79,9 +80,11 @@ export class GoogleController {
     }
     switch (result.outcome) {
       case 'signed_in':
-        return this.provider.interactionFinished(req, res, {
-          login: { accountId: result.accountId },
-        });
+        return this.provider.interactionFinished(
+          req,
+          res,
+          signedIn(result.accountId, new Date()),
+        );
       case 'link_required':
         return renderPage(
           res,

@@ -5,23 +5,25 @@ import { PASSWORD_HASH_OPTIONS, PasswordHasher } from './password-hasher';
 
 const hasher = new PasswordHasher();
 const findUnique = jest.fn();
-const update = jest.fn();
+const updateMany = jest.fn();
 const prisma = {
   account: { findUnique },
-  accountPassword: { update },
+  accountPassword: { updateMany },
 } as unknown as PrismaService;
 const accounts = new AccountService(prisma, hasher);
 
 beforeEach(() => {
   findUnique.mockReset();
-  update.mockReset();
+  updateMany.mockReset();
 });
 
 describe('AccountService.signIn', () => {
+  const chosenAt = new Date('2026-12-01');
   const withPassword = async (password: string, options = {}) => ({
     id: 'account-1',
     password: {
       hash: await hash(password, { ...PASSWORD_HASH_OPTIONS, ...options }),
+      updatedAt: chosenAt,
     },
   });
 
@@ -31,7 +33,7 @@ describe('AccountService.signIn', () => {
     expect(await accounts.signIn('dev@fitadel.local', 'correct horse')).toBe(
       'account-1',
     );
-    expect(update).not.toHaveBeenCalled();
+    expect(updateMany).not.toHaveBeenCalled();
   });
 
   it('looks the email up normalized', async () => {
@@ -57,16 +59,21 @@ describe('AccountService.signIn', () => {
   });
 
   it('upgrades a hash made with outdated parameters', async () => {
-    findUnique.mockResolvedValue(
-      await withPassword('correct horse', { memoryCost: 4096, timeCost: 1 }),
-    );
+    const account = await withPassword('correct horse', {
+      memoryCost: 4096,
+      timeCost: 1,
+    });
+    findUnique.mockResolvedValue(account);
 
     expect(await accounts.signIn('a@b.c', 'correct horse')).toBe('account-1');
 
-    expect(update).toHaveBeenCalledWith({
-      where: { accountId: 'account-1' },
+    expect(updateMany).toHaveBeenCalledWith({
+      // Only this hash: never one of a new password that came meanwhile
+      where: { accountId: 'account-1', hash: account.password.hash },
       data: {
         hash: expect.stringMatching(/^\$argon2id\$v=19\$m=19456,t=2,p=1\$/),
+        // The person chose no new password
+        updatedAt: chosenAt,
       },
     });
   });
@@ -77,6 +84,6 @@ describe('AccountService.signIn', () => {
     );
 
     expect(await accounts.signIn('a@b.c', 'wrong')).toBeUndefined();
-    expect(update).not.toHaveBeenCalled();
+    expect(updateMany).not.toHaveBeenCalled();
   });
 });

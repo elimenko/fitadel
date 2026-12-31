@@ -21,6 +21,7 @@ import { Logger, PARAMS_PROVIDER_TOKEN } from 'nestjs-pino';
 import { Client } from 'pg';
 import { AccountService } from './account/account.service';
 import { PasswordHasher } from './account/password-hasher';
+import { PasswordPolicy } from './account/password-policy';
 import { PasswordResetService } from './account/password-reset.service';
 import { RegistrationService } from './account/registration.service';
 import { type Env, envSchema, validateEnv } from './config/env';
@@ -87,6 +88,20 @@ async function queryAs(url: string, sql: string) {
   } finally {
     await client.end();
   }
+}
+
+/** The token in the newest email to this address with a link to this page */
+async function linkTokenFor(
+  db: PrismaClient,
+  email: string,
+  page: 'verify-email' | 'reset-password',
+): Promise<string> {
+  const link = `/${page}#token=`;
+  const { textBody } = await db.emailOutbox.findFirstOrThrow({
+    where: { recipient: email, textBody: { contains: link } },
+    orderBy: { createdAt: 'desc' },
+  });
+  return textBody.split(link)[1].split(/[^\w-]/)[0];
 }
 
 /** What a browser does: keeps cookies and asks for HTML */
@@ -438,16 +453,8 @@ describe('registration', () => {
   let registrations: RegistrationService;
   const password = 'river cat lantern';
 
-  /** The token from the newest email to this address, as the user would click it */
-  async function linkTokenFor(email: string): Promise<string> {
-    const { textBody } = await db.emailOutbox.findFirstOrThrow({
-      where: { recipient: email },
-      orderBy: { createdAt: 'desc' },
-    });
-    const token = /verify-email#token=([\w-]+)/.exec(textBody)?.[1];
-    if (!token) throw new Error(`No link in the email to ${email}`);
-    return token;
-  }
+  const confirmTokenFor = (email: string) =>
+    linkTokenFor(db, email, 'verify-email');
 
   beforeAll(() => {
     db = new PrismaClient({
@@ -480,7 +487,7 @@ describe('registration', () => {
       urls.app,
       "SELECT token_hash, password_hash FROM pending_registration WHERE email = 'new@fitadel.local'",
     );
-    const token = await linkTokenFor('new@fitadel.local');
+    const token = await confirmTokenFor('new@fitadel.local');
     // Only hashes are stored: the token's and the password's
     expect(pending.rows[0].token_hash).toEqual(
       createHash('sha256').update(token).digest(),
@@ -527,7 +534,7 @@ describe('registration', () => {
       { email: 'late@fitadel.local', password },
       dayAndAHourAgo,
     );
-    const token = await linkTokenFor('late@fitadel.local');
+    const token = await confirmTokenFor('late@fitadel.local');
 
     expect(await registrations.confirm(token)).toEqual({ status: 'invalid' });
     expect(await registrations.deleteExpired()).toBeGreaterThan(0);
@@ -540,7 +547,7 @@ describe('registration', () => {
 
   it('uses a link once when it is confirmed twice at once', async () => {
     await registrations.start({ email: 'double@fitadel.local', password });
-    const token = await linkTokenFor('double@fitadel.local');
+    const token = await confirmTokenFor('double@fitadel.local');
 
     const results = await Promise.all([
       registrations.confirm(token),
@@ -558,9 +565,9 @@ describe('registration', () => {
 
   it('creates one account when two links for one email are confirmed at once', async () => {
     await registrations.start({ email: 'twin@fitadel.local', password });
-    const first = await linkTokenFor('twin@fitadel.local');
+    const first = await confirmTokenFor('twin@fitadel.local');
     await registrations.start({ email: 'twin@fitadel.local', password });
-    const second = await linkTokenFor('twin@fitadel.local');
+    const second = await confirmTokenFor('twin@fitadel.local');
     expect(second).not.toBe(first);
 
     const results = await Promise.all([
@@ -599,15 +606,8 @@ describe('password reset', () => {
     });
   }
 
-  async function resetTokenFor(email: string): Promise<string> {
-    const { textBody } = await db.emailOutbox.findFirstOrThrow({
-      where: { recipient: email, subject: 'Reset your Fitadel password' },
-      orderBy: { createdAt: 'desc' },
-    });
-    const token = /reset-password#token=([\w-]+)/.exec(textBody)?.[1];
-    if (!token) throw new Error(`No link in the email to ${email}`);
-    return token;
-  }
+  const resetTokenFor = (email: string) =>
+    linkTokenFor(db, email, 'reset-password');
 
   beforeAll(() => {
     db = new PrismaClient({
@@ -1256,22 +1256,28 @@ describe('signing in from an app', () => {
   let service: NestExpressApplication;
   let origin: string;
   let browser: Browser;
+  let hash: string;
   const log: string[] = [];
+
+  /** Somebody who chose their password yesterday */
+  const createAccount = (email: string) =>
+    db.account.create({
+      data: {
+        email,
+        emailVerifiedAt: new Date(),
+        password: {
+          create: { hash, updatedAt: new Date(Date.now() - DAY) },
+        },
+      },
+    });
 
   beforeAll(async () => {
     db = new PrismaClient({
       adapter: new PrismaPg({ connectionString: urls.app }),
     });
-    const hash = await new PasswordHasher().hash(password);
-    for (const email of [ANNA, BORIS]) {
-      await db.account.create({
-        data: {
-          email,
-          emailVerifiedAt: new Date(),
-          password: { create: { hash } },
-        },
-      });
-    }
+    hash = await new PasswordHasher().hash(password);
+    await createAccount(ANNA);
+    await createAccount(BORIS);
     const { privateKey } = await generateKeyPair('ES256', {
       extractable: true,
     });
@@ -1593,6 +1599,133 @@ describe('signing in from an app', () => {
       const { id_token } = await signIn(APP, BORIS);
 
       expect(decodeJwt(id_token)).toMatchObject({ email: BORIS });
+    });
+  });
+
+  describe('a new account or a new password on the way', () => {
+    const newPassword = 'purple harbour kettle';
+
+    /** Where the pages of this sign-in are */
+    const pagesOf = (html: string) =>
+      signInForm(html)?.replace('/login', '') ?? '';
+
+    /** Another browser, where they read their email */
+    const confirmAccount = async (email: string) =>
+      new Browser(origin).visit('/verify-email', {
+        token: await linkTokenFor(db, email, 'verify-email'),
+      });
+    const choosePassword = async (email: string) =>
+      new Browser(origin).visit('/reset-password', {
+        token: await linkTokenFor(db, email, 'reset-password'),
+        password: newPassword,
+      });
+
+    /**
+     * A sign-in is dated in whole seconds, and one from the second of the new password
+     * counts as older. People need longer than that.
+     */
+    const aSecondLater = () =>
+      new Promise((resolve) => setTimeout(resolve, 1010));
+
+    /** Back to the page where they enter both, as its links do; what the app gets then */
+    async function goOn(pages: string, email: string, password: string) {
+      await aSecondLater();
+      const { html } = await browser.open(pages);
+      const { location } = await browser.open(signInForm(html) ?? '', {
+        email,
+        password,
+      });
+      return location && new URL(location).searchParams.get('code');
+    }
+
+    it('goes on with the sign-in after creating an account', async () => {
+      const email = 'carla@fitadel.local';
+      const { html } = await browser.open(startSignIn(APP).page);
+      const pages = pagesOf(html);
+
+      const sent = await browser.open(`${pages}/register`, { email, password });
+      expect(sent.html).toContain('Check your email');
+      expect(await confirmAccount(email)).toMatchObject({ status: 200 });
+
+      expect(await goOn(pages, email, password)).toBeTruthy();
+    });
+
+    it.each([
+      { which: 'a browser that is signed in', email: 'dora@fitadel.local' },
+      { which: 'a new browser', email: 'emil@fitadel.local' },
+    ])(
+      'goes on after a forgotten password, in $which',
+      async ({ which, email }) => {
+        await createAccount(email);
+        if (which.includes('signed in')) await signIn(APP, email);
+        const { html } = await browser.open(startSignIn(APP).page);
+        const pages = pagesOf(html);
+
+        const sent = await browser.open(`${pages}/forgot`, { email });
+        expect(sent.html).toContain('Check your email');
+        expect(await choosePassword(email)).toMatchObject({ status: 200 });
+
+        expect(await goOn(pages, email, newPassword)).toBeTruthy();
+      },
+    );
+
+    it.each([
+      { way: 'the old password', email: 'fred@fitadel.local' },
+      { way: 'Google', email: 'greta@fitadel.local' },
+    ])(
+      "doesn't count a sign-in with $way from before the new password",
+      async ({ way, email }) => {
+        const { id } = await createAccount(email);
+        const { html } = await browser.open(startSignIn(APP).page);
+        const pages = pagesOf(html);
+        // Somebody who got in this way waits with the last step
+        if (way === 'Google') {
+          await db.federationResult.create({
+            data: {
+              interactionUid: pages.split('/').at(-1) ?? '',
+              outcome: 'signed_in',
+              accountId: id,
+              expiresAt: new Date(Date.now() + 60_000),
+            },
+          });
+        }
+        const last =
+          way === 'Google'
+            ? await browser.visit(`${pages}/google`)
+            : await browser.visit(`${pages}/login`, { email, password });
+        expect(last.location).toContain('/oidc/auth/');
+        await service.get(PasswordResetService).request(email);
+        expect(await choosePassword(email)).toMatchObject({ status: 200 });
+
+        await aSecondLater();
+        const answer = await browser.open(last.location);
+
+        expect(answer.location).toBe('');
+        expect(signInForm(answer.html)).toBeDefined();
+      },
+    );
+
+    it("doesn't count one whose password was checked just before", async () => {
+      const email = 'hugo@fitadel.local';
+      await createAccount(email);
+      const { html } = await browser.open(startSignIn(APP).page);
+      await service.get(PasswordResetService).request(email);
+      // The new password comes between the check of the old one and the answer
+      jest
+        .spyOn(service.get(PasswordPolicy), 'isBreached')
+        .mockImplementationOnce(async () => {
+          expect(await choosePassword(email)).toMatchObject({ status: 200 });
+          await aSecondLater();
+          return false;
+        });
+
+      const answer = await browser.open(signInForm(html) ?? '', {
+        email,
+        password,
+      });
+
+      expect(answer.location).toBe('');
+      expect(signInForm(answer.html)).toBeDefined();
     });
   });
 

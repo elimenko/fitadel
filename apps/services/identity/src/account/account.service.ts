@@ -20,7 +20,10 @@ export class AccountService {
   async signIn(email: string, password: string): Promise<string | undefined> {
     const account = await this.prisma.account.findUnique({
       where: { email: normalizeEmail(email) },
-      select: { id: true, password: { select: { hash: true } } },
+      select: {
+        id: true,
+        password: { select: { hash: true, updatedAt: true } },
+      },
     });
     const check = await this.hasher.verify(account?.password?.hash, password);
     if (!account || !check.ok) {
@@ -32,10 +35,15 @@ export class AccountService {
       return undefined;
     }
     if (check.needsRehash) {
-      // The only moment the plain password is at hand: upgrade the stored hash
-      await this.prisma.accountPassword.update({
-        where: { accountId: account.id },
-        data: { hash: await this.hasher.hash(password) },
+      // The only moment the plain password is at hand: upgrade the stored hash, unless
+      // a new password has replaced it meanwhile. It's still the same password, so it
+      // keeps its date, which decides about earlier sign-ins.
+      await this.prisma.accountPassword.updateMany({
+        where: { accountId: account.id, hash: account.password?.hash },
+        data: {
+          hash: await this.hasher.hash(password),
+          updatedAt: account.password?.updatedAt,
+        },
       });
       this.logger.log({ accountId: account.id }, 'Password rehashed');
     }
