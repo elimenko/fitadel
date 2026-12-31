@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import { PublicUrl } from '../config/public-url';
 import { enqueueEmail } from '../email/email-outbox';
+import type { Language } from '../language/language';
 import { PrismaService } from '../prisma/prisma.service';
 import { normalizeEmail } from './email';
 import { alreadyRegisteredEmail, verificationEmail } from './emails';
@@ -43,12 +44,18 @@ export class RegistrationService implements OnModuleInit, OnModuleDestroy {
    * Queues a verification link, or an "already registered" email for a taken address.
    * Both paths hash the password and write the outbox in one transaction, so the
    * caller (and the response time) can't tell them apart. The caller has checked the
-   * password against PasswordPolicy.
+   * password against PasswordPolicy. The language is that of the page; the link carries it on.
    */
   async start(
-    input: { email: string; password: string; displayName?: string },
+    input: {
+      email: string;
+      password: string;
+      displayName?: string;
+      language: Language;
+    },
     now = new Date(),
   ): Promise<void> {
+    const { language } = input;
     const email = normalizeEmail(input.email);
     const passwordHash = await this.hasher.hash(input.password);
 
@@ -58,7 +65,7 @@ export class RegistrationService implements OnModuleInit, OnModuleDestroy {
         select: { id: true },
       });
       if (existing) {
-        await enqueueEmail(tx, alreadyRegisteredEmail({ to: email }));
+        await enqueueEmail(tx, alreadyRegisteredEmail(language, { to: email }));
         this.logger.log(
           { accountId: existing.id },
           'Registration attempted for an existing account',
@@ -78,10 +85,13 @@ export class RegistrationService implements OnModuleInit, OnModuleDestroy {
       });
       await enqueueEmail(
         tx,
-        verificationEmail({
+        verificationEmail(language, {
           to: email,
           displayName: input.displayName || undefined,
-          link: this.urls.link('verify-email', { token }),
+          link: this.urls.link('verify-email', {
+            query: { lang: language },
+            fragment: { token },
+          }),
         }),
       );
       this.logger.log('Registration started');

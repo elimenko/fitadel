@@ -1,3 +1,4 @@
+import { LANGUAGES, type Language } from '../language/language';
 import {
   alreadyRegisteredEmail,
   noAccountEmail,
@@ -6,58 +7,85 @@ import {
   verificationEmail,
 } from './emails';
 
-describe('verificationEmail', () => {
-  const link = 'http://localhost:3010/verify-email#token=abc';
+const to = 'a@b.c';
+const link = 'http://localhost:3010/verify-email?lang=ru#token=abc';
 
-  it('carries the link in both the text and the HTML', () => {
-    const email = verificationEmail({ to: 'a@b.c', link });
+/** One of each */
+const emailsIn = (language: Language) => ({
+  verification: verificationEmail(language, { to, link }),
+  alreadyRegistered: alreadyRegisteredEmail(language, { to }),
+  passwordReset: passwordResetEmail(language, { to, link }),
+  noAccount: noAccountEmail(language, { to }),
+  passwordChanged: passwordChangedEmail(language, { to }),
+});
 
-    expect(email.to).toBe('a@b.c');
-    expect(email.text).toContain(link);
-    expect(email.html).toContain(`href="${link}"`);
-  });
+describe.each([
+  { language: 'en', others: /[а-яё]+/gi },
+  { language: 'ru', others: /[a-z]+/gi },
+] as const)('every email in $language', ({ language, others }) => {
+  it.each(Object.entries(emailsIn(language)))(
+    'is in that language all over: %s',
+    (_, { subject, text, html = '' }) => {
+      const read = html.replace(/<[^>]*>/g, ' ').replace(/&#?\w+;/g, ' ');
+      const words = [subject, text, read].join(' ');
 
-  it('escapes the name the user typed', () => {
-    const email = verificationEmail({
-      to: 'a@b.c',
+      expect(html).toContain(`<html lang="${language}">`);
+      expect(
+        words.replaceAll(link, '').replaceAll('Fitadel', '').match(others),
+      ).toBeNull();
+    },
+  );
+});
+
+describe.each(LANGUAGES)('the emails in %s', (language) => {
+  const emails = emailsIn(language);
+
+  it.each([emails.verification, emails.passwordReset])(
+    'carry their link in the text and in the HTML: $subject',
+    (email) => {
+      expect(email.to).toBe(to);
+      expect(email.text).toContain(`\n${link}\n`);
+      expect(email.html).toContain(`href="${link}"`);
+    },
+  );
+
+  it.each([emails.alreadyRegistered, emails.noAccount, emails.passwordChanged])(
+    'have no link when there is nothing to finish: $subject',
+    (email) => {
+      expect(email.to).toBe(to);
+      expect(email.text).not.toContain('http');
+      expect(email.html).not.toContain('href');
+    },
+  );
+
+  it('escape the name that somebody typed', () => {
+    const { html } = verificationEmail(language, {
+      to,
       displayName: '<img src=x onerror=alert(1)>',
       link,
     });
 
-    expect(email.html).not.toContain('<img');
-    expect(email.html).toContain('&lt;img');
+    expect(html).not.toContain('<img');
+    expect(html).toContain('&lt;img');
   });
 });
 
-describe('alreadyRegisteredEmail', () => {
-  it('has no link that could finish a registration', () => {
-    const email = alreadyRegisteredEmail({ to: 'a@b.c' });
+it('greets people by their name when they gave one', () => {
+  const greeting = (language: Language, displayName?: string) =>
+    verificationEmail(language, { to, displayName, link }).text.split('\n')[0];
 
-    expect(email.text).not.toContain('http');
-    expect(email.html).not.toContain('href');
-  });
+  expect([greeting('en', 'Anna'), greeting('en')]).toEqual(['Hi Anna,', 'Hi,']);
+  expect([greeting('ru', 'Anna'), greeting('ru')]).toEqual([
+    'Здравствуйте, Anna!',
+    'Здравствуйте!',
+  ]);
 });
 
-describe('password reset emails', () => {
-  it('carries the reset link and says how long it works', () => {
-    const link = 'http://localhost:3010/reset-password#token=abc';
-    const email = passwordResetEmail({ to: 'a@b.c', link });
+it('says how long the links work', () => {
+  const [en, ru] = [emailsIn('en'), emailsIn('ru')];
 
-    expect(email.text).toContain(link);
-    expect(email.html).toContain(`href="${link}"`);
-    expect(email.text).toContain('30 minutes');
-  });
-
-  it('has no link when the address has no account', () => {
-    const email = noAccountEmail({ to: 'a@b.c' });
-
-    expect(email.text).not.toContain('http');
-    expect(email.html).not.toContain('href');
-  });
-
-  it('tells the owner after a change', () => {
-    expect(passwordChangedEmail({ to: 'a@b.c' }).subject).toBe(
-      'Your Fitadel password was changed',
-    );
-  });
+  expect(en.verification.text).toContain('expires in 24 hours.');
+  expect(ru.verification.text).toContain('действует 24 часа.');
+  expect(en.passwordReset.text).toContain('expires in 30 minutes.');
+  expect(ru.passwordReset.text).toContain('действует 30 минут.');
 });

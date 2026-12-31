@@ -12,9 +12,9 @@ import { timeIn } from './time';
 const { hours, minutes, inMinutes } = timeIn('en');
 
 /**
- * Everything the pages say, in English. The names say where a text stands, not what it says:
- * one "Sign in" is three different texts in Russian. Where an address stands in a sentence,
- * the page hands it over, because the page makes it bold.
+ * Everything the pages and the emails say, in English. The names say where a text stands, not
+ * what it says: one "Sign in" is three different texts in Russian. Where an address stands in
+ * a sentence, the page hands it over, because the page makes it bold.
  */
 export const en = {
   cancel: 'Cancel',
@@ -154,6 +154,55 @@ export const en = {
   },
   tooManyAttempts: (minutesToWait: number) =>
     `Too many attempts. Try again ${inMinutes(minutesToWait)}.`,
+
+  emails: {
+    greeting: (name?: string) => (name ? `Hi ${name},` : 'Hi,'),
+    verification: {
+      subject: 'Confirm your email for Fitadel',
+      intro: 'Confirm your email to finish creating your Fitadel account:',
+      /** In the plain text, where the link itself follows, not its name */
+      introAsText:
+        'Open this link to confirm your email and finish creating your Fitadel account:',
+      action: 'Confirm email',
+      expires: `The link works once and expires in ${hours(REGISTRATION_LINK_HOURS)}.`,
+      ignore:
+        "If you didn't create a Fitadel account, ignore this email: no account is created without the link.",
+    },
+    alreadyRegistered: {
+      subject: 'You already have a Fitadel account',
+      happened:
+        'Someone, hopefully you, tried to create a Fitadel account with this email address. It already has an account, so nothing changed.',
+      ifYou: 'If it was you, sign in from the app with your password.',
+      ifNotYou:
+        "If it wasn't you, you can ignore this email. Your account is safe.",
+    },
+    passwordReset: {
+      subject: 'Reset your Fitadel password',
+      intro: 'Choose a new password for your Fitadel account:',
+      introAsText:
+        'Open this link to choose a new password for your Fitadel account:',
+      action: 'Reset password',
+      expires: `The link works once and expires in ${minutes(RESET_LINK_MINUTES)}.`,
+      ignore:
+        "If you didn't ask for this, ignore this email: your password stays as it is.",
+    },
+    noAccount: {
+      subject: 'No Fitadel account for this address',
+      happened:
+        'Someone, hopefully you, asked to reset the Fitadel password for this email address, but there is no Fitadel account for it.',
+      ifYou:
+        'If it was you, you may have registered with another address, or you can create an account from the app.',
+      ifNotYou: "If it wasn't you, you can ignore this email.",
+    },
+    passwordChanged: {
+      subject: 'Your Fitadel password was changed',
+      happened:
+        'The password for your Fitadel account was just changed, and every device was signed out.',
+      ifYou: "If it was you, there's nothing to do.",
+      ifNotYou:
+        "If it wasn't you, someone can read your email: secure your email account first, then reset your Fitadel password from the sign-in page.",
+    },
+  },
 };
 
 /** What every language has to say: a text that is missing or left over doesn't compile */

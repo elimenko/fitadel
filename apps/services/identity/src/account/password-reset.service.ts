@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import { PublicUrl } from '../config/public-url';
 import { enqueueEmail } from '../email/email-outbox';
+import type { Language } from '../language/language';
 import { PrismaService } from '../prisma/prisma.service';
 import { normalizeEmail } from './email';
 import {
@@ -41,9 +42,14 @@ export class PasswordResetService implements OnModuleInit, OnModuleDestroy {
 
   /**
    * Queues a reset link, or a "no account for this address" email. Both paths run one
-   * transaction that queues one email, so the page (and its timing) reveal nothing.
+   * transaction that queues one email, so the page (and its timing) reveal nothing. The
+   * language is that of the page; the link carries it on.
    */
-  async request(input: string, now = new Date()): Promise<void> {
+  async request(
+    input: string,
+    language: Language,
+    now = new Date(),
+  ): Promise<void> {
     const email = normalizeEmail(input);
     await this.prisma.$transaction(async (tx) => {
       const account = await tx.account.findUnique({
@@ -51,7 +57,7 @@ export class PasswordResetService implements OnModuleInit, OnModuleDestroy {
         select: { id: true },
       });
       if (!account) {
-        await enqueueEmail(tx, noAccountEmail({ to: email }));
+        await enqueueEmail(tx, noAccountEmail(language, { to: email }));
         this.logger.log('Password reset requested for an unknown address');
         return;
       }
@@ -66,9 +72,12 @@ export class PasswordResetService implements OnModuleInit, OnModuleDestroy {
       });
       await enqueueEmail(
         tx,
-        passwordResetEmail({
+        passwordResetEmail(language, {
           to: email,
-          link: this.urls.link('reset-password', { token }),
+          link: this.urls.link('reset-password', {
+            query: { lang: language },
+            fragment: { token },
+          }),
         }),
       );
       this.logger.log({ accountId: account.id }, 'Password reset requested');
@@ -91,6 +100,7 @@ export class PasswordResetService implements OnModuleInit, OnModuleDestroy {
   async reset(
     token: string,
     password: string,
+    language: Language,
     now = new Date(),
   ): Promise<ResetResult> {
     const hash = linkTokenHash(token);
@@ -138,7 +148,10 @@ export class PasswordResetService implements OnModuleInit, OnModuleDestroy {
         UPDATE oidc_payload SET payload = payload - 'session'
         WHERE model = 'Interaction' AND payload->'prompt'->>'name' = 'login'
           AND payload->'session'->>'accountId' = ${accountId}`;
-      await enqueueEmail(tx, passwordChangedEmail({ to: account.email }));
+      await enqueueEmail(
+        tx,
+        passwordChangedEmail(language, { to: account.email }),
+      );
 
       this.logger.log({ accountId, revoked }, 'Password reset');
       return { status: 'changed', accountId };

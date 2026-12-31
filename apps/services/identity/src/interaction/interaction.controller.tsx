@@ -190,7 +190,7 @@ export class InteractionController {
         emailKey('reset', email),
         RESET_PER_EMAIL,
       );
-      if (byResetEmail.allowed) await this.resets.request(email);
+      if (byResetEmail.allowed) await this.resets.request(email, language);
       this.logger.warn(
         { accountId, resetEmailSent: byResetEmail.allowed },
         'Sign-in stopped: breached password',
@@ -277,7 +277,12 @@ export class InteractionController {
       REGISTER_PER_EMAIL,
     );
     if (byEmail.allowed) {
-      await this.registrations.start({ email, password, displayName });
+      await this.registrations.start({
+        email,
+        password,
+        displayName,
+        language,
+      });
     } else {
       this.logger.warn(
         {
@@ -354,7 +359,7 @@ export class InteractionController {
       RESET_PER_EMAIL,
     );
     if (byEmail.allowed) {
-      await this.resets.request(email);
+      await this.resets.request(email, language);
     } else {
       this.logger.warn(
         { limit: 'reset:email', retryAfterSeconds: byEmail.retryAfterSeconds },

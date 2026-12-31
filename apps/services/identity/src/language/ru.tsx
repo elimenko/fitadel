@@ -11,7 +11,7 @@ import { timeIn } from './time';
 
 const { hours, minutes, inMinutes } = timeIn('ru');
 
-/** Everything the pages say, in Russian; «вы» as in the app */
+/** Everything the pages and the emails say, in Russian; «вы» as in the app */
 export const ru: Words = {
   cancel: 'Отмена',
   email: 'Электронная почта',
@@ -147,4 +147,51 @@ export const ru: Words = {
   },
   tooManyAttempts: (minutesToWait) =>
     `Слишком много попыток. Попробуйте ещё раз ${inMinutes(minutesToWait)}.`,
+
+  emails: {
+    greeting: (name) => (name ? `Здравствуйте, ${name}!` : 'Здравствуйте!'),
+    verification: {
+      subject: 'Подтвердите почту для Fitadel',
+      intro: 'Подтвердите почту, чтобы закончить создание аккаунта Fitadel:',
+      introAsText:
+        'Откройте ссылку, чтобы подтвердить почту и закончить создание аккаунта Fitadel:',
+      action: 'Подтвердить почту',
+      expires: `Ссылка сработает один раз и действует ${hours(REGISTRATION_LINK_HOURS)}.`,
+      ignore:
+        'Если вы не создавали аккаунт Fitadel, ничего не делайте: без ссылки он не появится.',
+    },
+    alreadyRegistered: {
+      subject: 'У вас уже есть аккаунт Fitadel',
+      happened:
+        'Кто-то (надеемся, что вы) хотел создать аккаунт Fitadel с этим адресом. Аккаунт с ним уже есть, поэтому ничего не изменилось.',
+      ifYou: 'Если это были вы, войдите в приложении со своим паролем.',
+      ifNotYou: 'Если не вы, ничего не делайте. Ваш аккаунт в безопасности.',
+    },
+    passwordReset: {
+      subject: 'Сброс пароля Fitadel',
+      intro: 'Задайте новый пароль для аккаунта Fitadel:',
+      introAsText:
+        'Откройте ссылку, чтобы задать новый пароль для аккаунта Fitadel:',
+      action: 'Задать новый пароль',
+      expires: `Ссылка сработает один раз и действует ${minutes(RESET_LINK_MINUTES)}.`,
+      ignore:
+        'Если вы об этом не просили, ничего не делайте: пароль останется прежним.',
+    },
+    noAccount: {
+      subject: 'Нет аккаунта Fitadel с этим адресом',
+      happened:
+        'Кто-то (надеемся, что вы) хотел сбросить пароль Fitadel для этого адреса, но аккаунта с ним нет.',
+      ifYou:
+        'Если это были вы, возможно, у вашего аккаунта другой адрес. Создать новый можно в приложении.',
+      ifNotYou: 'Если не вы, ничего не делайте.',
+    },
+    passwordChanged: {
+      subject: 'Пароль Fitadel изменён',
+      happened:
+        'Пароль вашего аккаунта Fitadel только что изменили. Сеанс завершён на всех устройствах.',
+      ifYou: 'Если это были вы, ничего делать не нужно.',
+      ifNotYou:
+        'Если не вы, кто-то может читать вашу почту. Сначала защитите почтовый ящик, потом сбросьте пароль Fitadel на странице входа.',
+    },
+  },
 };

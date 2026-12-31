@@ -10,14 +10,15 @@ describe('PublicUrl', () => {
     ).toBe('https://fitadel.example/auth/verify-email');
   });
 
-  it('puts values in the fragment, which browsers never send', () => {
+  it('puts a secret in the fragment, which browsers never send', () => {
     const link = new URL(
       new PublicUrl('http://localhost:3010/oidc').link('verify-email', {
-        token: 'a b',
+        query: { lang: 'ru' },
+        fragment: { token: 'a b' },
       }),
     );
 
-    expect(link.search).toBe('');
+    expect(link.search).toBe('?lang=ru');
     expect(link.hash).toBe('#token=a+b');
   });
 });

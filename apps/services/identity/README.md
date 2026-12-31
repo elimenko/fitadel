@@ -188,10 +188,13 @@ starts it, the emailed link finishes it.
   address they can't read, and unconfirmed registrations expire after 24 hours
   (deleted hourly).
 - **The link's token** is 32 random bytes, stored as SHA-256 only, works once.
-- **It travels in the fragment** (`/verify-email#token=…`), which browsers never send:
-  no access log, trace, gateway or load balancer can record it. The confirmation page
+- **It travels in the fragment** (`/verify-email?lang=ru#token=…`), which browsers never
+  send: no access log, trace, gateway or load balancer can record it. The confirmation page
   has one script, allowed by its hash on that page alone, that copies it into the form
   and removes it from the address bar.
+- **`lang` is the language of the email,** which is that of the page where it was asked for.
+  With it, the pages behind the link speak the same language on any device. A link without it,
+  from before, follows the browser.
 - **Opening the link uses nothing up;** pressing "Confirm email" (a POST) does. Mail
   scanners open every link in an email, but don't press buttons.
 - **Confirming twice, or two links for one email at once,** creates one account: the
@@ -208,7 +211,7 @@ starts it, the emailed link finishes it.
   transaction and one email either way, so the page and its timing reveal nothing.
 - **The link works once, for 30 minutes**: a leaked reset token takes over the
   account, unlike a verification token. Same token handling as registration (stored as
-  SHA-256, in the fragment, one hashed script on the page).
+  SHA-256, in the fragment, one hashed script on the page), and the same `lang` in the link.
 - **The new password passes the same rules** (length, breach check). After a rejected
   one the token comes back in the page body, so the user can try again.
 - **A reset signs the account out everywhere:** its sessions, grants, refresh tokens
