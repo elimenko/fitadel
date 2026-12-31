@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Post, Req, Res } from '@nestjs/common';
+import { Body, Controller, Get, Post, Query, Req, Res } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { z } from 'zod';
 import { RegistrationService } from '../account/registration.service';
@@ -20,8 +20,12 @@ export class VerifyEmailController {
   constructor(private readonly registrations: RegistrationService) {}
 
   @Get()
-  show(@Req() req: Request, @Res() res: Response) {
-    renderPage(res, 200, languageFor(req), <ConfirmEmailPage />, {
+  show(
+    @Req() req: Request,
+    @Res() res: Response,
+    @Query('lang') lang: unknown,
+  ) {
+    renderPage(res, 200, languageFor(req, lang), <ConfirmEmailPage />, {
       scriptHash: LINK_TOKEN_SCRIPT_HASH,
     });
   }
@@ -30,9 +34,10 @@ export class VerifyEmailController {
   async confirm(
     @Req() req: Request,
     @Res() res: Response,
+    @Query('lang') lang: unknown,
     @Body() body: unknown,
   ) {
-    const language = languageFor(req);
+    const language = languageFor(req, lang);
     const form = confirmForm.safeParse(body);
     if (!form.success) return expired(res, language);
 

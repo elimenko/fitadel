@@ -1,4 +1,9 @@
-import { type Problem, type Words, useWords } from '../language/words';
+import {
+  type Problem,
+  type Words,
+  useLanguage,
+  useWords,
+} from '../language/words';
 import { ASSETS_PATH } from './assets';
 import {
   EmailField,
@@ -218,7 +223,7 @@ export function ConfirmEmailPage() {
   return (
     <Layout title={confirmEmail.title}>
       <p>{confirmEmail.text}</p>
-      <form method="post" action="/verify-email">
+      <form method="post" action={`/verify-email?lang=${useLanguage()}`}>
         <LinkTokenField />
         <button type="submit" id="submit" disabled>
           {confirmEmail.button}
@@ -244,7 +249,7 @@ export function ResetPasswordPage({
   return (
     <Layout title={newPassword.title}>
       <ErrorMessage error={error} />
-      <form method="post" action="/reset-password">
+      <form method="post" action={`/reset-password?lang=${useLanguage()}`}>
         <LinkTokenField token={token} />
         <NewPasswordField label={newPassword.label} autoFocus error={error} />
         <button type="submit" id="submit" disabled={!token}>

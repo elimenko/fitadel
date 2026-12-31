@@ -22,17 +22,17 @@
 
 ## 2. Emails and their links
 
-- [ ] 2.1 Write the five emails in both languages, and hand the language from the page to the
+- [x] 2.1 Write the five emails in both languages, and hand the language from the page to the
       email (decision 4). Verify: the English emails are the same as on `main`, apart from the
       link; unit tests that every Russian email has `lang="ru"` and no Latin letters except in
       names, and that a name full of HTML is escaped in both languages. Mutation: the email about
       the changed password is always English.
-- [ ] 2.2 Put the language into the links, and keep it in the form behind them and in the address
+- [x] 2.2 Put the language into the links, and keep it in the form behind them and in the address
       after the script has run (decision 2). Verify: integration tests for each scenario of
       "Emails in the language of the page", and tests that the link's query holds only the
       language and that a link without one follows the browser. Mutations: the link without
       `lang`; the form without it.
-- [ ] 2.3 Add the language of links to identity's README, where it describes them. Verify: the
+- [x] 2.3 Add the language of links to identity's README, where it describes them. Verify: the
       example there is a link as the service writes it.
 
 ## 3. Long words

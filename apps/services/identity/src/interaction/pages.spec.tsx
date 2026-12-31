@@ -227,7 +227,7 @@ describe('registration pages', () => {
   it('confirms with a POST, so opening the link uses nothing up', () => {
     const html = render(<ConfirmEmailPage />);
 
-    expect(html).toContain('action="/verify-email" method="post"');
+    expect(html).toContain('action="/verify-email?lang=en" method="post"');
     // Filled in the browser from the link's fragment; the server never had it
     expect(html).toContain('<input type="hidden" id="token" name="token"/>');
     expect(html).toMatch(/<button[^>]*disabled/);
@@ -256,7 +256,7 @@ describe('password reset pages', () => {
   it('waits for the script before the token is there', () => {
     const html = render(<ResetPasswordPage />);
 
-    expect(html).toContain('action="/reset-password" method="post"');
+    expect(html).toContain('action="/reset-password?lang=en" method="post"');
     expect(html).toContain('<input type="hidden" id="token" name="token"/>');
     expect(html).toMatch(/<button[^>]*disabled/);
     expect(html).toContain('autoComplete="new-password"');

@@ -136,7 +136,9 @@ requests pass through the gateway too, which forwards them unchanged.
 
 The pages are in the app's language, which can differ from the phone's: the app sends it as
 `ui_locales`, and `identity` keeps it with the sign-in. A client that sends none, such as
-`fitadel-dev`, gets the browser's language.
+`fitadel-dev`, gets the browser's language. Emails are in the language of the page where they
+were asked for, and their links carry it on (`?lang=`), because they often open on another
+device.
 
 ```mermaid
 sequenceDiagram

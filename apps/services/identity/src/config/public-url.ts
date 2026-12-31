@@ -12,12 +12,19 @@ export class PublicUrl {
   }
 
   /**
-   * Values go in the fragment (`#name=value`), not the query: browsers never send it,
-   * so a secret in it reaches no server, proxy or log on the way.
+   * A secret goes in the fragment (`#name=value`), never in the query: browsers don't send
+   * the fragment, so it reaches no server, proxy or log on the way.
    */
-  link(path: string, fragment: Record<string, string> = {}): string {
+  link(
+    path: string,
+    values: {
+      query?: Record<string, string>;
+      fragment?: Record<string, string>;
+    } = {},
+  ): string {
     const url = new URL(path, this.base);
-    url.hash = new URLSearchParams(fragment).toString();
+    url.search = new URLSearchParams(values.query).toString();
+    url.hash = new URLSearchParams(values.fragment).toString();
     return url.href;
   }
 }

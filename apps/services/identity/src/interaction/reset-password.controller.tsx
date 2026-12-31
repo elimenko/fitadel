@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Post, Req, Res } from '@nestjs/common';
+import { Body, Controller, Get, Post, Query, Req, Res } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { z } from 'zod';
 import { PasswordResetService } from '../account/password-reset.service';
@@ -30,8 +30,12 @@ export class ResetPasswordController {
   ) {}
 
   @Get()
-  show(@Req() req: Request, @Res() res: Response) {
-    renderPage(res, 200, languageFor(req), <ResetPasswordPage />, {
+  show(
+    @Req() req: Request,
+    @Res() res: Response,
+    @Query('lang') lang: unknown,
+  ) {
+    renderPage(res, 200, languageFor(req, lang), <ResetPasswordPage />, {
       scriptHash: LINK_TOKEN_SCRIPT_HASH,
     });
   }
@@ -40,9 +44,10 @@ export class ResetPasswordController {
   async reset(
     @Req() req: Request,
     @Res() res: Response,
+    @Query('lang') lang: unknown,
     @Body() body: unknown,
   ) {
-    const language = languageFor(req);
+    const language = languageFor(req, lang);
     const form = resetForm.safeParse(body);
     if (!form.success) return expired(res, language);
     const { token, password } = form.data;
@@ -62,7 +67,7 @@ export class ResetPasswordController {
       );
     }
 
-    const result = await this.resets.reset(token, password);
+    const result = await this.resets.reset(token, password, language);
     if (result.status === 'invalid') return expired(res, language);
     renderPage(
       res,
