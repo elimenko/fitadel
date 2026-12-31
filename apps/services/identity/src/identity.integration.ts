@@ -104,13 +104,14 @@ async function linkTokenFor(
   return textBody.split(link)[1].split(/[^\w-]/)[0];
 }
 
-/** What a browser does: keeps cookies and asks for HTML */
+/** What a browser does: keeps cookies, asks for HTML and says which languages it speaks */
 class Browser {
   private readonly cookies: Map<string, string>;
 
   constructor(
     private readonly origin: string,
     cookies: Record<string, string> = {},
+    private readonly languages = '*',
   ) {
     this.cookies = new Map(Object.entries(cookies));
   }
@@ -122,6 +123,7 @@ class Browser {
       body: form && new URLSearchParams(form),
       headers: {
         accept: 'text/html',
+        'accept-language': this.languages,
         cookie: [...this.cookies].map((cookie) => cookie.join('=')).join('; '),
       },
       redirect: 'manual',
@@ -1377,6 +1379,10 @@ describe('signing in from an app', () => {
   const signInForm = (html: string) =>
     / action="(\/interaction\/[^"]*\/login)"/.exec(html)?.[1];
 
+  /** Where the pages of this sign-in are */
+  const pagesOf = (html: string) =>
+    signInForm(html)?.replace('/login', '') ?? '';
+
   /** A request an app makes by itself, without the browser */
   async function ask(path: string, form: Record<string, string>) {
     const response = await fetch(`${origin}/oidc${path}`, {
@@ -1670,10 +1676,6 @@ describe('signing in from an app', () => {
   describe('a new account or a new password on the way', () => {
     const newPassword = 'purple harbour kettle';
 
-    /** Where the pages of this sign-in are */
-    const pagesOf = (html: string) =>
-      signInForm(html)?.replace('/login', '') ?? '';
-
     /** Another browser, where they read their email */
     const confirmAccount = async (email: string) =>
       new Browser(origin).visit('/verify-email', {
@@ -1819,6 +1821,118 @@ describe('signing in from an app', () => {
 
       expect(answer.location).toBe('');
       expect(signInForm(answer.html)).toBeDefined();
+    });
+  });
+
+  describe('the language of the pages', () => {
+    /** The language a page says it is in, for screen readers, and its title */
+    const headingOf = (html: string) => [
+      /<html lang="(\w+)">/.exec(html)?.[1],
+      /<h1>([^<]*)<\/h1>/.exec(html)?.[1],
+    ];
+
+    /** The sign-in page that the app opens in this browser, and where its pages are */
+    async function openIn(languages: string, ui_locales?: string) {
+      browser = new Browser(origin, {}, languages);
+      const { html } = await browser.open(
+        startSignIn(APP, { ui_locales }).page,
+      );
+      return { html, pages: pagesOf(html) };
+    }
+
+    it("is the app's on every page, not the phone's", async () => {
+      const form = { email: 'katja@fitadel.local', password };
+      const { html, pages } = await openIn('en', 'ru');
+
+      expect(headingOf(html)).toEqual(['ru', 'Вход']);
+      const { html: register } = await browser.open(`${pages}/register`);
+      expect(headingOf(register)).toEqual(['ru', 'Создайте аккаунт']);
+      const { html: registered } = await browser.open(
+        `${pages}/register`,
+        form,
+      );
+      expect(headingOf(registered)).toEqual(['ru', 'Проверьте почту']);
+      const { html: forgot } = await browser.open(`${pages}/forgot`);
+      expect(headingOf(forgot)).toEqual(['ru', 'Сброс пароля']);
+      const { html: sent } = await browser.open(`${pages}/forgot`, form);
+      expect(headingOf(sent)).toEqual(['ru', 'Проверьте почту']);
+    });
+
+    it('stays the same after a mistake', async () => {
+      const { pages } = await openIn('en', 'ru');
+
+      const { html } = await browser.open(`${pages}/login`, {
+        email: ANNA,
+        password: 'wrong password',
+      });
+
+      expect(headingOf(html)).toEqual(['ru', 'Вход']);
+      expect(html).toContain('Неверная почта или пароль.');
+    });
+
+    it('says how long to wait after too many attempts', async () => {
+      const { pages } = await openIn('en', 'ru');
+      jest
+        .spyOn(service.get(RateLimiter), 'attempt')
+        .mockResolvedValueOnce({ allowed: false, retryAfterSeconds: 90 });
+
+      const answer = await browser.open(`${pages}/login`, {
+        email: ANNA,
+        password,
+      });
+
+      expect(answer.status).toBe(429);
+      expect(answer.html).toContain('Попробуйте ещё раз через 2 минуты.');
+    });
+
+    it('is known to the error page for an app that nobody knows', async () => {
+      browser = new Browser(origin, {}, 'en');
+
+      const answer = await browser.open(
+        startSignIn(APP, { client_id: 'unknown', ui_locales: 'ru' }).page,
+      );
+
+      expect(answer.status).toBe(400);
+      expect(headingOf(answer.html)).toEqual(['ru', 'Что-то пошло не так']);
+      expect(answer.html).toContain('invalid_client');
+    });
+
+    it('is known to the question before signing out', async () => {
+      browser = new Browser(origin, {}, 'en');
+      await signIn('fitadel-dev');
+
+      const { html } = await browser.open('/oidc/session/end?ui_locales=ru');
+
+      expect(headingOf(html)).toEqual(['ru', 'Выйти?']);
+    });
+
+    it.each([
+      { languages: 'pl, en;q=0.5, ru;q=0.8', heading: ['ru', 'Вход'] },
+      { languages: 'pl', heading: ['en', 'Sign in'] },
+    ])(
+      "is the browser's when the app says none, with $languages",
+      async ({ languages, heading }) => {
+        const { html } = await openIn(languages);
+
+        expect(headingOf(html)).toEqual(heading);
+      },
+    );
+
+    it("is the browser's when the sign-in is over", async () => {
+      const { pages } = await openIn('ru', 'en');
+      await db.oidcPayload.updateMany({
+        where: { model: 'Interaction' },
+        data: { expiresAt: new Date(Date.now() - 1000) },
+      });
+
+      const answer = await browser.open(`${pages}/login`, {
+        email: ANNA,
+        password,
+      });
+
+      expect(answer.status).toBe(400);
+      expect(headingOf(answer.html)).toEqual(['ru', 'Что-то пошло не так']);
+      expect(answer.html).toContain('начните заново');
     });
   });
 

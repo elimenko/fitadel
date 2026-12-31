@@ -1,5 +1,4 @@
-import type { ReactNode } from 'react';
-import { REGISTRATION_LINK_HOURS, RESET_LINK_MINUTES } from '../account/emails';
+import { type Problem, type Words, useWords } from '../language/words';
 import { ASSETS_PATH } from './assets';
 import {
   EmailField,
@@ -15,7 +14,7 @@ export interface SignInPageProps {
   uid: string;
   /** Kept after a failed attempt, so the user only retypes the password */
   email?: string;
-  error?: string;
+  error?: Problem;
   /** Offer "Continue with Google" (configured) */
   google?: boolean;
   /** Back from Google with the email of an existing account: sign in to link it */
@@ -29,50 +28,45 @@ export function SignInPage({
   google,
   linkingGoogle,
 }: SignInPageProps) {
+  const { signIn, connectGoogle, password } = useWords();
   return (
     <Layout
-      title={linkingGoogle ? 'Connect Google' : 'Sign in'}
+      title={linkingGoogle ? connectGoogle.title : signIn.title}
       cancel={`/interaction/${uid}/abort`}
     >
-      {linkingGoogle && (
-        <p>
-          You already have a Fitadel account with this email. Sign in with your
-          password once to connect Google; after that, Continue with Google
-          signs you in.
-        </p>
-      )}
-      <ErrorMessage>{error}</ErrorMessage>
+      {linkingGoogle && <p>{connectGoogle.text}</p>}
+      <ErrorMessage error={error} />
       {google && !linkingGoogle && (
         <>
           <form method="post" action={`/interaction/${uid}/google`}>
             <button type="submit" className="google">
               <img src={`${ASSETS_PATH}/google.png`} alt="" width={20} />
-              Continue with Google
+              {signIn.google}
             </button>
           </form>
-          <p className="or">or</p>
+          <p className="or">{signIn.or}</p>
         </>
       )}
       <form method="post" action={`/interaction/${uid}/login`}>
         <EmailField email={email} autoFocus={!email} error={error} />
         <Field
           name="password"
-          label="Password"
+          label={password}
           type="password"
           autoComplete="current-password"
           required
           autoFocus={Boolean(email)}
           error={error}
         />
-        <button type="submit">Sign in</button>
+        <button type="submit">{signIn.button}</button>
       </form>
       <div className="links">
         <a className="action" href={`/interaction/${uid}/forgot`}>
-          Forgot your password?
+          {signIn.forgot}
         </a>
         <p>
-          New to Fitadel?{' '}
-          <a href={`/interaction/${uid}/register`}>Create an account</a>
+          {signIn.newHere}{' '}
+          <a href={`/interaction/${uid}/register`}>{signIn.register}</a>
         </p>
       </div>
     </Layout>
@@ -84,7 +78,7 @@ export interface RegisterPageProps {
   /** Kept after a failed attempt; the password never is */
   email?: string;
   displayName?: string;
-  error?: string;
+  error?: Problem;
 }
 
 export function RegisterPage({
@@ -93,43 +87,31 @@ export function RegisterPage({
   displayName,
   error,
 }: RegisterPageProps) {
+  const { register, password, signInLink } = useWords();
   return (
-    <Layout title="Create an account">
-      <ErrorMessage>{error}</ErrorMessage>
+    <Layout title={register.title}>
+      <ErrorMessage error={error} />
       <form method="post" action={`/interaction/${uid}/register`}>
         <EmailField email={email} autoFocus={!email} error={error} />
         <Field
           name="displayName"
-          label="Name (optional)"
+          label={register.name}
           autoComplete="name"
           defaultValue={displayName}
         />
         <NewPasswordField
-          label="Password"
+          label={password}
           autoFocus={Boolean(email)}
           error={error}
         />
-        <button type="submit">Create account</button>
+        <button type="submit">{register.button}</button>
       </form>
       <p className="links">
-        Already have an account? <a href={`/interaction/${uid}`}>Sign in</a>
+        {register.haveAccount} <a href={`/interaction/${uid}`}>{signInLink}</a>
       </p>
     </Layout>
   );
 }
-
-const CHECK_EMAIL = {
-  register: {
-    action: 'finish creating your account',
-    expires: `${REGISTRATION_LINK_HOURS} hours`,
-    done: 'Confirmed your email?',
-  },
-  reset: {
-    action: 'choose a new password',
-    expires: `${RESET_LINK_MINUTES} minutes`,
-    done: 'Changed your password?',
-  },
-};
 
 /**
  * After the registration or "forgot password" form, whether the address has an
@@ -143,21 +125,16 @@ export function CheckEmailPage({
 }: {
   uid: string;
   email: string;
-  purpose: keyof typeof CHECK_EMAIL;
+  purpose: 'register' | 'reset';
 }) {
-  const text = CHECK_EMAIL[purpose];
+  const { checkEmail, signInLink } = useWords();
+  const { text, done } = checkEmail[purpose];
   return (
-    <Layout title="Check your email" icon="mail">
+    <Layout title={checkEmail.title} icon="mail">
+      <p>{text(<strong>{email}</strong>)}</p>
+      <p className="hint">{checkEmail.hint}</p>
       <p>
-        We sent an email to <strong>{email}</strong>. Open the link in it to{' '}
-        {text.action}; it expires in {text.expires}.
-      </p>
-      <p className="hint">
-        Nothing arrived after a few minutes? Check your spam folder, or go back
-        and check the address.
-      </p>
-      <p>
-        {text.done} <a href={`/interaction/${uid}`}>Sign in</a>
+        {done} <a href={`/interaction/${uid}`}>{signInLink}</a>
       </p>
     </Layout>
   );
@@ -174,17 +151,13 @@ export function BreachedPasswordPage({
   uid: string;
   email: string;
 }) {
+  const { newPassword, breached, signInLink } = useWords();
   return (
-    <Layout title="Choose a new password" icon="mail">
+    <Layout title={newPassword.title} icon="mail">
+      <p>{breached.text(<strong>{email}</strong>)}</p>
+      <p>{breached.elsewhere}</p>
       <p>
-        Your password is right, but it has appeared in a data breach on another
-        site, so attackers try it everywhere. To keep your account safe, we sent
-        a link to <strong>{email}</strong> to choose a new one; it expires in{' '}
-        {RESET_LINK_MINUTES} minutes.
-      </p>
-      <p>If you use this password anywhere else, change it there too.</p>
-      <p>
-        Changed it? <a href={`/interaction/${uid}`}>Sign in</a>
+        {breached.done} <a href={`/interaction/${uid}`}>{signInLink}</a>
       </p>
     </Layout>
   );
@@ -197,18 +170,19 @@ export function ForgotPasswordPage({
 }: {
   uid: string;
   email?: string;
-  error?: string;
+  error?: Problem;
 }) {
+  const { forgot, signInLink } = useWords();
   return (
-    <Layout title="Reset your password">
-      <p>We'll email you a link to choose a new password.</p>
-      <ErrorMessage>{error}</ErrorMessage>
+    <Layout title={forgot.title}>
+      <p>{forgot.text}</p>
+      <ErrorMessage error={error} />
       <form method="post" action={`/interaction/${uid}/forgot`}>
         <EmailField email={email} autoFocus error={error} />
-        <button type="submit">Send link</button>
+        <button type="submit">{forgot.button}</button>
       </form>
       <p className="links">
-        Remembered it? <a href={`/interaction/${uid}`}>Sign in</a>
+        {forgot.remembered} <a href={`/interaction/${uid}`}>{signInLink}</a>
       </p>
     </Layout>
   );
@@ -227,10 +201,7 @@ function LinkTokenScript() {
   return (
     <>
       <noscript>
-        <ErrorMessage>
-          Turn on JavaScript to continue: it reads the code from the link in
-          your browser, so it never travels in a web address.
-        </ErrorMessage>
+        <ErrorMessage error="no_javascript" />
       </noscript>
       <script dangerouslySetInnerHTML={{ __html: LINK_TOKEN_SCRIPT }} />
     </>
@@ -243,13 +214,14 @@ function LinkTokenScript() {
  * browser (the link's fragment) until then: the script puts it in the form.
  */
 export function ConfirmEmailPage() {
+  const { confirmEmail } = useWords();
   return (
-    <Layout title="Confirm your email">
-      <p>One last step to create your Fitadel account.</p>
+    <Layout title={confirmEmail.title}>
+      <p>{confirmEmail.text}</p>
       <form method="post" action="/verify-email">
         <LinkTokenField />
         <button type="submit" id="submit" disabled>
-          Confirm email
+          {confirmEmail.button}
         </button>
       </form>
       <LinkTokenScript />
@@ -266,46 +238,54 @@ export function ResetPasswordPage({
   error,
 }: {
   token?: string;
-  error?: string;
+  error?: Problem;
 }) {
+  const { newPassword } = useWords();
   return (
-    <Layout title="Choose a new password">
-      <ErrorMessage>{error}</ErrorMessage>
+    <Layout title={newPassword.title}>
+      <ErrorMessage error={error} />
       <form method="post" action="/reset-password">
         <LinkTokenField token={token} />
-        <NewPasswordField label="New password" autoFocus error={error} />
+        <NewPasswordField label={newPassword.label} autoFocus error={error} />
         <button type="submit" id="submit" disabled={!token}>
-          Change password
+          {newPassword.button}
         </button>
       </form>
-      <p className="hint">
-        Every device signed in to your account is signed out.
-      </p>
+      <p className="hint">{newPassword.hint}</p>
       <LinkTokenScript />
     </Layout>
   );
 }
 
 /** A page that only tells something */
-export function NoticePage(props: {
-  title: string;
+export function NoticePage({
+  icon,
+  about,
+}: {
   icon: IconName;
-  children: ReactNode;
+  about: keyof Words['notices'];
 }) {
-  return <Layout {...props} />;
+  const { title, text } = useWords().notices[about];
+  return (
+    <Layout title={title} icon={icon}>
+      <p>{text}</p>
+    </Layout>
+  );
 }
 
+/** The end of a sign-in that can't go on; the app has to start again */
 export function ErrorPage({
-  message,
+  reason,
   detail,
 }: {
-  message: string;
-  /** For whoever looks into it */
+  reason: 'expired' | 'refused';
+  /** For whoever looks into it, in English */
   detail?: string;
 }) {
+  const { error } = useWords();
   return (
-    <Layout title="Something went wrong" icon="problem">
-      <p>{message}</p>
+    <Layout title={error.title} icon="problem">
+      <p>{error[reason]}</p>
       {detail && <p className="hint">{detail}</p>}
     </Layout>
   );
@@ -316,13 +296,14 @@ export function ErrorPage({
  * against forged requests; the button belongs to it by id.
  */
 export function SignOutPage({ form }: { form: string }) {
+  const { signOut } = useWords();
   return (
-    <Layout title="Sign out?">
-      <p>This signs you out in this browser.</p>
+    <Layout title={signOut.title}>
+      <p>{signOut.text}</p>
       <div>
         <div dangerouslySetInnerHTML={{ __html: form }} />
         <button type="submit" form="op.logoutForm" name="logout" value="yes">
-          Sign out
+          {signOut.button}
         </button>
       </div>
     </Layout>

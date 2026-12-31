@@ -1,12 +1,12 @@
-import { Body, Controller, Get, Post, Res } from '@nestjs/common';
-import type { Response } from 'express';
+import { Body, Controller, Get, Post, Req, Res } from '@nestjs/common';
+import type { Request, Response } from 'express';
 import { z } from 'zod';
 import { PasswordResetService } from '../account/password-reset.service';
 import {
   PASSWORD_MAX_LENGTH,
   PasswordPolicy,
 } from '../account/password-policy';
-import { PASSWORD_PROBLEMS } from './messages';
+import { type Language, languageFor } from '../language/language';
 import { NoticePage, ResetPasswordPage } from './pages';
 import { renderPage } from './render';
 import { LINK_TOKEN_SCRIPT_HASH } from './scripts';
@@ -30,20 +30,25 @@ export class ResetPasswordController {
   ) {}
 
   @Get()
-  show(@Res() res: Response) {
-    renderPage(res, 200, <ResetPasswordPage />, {
+  show(@Req() req: Request, @Res() res: Response) {
+    renderPage(res, 200, languageFor(req), <ResetPasswordPage />, {
       scriptHash: LINK_TOKEN_SCRIPT_HASH,
     });
   }
 
   @Post()
-  async reset(@Res() res: Response, @Body() body: unknown) {
+  async reset(
+    @Req() req: Request,
+    @Res() res: Response,
+    @Body() body: unknown,
+  ) {
+    const language = languageFor(req);
     const form = resetForm.safeParse(body);
-    if (!form.success) return expired(res);
+    if (!form.success) return expired(res, language);
     const { token, password } = form.data;
 
     // Before the breach check and the hash: a bad token costs one query
-    if (!(await this.resets.isValid(token))) return expired(res);
+    if (!(await this.resets.isValid(token))) return expired(res, language);
 
     const problem = await this.passwords.check(password);
     if (problem) {
@@ -51,35 +56,28 @@ export class ResetPasswordController {
       return renderPage(
         res,
         400,
-        <ResetPasswordPage token={token} error={PASSWORD_PROBLEMS[problem]} />,
+        language,
+        <ResetPasswordPage token={token} error={problem} />,
         { scriptHash: LINK_TOKEN_SCRIPT_HASH },
       );
     }
 
     const result = await this.resets.reset(token, password);
-    if (result.status === 'invalid') return expired(res);
+    if (result.status === 'invalid') return expired(res, language);
     renderPage(
       res,
       200,
-      <NoticePage title="Password changed" icon="done">
-        <p>
-          Every device was signed out. Go back to the sign-in page, or open the
-          app, and sign in with your new password.
-        </p>
-      </NoticePage>,
+      language,
+      <NoticePage icon="done" about="password_changed" />,
     );
   }
 }
 
-function expired(res: Response) {
+function expired(res: Response, language: Language) {
   renderPage(
     res,
     400,
-    <NoticePage title="This link doesn't work anymore" icon="problem">
-      <p>
-        It has expired or was already used. Ask for a new one with "Forgot your
-        password?" on the sign-in page.
-      </p>
-    </NoticePage>,
+    language,
+    <NoticePage icon="problem" about="reset_link_expired" />,
   );
 }

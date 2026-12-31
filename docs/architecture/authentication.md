@@ -134,6 +134,10 @@ directly; those requests pass through the gateway too, which forwards them uncha
 The app opens `identity`'s pages in the phone's browser and never sees a password. Its
 requests pass through the gateway too, which forwards them unchanged.
 
+The pages are in the app's language, which can differ from the phone's: the app sends it as
+`ui_locales`, and `identity` keeps it with the sign-in. A client that sends none, such as
+`fitadel-dev`, gets the browser's language.
+
 ```mermaid
 sequenceDiagram
     autonumber
@@ -144,9 +148,9 @@ sequenceDiagram
 
     P->>A: Sign in
     A->>A: code_verifier, code_challenge, state, nonce
-    A->>B: open /oidc/auth?client_id=fitadel-android,<br/>redirect_uri=app.fitadel:/signed-in, code_challenge
+    A->>B: open /oidc/auth?client_id=fitadel-android,<br/>redirect_uri=app.fitadel:/signed-in, code_challenge, ui_locales
     B->>I: GET /oidc/auth
-    I-->>B: sign-in page, even if this browser is signed in
+    I-->>B: sign-in page in the app's language,<br/>even if this browser is signed in
     P->>B: password, Google, or a new account
     B->>I: POST the form
     I-->>B: 303 app.fitadel:/signed-in?code=...&state=...

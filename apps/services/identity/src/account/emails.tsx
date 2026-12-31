@@ -1,13 +1,12 @@
 import type { ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import type { EmailMessage } from '../email/mailer';
+import { REGISTRATION_LINK_HOURS, RESET_LINK_MINUTES } from './link-token';
 
 /**
  * The emails identity sends, each as plain text and HTML. Email clients ignore most
  * CSS and run no scripts, so the HTML is plain markup; React escapes every value.
  */
-
-export const REGISTRATION_LINK_HOURS = 24;
 
 function html(children: ReactNode): string {
   return `<!doctype html>${renderToStaticMarkup(
@@ -76,8 +75,6 @@ export function alreadyRegisteredEmail(input: { to: string }): EmailMessage {
     ),
   };
 }
-
-export const RESET_LINK_MINUTES = 30;
 
 export function passwordResetEmail(input: {
   to: string;

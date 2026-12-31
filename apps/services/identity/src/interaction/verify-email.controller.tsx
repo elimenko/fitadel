@@ -1,7 +1,8 @@
-import { Body, Controller, Get, Post, Res } from '@nestjs/common';
-import type { Response } from 'express';
+import { Body, Controller, Get, Post, Req, Res } from '@nestjs/common';
+import type { Request, Response } from 'express';
 import { z } from 'zod';
 import { RegistrationService } from '../account/registration.service';
+import { type Language, languageFor } from '../language/language';
 import { ConfirmEmailPage, NoticePage } from './pages';
 import { renderPage } from './render';
 import { LINK_TOKEN_SCRIPT_HASH } from './scripts';
@@ -19,51 +20,38 @@ export class VerifyEmailController {
   constructor(private readonly registrations: RegistrationService) {}
 
   @Get()
-  show(@Res() res: Response) {
-    renderPage(res, 200, <ConfirmEmailPage />, {
+  show(@Req() req: Request, @Res() res: Response) {
+    renderPage(res, 200, languageFor(req), <ConfirmEmailPage />, {
       scriptHash: LINK_TOKEN_SCRIPT_HASH,
     });
   }
 
   @Post()
-  async confirm(@Res() res: Response, @Body() body: unknown) {
+  async confirm(
+    @Req() req: Request,
+    @Res() res: Response,
+    @Body() body: unknown,
+  ) {
+    const language = languageFor(req);
     const form = confirmForm.safeParse(body);
-    if (!form.success) return expired(res);
+    if (!form.success) return expired(res, language);
 
     const result = await this.registrations.confirm(form.data.token);
-    if (result.status === 'invalid') return expired(res);
+    if (result.status === 'invalid') return expired(res, language);
     renderPage(
       res,
       200,
-      <NoticePage
-        title={
-          result.status === 'confirmed'
-            ? 'Email confirmed'
-            : 'You already have an account'
-        }
-        icon="done"
-      >
-        <p>
-          {result.status === 'confirmed'
-            ? 'Your Fitadel account is ready. '
-            : 'This email already has a Fitadel account. '}
-          Go back to the page where you registered and sign in, or sign in from
-          the app.
-        </p>
-      </NoticePage>,
+      language,
+      <NoticePage icon="done" about={result.status} />,
     );
   }
 }
 
-function expired(res: Response) {
+function expired(res: Response, language: Language) {
   renderPage(
     res,
     400,
-    <NoticePage title="This link doesn't work anymore" icon="problem">
-      <p>
-        It has expired or was already used. If your account isn't ready yet,
-        register again to get a new link.
-      </p>
-    </NoticePage>,
+    language,
+    <NoticePage icon="problem" about="registration_link_expired" />,
   );
 }

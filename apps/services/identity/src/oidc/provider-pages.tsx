@@ -2,11 +2,16 @@ import type { KoaContextWithOIDC } from 'oidc-provider';
 import type { ReactElement } from 'react';
 import { ErrorPage, NoticePage, SignOutPage } from '../interaction/pages';
 import { toHtml } from '../interaction/render';
+import { languageFor } from '../language/language';
 
-type Context = Pick<KoaContextWithOIDC, 'set' | 'body'>;
+type Context = Pick<
+  KoaContextWithOIDC,
+  'acceptsLanguages' | 'body' | 'oidc' | 'set'
+>;
 
 function send(ctx: Context, page: ReactElement) {
-  const { headers, body } = toHtml(page);
+  const language = languageFor(ctx, ctx.oidc.params?.ui_locales);
+  const { headers, body } = toHtml(language, page);
   ctx.set(headers);
   ctx.body = body;
 }
@@ -24,7 +29,7 @@ export const providerPages = {
     send(
       ctx,
       <ErrorPage
-        message="Go back to the app and try again."
+        reason="refused"
         detail={[out.error, out.error_description].filter(Boolean).join(': ')}
       />,
     );
@@ -39,11 +44,6 @@ export const providerPages = {
   },
 
   postLogoutSuccessSource(ctx: Context) {
-    send(
-      ctx,
-      <NoticePage title="You're signed out" icon="done">
-        <p>You can close this page.</p>
-      </NoticePage>,
-    );
+    send(ctx, <NoticePage icon="done" about="signed_out" />);
   },
 };

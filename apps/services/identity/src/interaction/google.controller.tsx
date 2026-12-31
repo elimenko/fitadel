@@ -5,7 +5,9 @@ import {
   FEDERATION_TTL_MS,
   FederationService,
 } from '../federation/federation.service';
+import { languageFor } from '../language/language';
 import { OIDC_PROVIDER } from '../oidc/oidc.module';
+import { currentSignIn } from './current-sign-in';
 import { ErrorPage, SignInPage } from './pages';
 import { renderPage } from './render';
 import { signedIn } from './signed-in';
@@ -13,9 +15,6 @@ import { signedIn } from './signed-in';
 /** Binds Google's callback to the browser that started the attempt */
 const STATE_COOKIE = 'fitadel_google_state';
 const CALLBACK_PATH = '/interaction/google/callback';
-
-const EXPIRED =
-  'This sign-in has expired or was opened in another browser. Go back to the app and start again.';
 
 /**
  * "Continue with Google" on the sign-in page. Google redirects back to one fixed URL,
@@ -32,12 +31,13 @@ export class GoogleController {
 
   @Post(':uid/google')
   async start(@Req() req: Request, @Res() res: Response) {
-    const details = await this.details(req, res);
+    const details = await currentSignIn(this.provider, req, res);
     if (!details) return;
-    if (details.prompt.name !== 'login' || !this.federation.googleEnabled) {
-      return renderPage(res, 400, <ErrorPage message={EXPIRED} />);
+    const { uid, prompt, language } = details;
+    if (prompt.name !== 'login' || !this.federation.googleEnabled) {
+      return renderPage(res, 400, language, <ErrorPage reason="expired" />);
     }
-    const { url, state } = await this.federation.startGoogle(details.uid);
+    const { url, state } = await this.federation.startGoogle(uid);
     res.cookie(STATE_COOKIE, state, {
       httpOnly: true,
       // Lax: sent on Google's top-level redirect back, not on cross-site subrequests
@@ -51,8 +51,10 @@ export class GoogleController {
 
   @Get('google/callback')
   async callback(@Req() req: Request, @Res() res: Response) {
+    // For errors only. They mean that we don't know the sign-in, nor the app's language.
+    const language = languageFor(req);
     if (!this.federation.googleEnabled) {
-      return renderPage(res, 404, <ErrorPage message={EXPIRED} />);
+      return renderPage(res, 404, language, <ErrorPage reason="expired" />);
     }
     const browserState = readCookie(req, STATE_COOKIE);
     res.clearCookie(STATE_COOKIE, { path: CALLBACK_PATH });
@@ -62,7 +64,9 @@ export class GoogleController {
     callbackUrl.search = new URL(req.originalUrl, callbackUrl).search;
 
     const uid = await this.federation.finishGoogle(callbackUrl, browserState);
-    if (!uid) return renderPage(res, 400, <ErrorPage message={EXPIRED} />);
+    if (!uid) {
+      return renderPage(res, 400, language, <ErrorPage reason="expired" />);
+    }
     res.redirect(303, `/interaction/${encodeURIComponent(uid)}/google`);
   }
 
@@ -72,11 +76,12 @@ export class GoogleController {
     @Res() res: Response,
     @Param('uid') uid: string,
   ) {
-    const details = await this.details(req, res);
+    const details = await currentSignIn(this.provider, req, res);
     if (!details) return;
+    const { prompt, language } = details;
     const result = await this.federation.resultFor(uid);
-    if (!result || details.prompt.name !== 'login') {
-      return renderPage(res, 400, <ErrorPage message={EXPIRED} />);
+    if (!result || prompt.name !== 'login') {
+      return renderPage(res, 400, language, <ErrorPage reason="expired" />);
     }
     switch (result.outcome) {
       case 'signed_in':
@@ -89,38 +94,23 @@ export class GoogleController {
         return renderPage(
           res,
           200,
+          language,
           <SignInPage uid={uid} email={result.email} linkingGoogle />,
         );
       case 'email_unverified':
         return renderPage(
           res,
           400,
-          <SignInPage
-            uid={uid}
-            google
-            error="Google hasn't confirmed that email address, so it can't sign you in. Use your email and password instead."
-          />,
+          language,
+          <SignInPage uid={uid} google error="google_unverified" />,
         );
       case 'failed':
         return renderPage(
           res,
           400,
-          <SignInPage
-            uid={uid}
-            google
-            error="Signing in with Google didn't work. Try again, or use your email and password."
-          />,
+          language,
+          <SignInPage uid={uid} google error="google_failed" />,
         );
-    }
-  }
-
-  /** The interaction for this browser, or undefined after rendering an error page */
-  private async details(req: Request, res: Response) {
-    try {
-      return await this.provider.interactionDetails(req, res);
-    } catch {
-      renderPage(res, 400, <ErrorPage message={EXPIRED} />);
-      return undefined;
     }
   }
 }
