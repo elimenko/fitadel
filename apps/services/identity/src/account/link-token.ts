@@ -1,5 +1,9 @@
 import { createHash, randomBytes } from 'node:crypto';
 
+export const REGISTRATION_LINK_HOURS = 24;
+/** Shorter: whoever has this link can take over the account */
+export const RESET_LINK_MINUTES = 30;
+
 /**
  * Tokens for emailed links (registration, password reset): 32 random bytes, so they
  * can't be guessed. Links carry the token; the database only its hash, so a leaked

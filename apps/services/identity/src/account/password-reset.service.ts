@@ -9,12 +9,11 @@ import { enqueueEmail } from '../email/email-outbox';
 import { PrismaService } from '../prisma/prisma.service';
 import { normalizeEmail } from './email';
 import {
-  RESET_LINK_MINUTES,
   noAccountEmail,
   passwordChangedEmail,
   passwordResetEmail,
 } from './emails';
-import { linkTokenHash, newLinkToken } from './link-token';
+import { RESET_LINK_MINUTES, linkTokenHash, newLinkToken } from './link-token';
 import { PasswordHasher } from './password-hasher';
 
 export type ResetResult =

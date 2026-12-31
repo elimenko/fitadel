@@ -1,6 +1,7 @@
 import type { ComponentProps, ReactNode } from 'react';
 import { PASSWORD_MIN_LENGTH } from '../account/password-policy';
 import { BAR_COLORS } from '../generated/design-tokens';
+import { type Problem, useLanguage, useWords } from '../language/words';
 import { ASSETS_PATH } from './assets';
 import { Logo } from './logo';
 import { STYLES } from './styles';
@@ -19,8 +20,9 @@ export function Layout({
   cancel?: string;
   children?: ReactNode;
 }) {
+  const words = useWords();
   return (
-    <html lang="en">
+    <html lang={useLanguage()}>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -47,7 +49,7 @@ export function Layout({
           Fitadel
           {cancel && (
             <a className="action" href={cancel}>
-              Cancel
+              {words.cancel}
             </a>
           )}
         </header>
@@ -85,12 +87,15 @@ function Icon({ name }: { name: IconName }) {
 
 const ERROR_ID = 'error';
 
-export function ErrorMessage({ children }: { children?: string }) {
+export function ErrorMessage({ error }: { error?: Problem }) {
+  const { problems, tooManyAttempts } = useWords();
   return (
-    children && (
+    error && (
       <div id={ERROR_ID} className="error" role="alert">
         <Icon name="problem" />
-        {children}
+        {typeof error === 'string'
+          ? problems[error]
+          : tooManyAttempts(error.minutesToWait)}
       </div>
     )
   );
@@ -106,12 +111,13 @@ export function Field({
 }: {
   name: string;
   label: string;
-  hint?: ReactNode;
+  hint?: string;
   /**
-   * The page's error message. Screen readers start at the field with the cursor, so
-   * that field refers to the message: otherwise a page that comes back seems unchanged.
+   * What the page's error message is about. Screen readers start at the field with the
+   * cursor, so that field refers to the message: otherwise a page that comes back seems
+   * unchanged.
    */
-  error?: string;
+  error?: Problem;
 } & ComponentProps<'input'>) {
   const hintId = `${name}-hint`;
   const describedBy = [autoFocus && error && ERROR_ID, hint && hintId]
@@ -142,12 +148,12 @@ export function EmailField({
 }: {
   email?: string;
   autoFocus: boolean;
-  error?: string;
+  error?: Problem;
 }) {
   return (
     <Field
       name="email"
-      label="Email"
+      label={useWords().email}
       type="email"
       autoComplete="username"
       defaultValue={email}
@@ -160,18 +166,13 @@ export function EmailField({
 export function NewPasswordField(field: {
   label: string;
   autoFocus: boolean;
-  error?: string;
+  error?: Problem;
 }) {
   return (
     // No maxLength: it would silently cut a pasted password; the server checks
     <Field
       name="password"
-      hint={
-        <>
-          At least {PASSWORD_MIN_LENGTH} characters. A few unrelated words are
-          easy to remember and hard to guess.
-        </>
-      }
+      hint={useWords().newPasswordHint}
       type="password"
       autoComplete="new-password"
       minLength={PASSWORD_MIN_LENGTH}

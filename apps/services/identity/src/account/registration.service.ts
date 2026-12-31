@@ -8,12 +8,12 @@ import { PublicUrl } from '../config/public-url';
 import { enqueueEmail } from '../email/email-outbox';
 import { PrismaService } from '../prisma/prisma.service';
 import { normalizeEmail } from './email';
+import { alreadyRegisteredEmail, verificationEmail } from './emails';
 import {
   REGISTRATION_LINK_HOURS,
-  alreadyRegisteredEmail,
-  verificationEmail,
-} from './emails';
-import { linkTokenHash, newLinkToken } from './link-token';
+  linkTokenHash,
+  newLinkToken,
+} from './link-token';
 import { PasswordHasher } from './password-hasher';
 
 export type ConfirmResult =

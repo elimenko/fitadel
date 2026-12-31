@@ -1,6 +1,8 @@
 import type { Response } from 'express';
 import type { ReactElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
+import type { Language } from '../language/language';
+import { LanguageContext } from '../language/words';
 import { STYLES_HASH } from './styles';
 
 function contentSecurityPolicy(scriptHash?: string) {
@@ -21,10 +23,11 @@ function contentSecurityPolicy(scriptHash?: string) {
 }
 
 /**
- * A page as HTML, with the headers it needs. React escapes every value, so user input
- * can't add markup.
+ * A page in a language as HTML, with the headers it needs. React escapes every value, so user
+ * input can't add markup.
  */
 export function toHtml(
+  language: Language,
   page: ReactElement,
   { scriptHash }: { scriptHash?: string } = {},
 ) {
@@ -37,16 +40,19 @@ export function toHtml(
       'Referrer-Policy': 'no-referrer',
       'X-Content-Type-Options': 'nosniff',
     },
-    body: `<!doctype html>${renderToStaticMarkup(page)}`,
+    body: `<!doctype html>${renderToStaticMarkup(
+      <LanguageContext value={language}>{page}</LanguageContext>,
+    )}`,
   };
 }
 
 export function renderPage(
   res: Response,
   status: number,
+  language: Language,
   page: ReactElement,
   options?: { scriptHash?: string },
 ) {
-  const { headers, body } = toHtml(page, options);
+  const { headers, body } = toHtml(language, page, options);
   res.status(status).set(headers).send(body);
 }

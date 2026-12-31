@@ -1,8 +1,11 @@
 import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
+import type { ReactElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { WORDS } from '../language/words';
 import { ASSETS_PATH } from './assets';
+import * as pagesModule from './pages';
 import {
   BreachedPasswordPage,
   CheckEmailPage,
@@ -19,21 +22,24 @@ import { toHtml } from './render';
 import { LINK_TOKEN_SCRIPT, LINK_TOKEN_SCRIPT_HASH } from './scripts';
 import { STYLES, STYLES_HASH } from './styles';
 
+const render = (page: ReactElement) => toHtml('en', page).body;
+
+/** One of each */
+const PAGES = [
+  <SignInPage uid="u" google error="wrong_password" />,
+  <RegisterPage uid="u" />,
+  <CheckEmailPage uid="u" email="a@b.c" purpose="reset" />,
+  <BreachedPasswordPage uid="u" email="a@b.c" />,
+  <ForgotPasswordPage uid="u" />,
+  <ConfirmEmailPage />,
+  <ResetPasswordPage />,
+  <NoticePage icon="done" about="confirmed" />,
+  <ErrorPage reason="refused" detail="invalid_client" />,
+  <SignOutPage form='<form id="op.logoutForm"></form>' />,
+];
+
 describe('every page', () => {
-  const pages = [
-    <SignInPage uid="u" google error="Nope" />,
-    <RegisterPage uid="u" />,
-    <CheckEmailPage uid="u" email="a@b.c" purpose="reset" />,
-    <BreachedPasswordPage uid="u" email="a@b.c" />,
-    <ForgotPasswordPage uid="u" />,
-    <ConfirmEmailPage />,
-    <ResetPasswordPage />,
-    <NoticePage title="Done" icon="done">
-      Done
-    </NoticePage>,
-    <ErrorPage message="Nope" detail="invalid_client" />,
-    <SignOutPage form='<form id="op.logoutForm"></form>' />,
-  ].map((page) => [page.type.name, toHtml(page).body] as const);
+  const pages = PAGES.map((page) => [page.type.name, render(page)] as const);
 
   // Browsers skip what the policy forbids and only say so in their console
   it.each(pages)('%s has no style attributes', (_, html) => {
@@ -72,7 +78,7 @@ describe('every page', () => {
 
   it('forbids everything but its styles, font and pictures', () => {
     expect(
-      toHtml(<SignInPage uid="u" />).headers['Content-Security-Policy'],
+      toHtml('en', <SignInPage uid="u" />).headers['Content-Security-Policy'],
     ).toBe(
       `default-src 'none'; style-src ${STYLES_HASH}; font-src 'self'; ` +
         "img-src 'self'; base-uri 'none'; frame-ancestors 'none'",
@@ -80,9 +86,70 @@ describe('every page', () => {
   });
 });
 
+describe('the language of a page', () => {
+  const { problems, notices } = WORDS.en;
+  const names = <T extends object>(texts: T) =>
+    Object.keys(texts) as (keyof T)[];
+
+  /** One of each, and then every text that only some of them show */
+  const everything = [
+    ...PAGES,
+    <SignInPage uid="u" linkingGoogle error={{ minutesToWait: 5 }} />,
+    ...names(problems).map((error) => <SignInPage uid="u" error={error} />),
+    <CheckEmailPage uid="u" email="a@b.c" purpose="register" />,
+    ...names(notices).map((about) => <NoticePage icon="done" about={about} />),
+    <ErrorPage reason="expired" />,
+  ].map(
+    (page) =>
+      [`${page.type.name} ${JSON.stringify(page.props)}`, page] as const,
+  );
+
+  /** What people read and screen readers say, except for names and what isn't ours */
+  const said = (html: string) =>
+    [
+      ...html
+        .replace(/<(style|script)>[\s\S]*?<\/\1>/g, '')
+        .matchAll(/>([^<]+)|\s(?:alt|aria-label|placeholder|title)="([^"]+)"/g),
+    ]
+      .map(([, text, attribute]) => text ?? attribute)
+      .join(' ')
+      .replace(/&#?\w+;/g, ' ')
+      .replace(/Fitadel|Google|JavaScript|a@b\.c|invalid_client/g, '');
+
+  it.each(everything)('is Russian all over in %s', (_, page) => {
+    const html = toHtml('ru', page).body;
+
+    expect(html).toContain('<html lang="ru">');
+    expect(said(html).match(/[a-z]+/gi) ?? []).toEqual([]);
+  });
+
+  it.each(everything)('is English all over in %s', (_, page) => {
+    const html = toHtml('en', page).body;
+
+    expect(html).toContain('<html lang="en">');
+    expect(said(html).match(/[а-яё]+/gi) ?? []).toEqual([]);
+  });
+
+  it('is checked here for every page there is', () => {
+    const checked = new Set<unknown>(everything.map(([, { type }]) => type));
+
+    expect(
+      Object.entries(pagesModule)
+        .filter(([, page]) => !checked.has(page))
+        .map(([name]) => name),
+    ).toEqual([]);
+  });
+
+  it('has to be there', () => {
+    expect(() => renderToStaticMarkup(<ConfirmEmailPage />)).toThrow(
+      'without a language',
+    );
+  });
+});
+
 describe('SignInPage', () => {
   it('posts to the interaction it belongs to', () => {
-    const html = renderToStaticMarkup(<SignInPage uid="abc123" />);
+    const html = render(<SignInPage uid="abc123" />);
 
     expect(html).toContain('action="/interaction/abc123/login"');
     // HTML attribute names are case-insensitive; React keeps the camelCase
@@ -90,8 +157,8 @@ describe('SignInPage', () => {
   });
 
   it('offers Google only when it is configured, as a POST to the interaction', () => {
-    const off = renderToStaticMarkup(<SignInPage uid="u" />);
-    const on = renderToStaticMarkup(<SignInPage uid="u" google />);
+    const off = render(<SignInPage uid="u" />);
+    const on = render(<SignInPage uid="u" google />);
 
     expect(off).not.toContain('Continue with Google');
     expect(on).toContain('Continue with Google');
@@ -99,7 +166,7 @@ describe('SignInPage', () => {
   });
 
   it('asks for the password to connect Google, without offering Google again', () => {
-    const html = renderToStaticMarkup(
+    const html = render(
       <SignInPage uid="u" email="bob@gmail.com" google linkingGoogle />,
     );
 
@@ -109,8 +176,8 @@ describe('SignInPage', () => {
   });
 
   it('says the error at the field with the cursor, for screen readers', () => {
-    const html = renderToStaticMarkup(
-      <SignInPage uid="u" email="a@b.c" error="Nope" />,
+    const html = render(
+      <SignInPage uid="u" email="a@b.c" error="wrong_password" />,
     );
     const described = html.match(/<input[^>]*aria-describedby="error"[^>]*>/g);
 
@@ -121,8 +188,12 @@ describe('SignInPage', () => {
   });
 
   it('escapes what the user typed, so it cannot become markup', () => {
-    const html = renderToStaticMarkup(
-      <SignInPage uid="u" email={'"><script>alert(1)</script>'} error="Nope" />,
+    const html = render(
+      <SignInPage
+        uid="u"
+        email={'"><script>alert(1)</script>'}
+        error="wrong_password"
+      />,
     );
 
     expect(html).not.toContain('<script>');
@@ -131,7 +202,7 @@ describe('SignInPage', () => {
   });
 
   it('includes exactly the stylesheet the Content Security Policy allows', () => {
-    const html = renderToStaticMarkup(<SignInPage uid="u" />);
+    const html = render(<SignInPage uid="u" />);
     const style = /<style>([\s\S]*?)<\/style>/.exec(html)?.[1];
 
     expect(style).toBe(STYLES);
@@ -145,7 +216,7 @@ describe('SignInPage', () => {
 
 describe('registration pages', () => {
   it('keeps "check your email" inside the sign-in flow', () => {
-    const html = renderToStaticMarkup(
+    const html = render(
       <CheckEmailPage uid="abc123" email="a@b.c" purpose="register" />,
     );
 
@@ -154,7 +225,7 @@ describe('registration pages', () => {
   });
 
   it('confirms with a POST, so opening the link uses nothing up', () => {
-    const html = renderToStaticMarkup(<ConfirmEmailPage />);
+    const html = render(<ConfirmEmailPage />);
 
     expect(html).toContain('action="/verify-email" method="post"');
     // Filled in the browser from the link's fragment; the server never had it
@@ -163,7 +234,7 @@ describe('registration pages', () => {
   });
 
   it('includes exactly the script its Content Security Policy allows', () => {
-    const html = renderToStaticMarkup(<ConfirmEmailPage />);
+    const html = render(<ConfirmEmailPage />);
     const script = /<script>([\s\S]*?)<\/script>/.exec(html)?.[1];
 
     expect(script).toBe(LINK_TOKEN_SCRIPT);
@@ -177,13 +248,13 @@ describe('registration pages', () => {
 
 describe('password reset pages', () => {
   it('offers a reset from the sign-in page, inside the flow', () => {
-    const html = renderToStaticMarkup(<SignInPage uid="abc123" />);
+    const html = render(<SignInPage uid="abc123" />);
 
     expect(html).toContain('href="/interaction/abc123/forgot"');
   });
 
   it('waits for the script before the token is there', () => {
-    const html = renderToStaticMarkup(<ResetPasswordPage />);
+    const html = render(<ResetPasswordPage />);
 
     expect(html).toContain('action="/reset-password" method="post"');
     expect(html).toContain('<input type="hidden" id="token" name="token"/>');
@@ -195,9 +266,7 @@ describe('password reset pages', () => {
   });
 
   it('keeps the token in the page body after a rejected password', () => {
-    const html = renderToStaticMarkup(
-      <ResetPasswordPage token="t0k3n" error="Use at least 8 characters." />,
-    );
+    const html = render(<ResetPasswordPage token="t0k3n" error="too_short" />);
 
     expect(html).toContain('name="token" value="t0k3n"');
     expect(html).not.toMatch(/<button[^>]*disabled/);

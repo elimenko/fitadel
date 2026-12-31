@@ -88,6 +88,15 @@ When the provider needs the user, it redirects the browser to `/interaction/<uid
   `google-sans.woff2` is only for Google's button (see Sign-in with Google).
 - **The provider's own pages**, for signing out and for errors with no app to go back to,
   are made of the same components ([provider-pages.tsx](src/oidc/provider-pages.tsx)).
+- **They speak English and Russian.** The app says which in `ui_locales`, the standard
+  parameter for it, and the provider keeps it for the whole sign-in. Without it, or once the
+  sign-in has expired, the browser's languages decide, and English is for everyone else
+  ([language.ts](src/language/language.ts)).
+- **All words are in one file per language** ([en.tsx](src/language/en.tsx),
+  [ru.tsx](src/language/ru.tsx)); pages and controllers only name what they need. A text that
+  is missing in one of them doesn't compile. A further language needs its code in `LANGUAGES`,
+  a file of words, its letters in both fonts, and a look at every page in a browser: long
+  words have to fit on a small screen, also with large letters.
 - **Sign-in** checks the password with `PasswordHasher` and shows one message for an
   unknown email and a wrong password. Outdated hashes are upgraded on success.
 - **Registration** shows "check your email" whether the address is new or taken, and

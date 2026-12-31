@@ -22,6 +22,8 @@ import {
 } from '../account/password-policy';
 import { RegistrationService } from '../account/registration.service';
 import { FederationService } from '../federation/federation.service';
+import type { Language } from '../language/language';
+import type { Problem } from '../language/words';
 import { OIDC_PROVIDER } from '../oidc/oidc.module';
 import {
   REGISTER_PER_EMAIL,
@@ -34,7 +36,7 @@ import {
   ipKey,
 } from '../rate-limit/limits';
 import { RateLimiter } from '../rate-limit/rate-limiter';
-import { PASSWORD_PROBLEMS } from './messages';
+import { type CurrentSignIn, currentSignIn } from './current-sign-in';
 import {
   BreachedPasswordPage,
   CheckEmailPage,
@@ -63,9 +65,6 @@ const forgotForm = z.object({
   email: z.string().trim().max(254).pipe(z.email()),
 });
 
-const EXPIRED =
-  'This sign-in has expired or was opened in another browser. Go back to the app and start again.';
-
 /**
  * The screens oidc-provider sends the browser to when it needs something from the user
  * (`/interaction/<uid>`): sign-in, and consent, which our own clients get automatically.
@@ -88,14 +87,15 @@ export class InteractionController {
 
   @Get(':uid')
   async show(@Req() req: Request, @Res() res: Response) {
-    const details = await this.details(req, res);
+    const details = await currentSignIn(this.provider, req, res);
     if (!details) return;
-    const { uid, prompt } = details;
+    const { uid, prompt, language } = details;
 
     if (prompt.name === 'login') {
       return renderPage(
         res,
         200,
+        language,
         <SignInPage uid={uid} google={this.federation.googleEnabled} />,
       );
     }
@@ -103,7 +103,7 @@ export class InteractionController {
       return this.consent(req, res, details);
     }
     this.logger.warn({ prompt: prompt.name }, 'Unknown interaction prompt');
-    return renderPage(res, 400, <ErrorPage message={EXPIRED} />);
+    return renderPage(res, 400, language, <ErrorPage reason="expired" />);
   }
 
   @Post(':uid/login')
@@ -113,10 +113,11 @@ export class InteractionController {
     @Param('uid') uid: string,
     @Body() body: unknown,
   ) {
-    const details = await this.details(req, res);
+    const details = await currentSignIn(this.provider, req, res);
     if (!details) return;
-    if (details.prompt.name !== 'login') {
-      return renderPage(res, 400, <ErrorPage message={EXPIRED} />);
+    const { prompt, language } = details;
+    if (prompt.name !== 'login') {
+      return renderPage(res, 400, language, <ErrorPage reason="expired" />);
     }
     // Before the password is looked at: a new one may come while this one is checked
     const startedAt = new Date();
@@ -136,11 +137,12 @@ export class InteractionController {
       return renderPage(
         res,
         400,
-        signInPage({ error: 'Enter your email and password.' }),
+        language,
+        signInPage({ error: 'sign_in_incomplete' }),
       );
     }
     const { email, password } = form.data;
-    const again = (error: string) => signInPage({ email, error });
+    const again = (error: Problem) => signInPage({ email, error });
 
     // Checked before the password: a blocked attempt costs no hash
     const byIp = await this.limiter.attempt(
@@ -148,7 +150,13 @@ export class InteractionController {
       SIGN_IN_PER_IP,
     );
     if (!byIp.allowed) {
-      return this.tooMany(res, 'sign-in:ip', byIp.retryAfterSeconds, again);
+      return this.tooMany(
+        res,
+        language,
+        'sign-in:ip',
+        byIp.retryAfterSeconds,
+        again,
+      );
     }
     // Reserves a slot for this email; a successful sign-in gives it back, so only
     // failures count. Unknown emails are limited the same way, revealing nothing.
@@ -159,6 +167,7 @@ export class InteractionController {
     if (!byEmail.allowed) {
       return this.tooMany(
         res,
+        language,
         'sign-in:email',
         byEmail.retryAfterSeconds,
         again,
@@ -168,11 +177,7 @@ export class InteractionController {
     const accountId = await this.accounts.signIn(email, password);
     if (!accountId) {
       // One message for an unknown email and a wrong password
-      return renderPage(
-        res,
-        400,
-        again("That email and password don't match."),
-      );
+      return renderPage(res, 400, language, again('wrong_password'));
     }
     await byEmail.release();
 
@@ -193,6 +198,7 @@ export class InteractionController {
       return renderPage(
         res,
         403,
+        language,
         <BreachedPasswordPage uid={uid} email={email} />,
       );
     }
@@ -204,12 +210,13 @@ export class InteractionController {
 
   @Get(':uid/register')
   async showRegister(@Req() req: Request, @Res() res: Response) {
-    const details = await this.details(req, res);
+    const details = await currentSignIn(this.provider, req, res);
     if (!details) return;
-    if (details.prompt.name !== 'login') {
-      return renderPage(res, 400, <ErrorPage message={EXPIRED} />);
+    const { uid, prompt, language } = details;
+    if (prompt.name !== 'login') {
+      return renderPage(res, 400, language, <ErrorPage reason="expired" />);
     }
-    renderPage(res, 200, <RegisterPage uid={details.uid} />);
+    renderPage(res, 200, language, <RegisterPage uid={uid} />);
   }
 
   @Post(':uid/register')
@@ -219,10 +226,11 @@ export class InteractionController {
     @Param('uid') uid: string,
     @Body() body: unknown,
   ) {
-    const details = await this.details(req, res);
+    const details = await currentSignIn(this.provider, req, res);
     if (!details) return;
-    if (details.prompt.name !== 'login') {
-      return renderPage(res, 400, <ErrorPage message={EXPIRED} />);
+    const { prompt, language } = details;
+    if (prompt.name !== 'login') {
+      return renderPage(res, 400, language, <ErrorPage reason="expired" />);
     }
 
     const form = registerForm.safeParse(body);
@@ -230,11 +238,12 @@ export class InteractionController {
       return renderPage(
         res,
         400,
-        <RegisterPage uid={uid} error="Enter a valid email and a password." />,
+        language,
+        <RegisterPage uid={uid} error="registration_incomplete" />,
       );
     }
     const { email, displayName, password } = form.data;
-    const page = (error: string) => (
+    const page = (error: Problem) => (
       <RegisterPage
         uid={uid}
         email={email}
@@ -242,7 +251,6 @@ export class InteractionController {
         error={error}
       />
     );
-    const again = (error: string) => renderPage(res, 400, page(error));
 
     // Before the breach check and the hash, which cost time and memory
     const byIp = await this.limiter.attempt(
@@ -250,11 +258,17 @@ export class InteractionController {
       REGISTER_PER_IP,
     );
     if (!byIp.allowed) {
-      return this.tooMany(res, 'register:ip', byIp.retryAfterSeconds, page);
+      return this.tooMany(
+        res,
+        language,
+        'register:ip',
+        byIp.retryAfterSeconds,
+        page,
+      );
     }
 
     const problem = await this.passwords.check(password);
-    if (problem) return again(PASSWORD_PROBLEMS[problem]);
+    if (problem) return renderPage(res, 400, language, page(problem));
 
     // Over the limit, nothing is sent, but the page is the same: it says nothing about
     // the address, only the inbox does
@@ -277,18 +291,20 @@ export class InteractionController {
     renderPage(
       res,
       200,
+      language,
       <CheckEmailPage uid={uid} email={email} purpose="register" />,
     );
   }
 
   @Get(':uid/forgot')
   async showForgot(@Req() req: Request, @Res() res: Response) {
-    const details = await this.details(req, res);
+    const details = await currentSignIn(this.provider, req, res);
     if (!details) return;
-    if (details.prompt.name !== 'login') {
-      return renderPage(res, 400, <ErrorPage message={EXPIRED} />);
+    const { uid, prompt, language } = details;
+    if (prompt.name !== 'login') {
+      return renderPage(res, 400, language, <ErrorPage reason="expired" />);
     }
-    renderPage(res, 200, <ForgotPasswordPage uid={details.uid} />);
+    renderPage(res, 200, language, <ForgotPasswordPage uid={uid} />);
   }
 
   @Post(':uid/forgot')
@@ -298,10 +314,11 @@ export class InteractionController {
     @Param('uid') uid: string,
     @Body() body: unknown,
   ) {
-    const details = await this.details(req, res);
+    const details = await currentSignIn(this.provider, req, res);
     if (!details) return;
-    if (details.prompt.name !== 'login') {
-      return renderPage(res, 400, <ErrorPage message={EXPIRED} />);
+    const { prompt, language } = details;
+    if (prompt.name !== 'login') {
+      return renderPage(res, 400, language, <ErrorPage reason="expired" />);
     }
 
     const form = forgotForm.safeParse(body);
@@ -309,11 +326,12 @@ export class InteractionController {
       return renderPage(
         res,
         400,
-        <ForgotPasswordPage uid={uid} error="Enter a valid email." />,
+        language,
+        <ForgotPasswordPage uid={uid} error="invalid_email" />,
       );
     }
     const { email } = form.data;
-    const page = (error: string) => (
+    const page = (error: Problem) => (
       <ForgotPasswordPage uid={uid} email={email} error={error} />
     );
 
@@ -322,7 +340,13 @@ export class InteractionController {
       RESET_PER_IP,
     );
     if (!byIp.allowed) {
-      return this.tooMany(res, 'reset:ip', byIp.retryAfterSeconds, page);
+      return this.tooMany(
+        res,
+        language,
+        'reset:ip',
+        byIp.retryAfterSeconds,
+        page,
+      );
     }
     // Same as registration: over the limit, the same page and no email
     const byEmail = await this.limiter.attempt(
@@ -340,13 +364,14 @@ export class InteractionController {
     renderPage(
       res,
       200,
+      language,
       <CheckEmailPage uid={uid} email={email} purpose="reset" />,
     );
   }
 
   @Get(':uid/abort')
   async abort(@Req() req: Request, @Res() res: Response) {
-    if (!(await this.details(req, res))) return;
+    if (!(await currentSignIn(this.provider, req, res))) return;
     await this.finish(req, res, {
       error: 'access_denied',
       error_description: 'The user cancelled the sign-in',
@@ -364,7 +389,7 @@ export class InteractionController {
   private async consent(
     req: Request,
     res: Response,
-    { prompt: { details }, params, session }: InteractionDetails,
+    { prompt: { details }, params, session }: CurrentSignIn,
   ) {
     const grant = new this.provider.Grant({
       accountId: session?.accountId,
@@ -389,31 +414,19 @@ export class InteractionController {
   /** 429 with the form again; the log names the limit, never the email */
   private tooMany(
     res: Response,
+    language: Language,
     limit: string,
     retryAfterSeconds: number,
-    page: (error: string) => ReactElement,
+    page: (error: Problem) => ReactElement,
   ) {
     this.logger.warn({ limit, retryAfterSeconds }, 'Rate limit reached');
-    const minutes = Math.ceil(retryAfterSeconds / 60);
     res.set('Retry-After', String(retryAfterSeconds));
     renderPage(
       res,
       429,
-      page(
-        `Too many attempts. Try again in ${minutes} minute${minutes === 1 ? '' : 's'}.`,
-      ),
+      language,
+      page({ minutesToWait: Math.ceil(retryAfterSeconds / 60) }),
     );
-  }
-
-  /** The interaction for this browser, or undefined after rendering an error page */
-  private async details(req: Request, res: Response) {
-    try {
-      return await this.provider.interactionDetails(req, res);
-    } catch {
-      // Expired, finished, or the interaction cookie is missing (another browser)
-      renderPage(res, 400, <ErrorPage message={EXPIRED} />);
-      return undefined;
-    }
   }
 
   private finish(
@@ -427,5 +440,3 @@ export class InteractionController {
     });
   }
 }
-
-type InteractionDetails = Awaited<ReturnType<Provider['interactionDetails']>>;
