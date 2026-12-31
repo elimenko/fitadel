@@ -9,6 +9,7 @@ designs copy their "before" from here (see the `architecture-diagrams` skill).
 ```mermaid
 flowchart LR
   subgraph clients [Clients]
+    app([Fitadel app: Android])
     browser([Browser: sign-in pages])
     dev([fitadel-dev CLI])
   end
@@ -36,6 +37,9 @@ flowchart LR
     smtp{{SMTP server<br/>Mailpit locally}}
   end
 
+  app -->|opens /oidc/auth| browser
+  browser -->|app.fitadel:/signed-in<br/>with a code| app
+  app -->|HTTP /oidc| gateway
   browser -->|HTTP /oidc, /interaction| gateway
   dev -->|HTTP /oidc, /api| gateway
   gateway -->|HTTP /oidc, /interaction,<br/>/verify-email, /reset-password| identity
@@ -63,6 +67,7 @@ fetches, telemetry).
 
 | Component     | Owns                                                      | Details                                                            |
 | ------------- | --------------------------------------------------------- | ------------------------------------------------------------------ |
+| Fitadel app   | What people see and do, and who is signed in on the phone | [app README](../../apps/clients/app/README.md)                     |
 | Envoy gateway | The public entry point: routing, rate limiting            | [ADR-0009](../adr/0009-envoy-api-gateway.md)                       |
 | `identity`    | Accounts, sign-in, tokens, JWKS                           | [Authentication](authentication.md)                                |
 | `catalog`     | Foods, search, barcode lookup, how often foods are logged | [catalog README](../../apps/services/catalog/README.md)            |

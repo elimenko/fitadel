@@ -3,9 +3,9 @@
 ## Context
 
 The app has an empty page, a theme for every combination of dark, light, sky and plain, and
-the components for pages and bars ([design system](../../../libs/clients/design-system/README.md)).
-[ADR-0016](../../../docs/adr/0016-app-layers-with-riverpod.md) sets its layers and `go_router`;
-[ADR-0017](../../../docs/adr/0017-design-tokens-from-one-source.md) the way files are generated
+the components for pages and bars ([design system](../../../../libs/clients/design-system/README.md)).
+[ADR-0016](../../../../docs/adr/0016-app-layers-with-riverpod.md) sets its layers and `go_router`;
+[ADR-0017](../../../../docs/adr/0017-design-tokens-from-one-source.md) the way files are generated
 from one source, committed, and checked by CI.
 
 The logo exists once, as hand-written markup in identity's `logo.tsx`. Android and the web
@@ -18,7 +18,7 @@ build with icons made only of vectors, and the Russian plural forms.
 ## Diagrams
 
 Components of the system: none is added or changed, and the app isn't in the
-[overview](../../../docs/architecture/overview.md) yet because it calls no service. The next
+[overview](../../../../docs/architecture/overview.md) yet because it calls no service. The next
 change adds it. Entity-relationship and state: no tables, no lifecycle.
 
 From one drawing to every place that shows the logo:

@@ -74,9 +74,9 @@ Choices made while writing this change; confirmed in review:
 - `libs/clients/design-system`: the logo as a component, and room at the lower end of a page.
 - `apps/services/identity`: the new client, its lifetimes, the rule that it always asks,
   revocation, codes left out of its request log, integration tests.
-- [ADR-0018](../../../docs/adr/README.md) on signing in through the browser, and the pages on
-  [authentication](../../../docs/architecture/authentication.md) and the
-  [system overview](../../../docs/architecture/overview.md).
+- [ADR-0018](../../../../docs/adr/README.md) on signing in through the browser, and the pages on
+  [authentication](../../../../docs/architecture/authentication.md) and the
+  [system overview](../../../../docs/architecture/overview.md).
 - Gateway and databases: none. `/oidc/` is routed already, and no table changes.
 - New packages: `oauth2` and `http` (Dart team), `flutter_web_auth_2` and
   `flutter_secure_storage` (community).
