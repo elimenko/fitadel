@@ -68,8 +68,9 @@ app's set of icons doesn't have it yet.
 - **Scenarios:** Looking at the account.
 - **Before** (first picture), Settings begin with the theme. **After**, the account comes
   first, with its email address and the button to sign out.
-- With large letters the button goes below the address, and a long address continues on the
-  next line. Nothing is cut off, because this is where people check which account it is.
+- When the address and the button don't fit side by side, because the letters are large or the
+  address is long, the button goes below. An address wider than the card continues on the next
+  line. Nothing is cut off, because this is where people check which account it is.
 - The words: Account, Sign out; in Russian Аккаунт, Выйти.
 
 ### Component: AppPage

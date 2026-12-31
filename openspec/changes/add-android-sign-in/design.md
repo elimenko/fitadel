@@ -86,7 +86,7 @@ sequenceDiagram
     end
 ```
 
-Opening the app, and renewing the sign-in:
+Opening the app, and renewing the sign-in. Coming back to the app begins with the renewal:
 
 ```mermaid
 sequenceDiagram
@@ -191,7 +191,10 @@ Android 12. Theme, background and language aren't copied either: three taps on a
 ### 4. A sign-in ends after 90 days without use, and after a year in any case
 
 For this client, `identity` gives refresh tokens 90 days, counted anew with every renewal, and
-the grant behind them 365 days. Other clients keep 14 days.
+the grant behind them 365 days. Other clients keep 14 days. Every sign-in gets a grant of its
+own, also from a browser that was signed in before, so that each has its full year. An
+earlier grant of that browser doesn't count for anything: the engine would only ask for what
+it lacks, and send the browser in circles once the app asks for one more scope.
 
 - _14 days, as for the others_ would sign people out after a holiday, and they'd stop
   opening the app.
@@ -205,8 +208,17 @@ sign-in. The app therefore renews once at a time, everyone who needs a token wai
 same answer, and it stores the new refresh token before it uses the new access token. A
 renewal that finishes after signing out stores nothing.
 
-One case remains: the connection breaks after `identity` has renewed and before the answer
-arrives. The phone keeps a used token, and the person has to sign in again.
+Whoever waits for a token gives up after 30 seconds. The renewal goes on for two minutes,
+because its answer holds the only token that still works. Then the request is stopped, or the
+phone could send it later, after the next one.
+
+In some cases the phone still keeps a used token, and the person has to sign in again:
+
+- The answer doesn't arrive: the connection breaks after `identity` has renewed, or the app is
+  closed before the answer is there, for example swiped away right after opening.
+- `identity` fails after it has marked the old token as used.
+- The phone can't store the new token, or the app crashes in the moment after storing: Android
+  writes to the disk a little later.
 
 - _A grace period_, in which the old token still works for some seconds, is what some
   providers offer. It also gives a thief these seconds, and the engine has no setting for it.
@@ -217,13 +229,17 @@ arrives. The phone keeps a used token, and the person has to sign in again.
 
 ### 6. Opening the app doesn't wait for the server
 
-Whoever has a stored sign-in sees the Diary at once, and the app renews in the background.
+Whoever has a stored sign-in sees the Diary at once, and the app renews in the background. It
+does so each time it opens, also when it only comes back to the front with an access token that
+is still good: that one works for up to 10 minutes after a new password, so it doesn't tell
+whether the sign-in has ended.
+
 Only the answer `invalid_grant` ends a sign-in. A missing connection, an error of the server
 or the page of a hotel's Wi-Fi doesn't.
 
 ### 7. The app looks whether `identity` answers before it opens the browser
 
-One small request, `/oidc/.well-known/openid-configuration`, with a few seconds of patience.
+One small request, `/oidc/.well-known/openid-configuration`, with ten seconds of patience.
 Without it, people without a connection would see an error page of the browser, and the app
 would never learn why they came back.
 
@@ -256,7 +272,9 @@ on the phone. The app refuses to start with an address that is neither `https` n
   `nonce` for every sign-in; refresh tokens change on every use, and using one twice ends the
   sign-in; the return address is compared character by character. Integration tests prove
   that a signed-in browser is asked again whatever `prompt` says, and that `prompt=none` gets
-  an error instead of a code.
+  an error instead of a code. The review found two older gaps in `identity`, closed here with
+  tests: a sign-in begun with the old password, or already at Google, survived a password
+  reset, and next to the hashes, the database held codes and refresh tokens in clear.
 - **Input validation:** what the browser and the token endpoint return is input: the app
   checks the state, the types and the claims before it stores anything.
 - **Injection:** not applicable: no SQL and no HTML.
@@ -265,11 +283,13 @@ on the phone. The app refuses to start with an address that is neither `https` n
 - **Errors and logging:** the messages of `oauth2`'s exceptions contain the whole answer,
   tokens included. The app turns them into errors of its own at the only place that uses the
   package; a test feeds broken answers and looks for the token in every message and in the
-  output. `identity`'s request log contains the address the browser is sent to, and with it
-  the code (tried): this header is left out from now on, like the cookies. Signing out is
-  logged as information, so that it doesn't look like a token used twice. Not solved here:
-  the code from Google is part of an address too, so `identity` and the gateway log it since
-  Phase 2. It's useless without our secret; a small fix of its own.
+  output. `identity`'s request log shows where an answer sends the browser. The answers that
+  hold a code aren't in it, because `/oidc` is mounted in front of this log, but nothing
+  guarded that: from now on the header is left out, like the cookies, and a test signs in and
+  searches the log. Signing out is logged as information, so that it doesn't look like a token
+  used twice. Not solved here: the code from Google is part of an address too, so `identity`
+  and the gateway log it since Phase 2. It's useless without our secret; a small fix of its
+  own.
 - **Data protection:** new on the phone: the email address and the refresh token, encrypted,
   neither backed up nor copied to another phone, deleted when signing out and with the app.
 - **Configuration and secrets:** the app has no secret: anything inside an app can be read. No
@@ -301,6 +321,16 @@ on the phone. The app refuses to start with an address that is neither `https` n
   this (Phase 8).
 - [People type their password each time they sign in, even if the browser knows them] →
   Rare with 90 days; password managers fill it in, and Google is one tap.
+- [A phone whose clock is more than 10 minutes ahead can't sign in, because the ID token looks
+  expired to it] → Rare, since phones set their clock by themselves. The person only reads that
+  the sign-in didn't work; the phone's log has the reason.
+- [An older Android may open the app twice] → Somebody opens it with "Open" right after
+  installing, goes to the sign-in page and comes back through the icon: a second welcome page
+  could then lie on top of the sign-in page. Android 17 leads back to the sign-in page
+  (tried), but Fitadel runs on Android 8 and later. The remedy is a few lines in
+  `MainActivity`, which need an older Android to prove that they help (Phase 8).
+- [No test runs the condition that leaves the sign-in out of the web version] → The tests
+  don't run in a browser. Looked at in one; Step 9 brings the sign-in there.
 - [An access token works for up to 10 minutes after signing out or a new password] → Known
   since Phase 2: services check tokens without asking `identity`. It only exists in the app's
   memory.
@@ -315,5 +345,7 @@ on the phone. The app refuses to start with an address that is neither `https` n
 
 ## Migration Plan
 
-`identity` first, then the app: the client and its rules change nothing for `fitadel-dev`.
+`identity` first, then the app: the client and its rules change nothing for `fitadel-dev`. Its
+migration adds one column to each of the two tables for a sign-in with Google, both with a
+default, so the version before it goes on working.
 Going back means reverting the commits; sign-ins of the app then end at their next renewal.

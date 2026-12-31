@@ -41,6 +41,13 @@ offer. The app SHALL NOT ask for a password or see one. Afterwards it SHALL show
   email and sign in
 - **THEN** the browser closes and they see the Diary
 
+#### Scenario: A forgotten password
+
+- **GIVEN** a person who has forgotten their password
+- **WHEN** they press the button to sign in, choose a new password through the link in the
+  email, and sign in with it
+- **THEN** the browser closes and they see the Diary
+
 #### Scenario: While they sign in
 
 - **WHEN** a person has pressed the button to sign in
@@ -125,6 +132,16 @@ learns of it, and SHALL say that the person has been signed out.
 - **GIVEN** a person who is signed in, and has set a new password in a browser since
 - **WHEN** they open the app with a connection
 - **THEN** they see the welcome page, which says that they have been signed out
+
+### Requirement: A new password
+
+A new password SHALL end every sign-in from before it, also one that isn't finished yet.
+
+#### Scenario: A sign-in with the old password
+
+- **GIVEN** someone who has entered the old password, but isn't in the app yet
+- **WHEN** the person sets a new password
+- **THEN** this sign-in asks for a password again, and the old one no longer works
 
 ### Requirement: Whose account it is
 

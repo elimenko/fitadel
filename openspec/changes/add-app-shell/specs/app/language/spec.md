@@ -16,8 +16,8 @@ what a screen reader says.
 
 - **GIVEN** the language of the app is Russian
 - **WHEN** they go through all of its pages
-- **THEN** every word is Russian, except for the name Fitadel and the word "English" in the
-  choice of languages
+- **THEN** every word is Russian, except for names such as Fitadel and the word "English" in
+  the choice of languages
 
 ### Requirement: Choosing the language
 
