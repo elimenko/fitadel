@@ -37,7 +37,7 @@
 
 ## 3. Long words
 
-- [ ] 3.1 Add the rule that divides long words where few letters fit on a line (prototype.md,
+- [x] 3.1 Add the rule that divides long words where few letters fit on a line (prototype.md,
       "Every page, with large letters"). Verify, measured in a browser in all 31 states and both
       languages: nothing is wider than the screen at 390, 360 and 320, zoomed to twice the size,
       and with the browser's letters twice as large. Without the rule, some Russian titles are.
