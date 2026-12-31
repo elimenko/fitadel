@@ -19,7 +19,7 @@ class SignInViewModel extends Notifier<SignInState> {
     final ended = repository.ended.listen(
       (_) => state = const SignedOut(.ended),
     );
-    // Each time the app opens, it looks whether the sign-in has ended meanwhile
+    // Each time the app opens, it asks whether the sign-in has ended meanwhile
     unawaited(_look(repository));
     final app = AppLifecycleListener(onShow: () => _look(repository));
     ref
@@ -35,7 +35,7 @@ class SignInViewModel extends Notifier<SignInState> {
   static Future<void> _look(SignInRepository repository) async {
     if (repository.email == null) return;
     try {
-      await repository.accessToken();
+      await repository.renew();
     } on SignInException catch (error) {
       debugPrint('$error');
     }

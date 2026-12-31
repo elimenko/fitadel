@@ -31,7 +31,13 @@ class FakeIdentity {
   final requests = <(String, Map<String, String>)>[];
 
   /// The refresh token that works, as long as the person is signed in
-  String? refreshToken;
+  String? get refreshToken => _refreshTokens.lastOrNull;
+  set refreshToken(String? token) => _refreshTokens
+    ..clear()
+    ..addAll([?token]);
+
+  /// All of the sign-in so far, of which only the last one still works
+  final _refreshTokens = <String>[];
 
   final _pages = <String, Map<String, String>>{};
   int _count = 0;
@@ -48,7 +54,7 @@ class FakeIdentity {
   Uri cancel(Uri page) => _back(page, {'error': 'access_denied'});
 
   /// The sign-in ends without the app, for example because of a new password
-  void end() => refreshToken = null;
+  void end() => _refreshTokens.clear();
 
   Uri _back(Uri page, Map<String, String> result) =>
       Uri.parse(page.queryParameters['redirect_uri']!).replace(
@@ -95,33 +101,41 @@ class FakeIdentity {
           sha256.convert(utf8.encode(verifier)).bytes,
         );
         if (page?['code_challenge'] == hash.replaceAll('=', '')) {
+          _refreshTokens.clear();
           return _tokens({
             'id_token': idToken({'nonce': page?['nonce'], ...claims}),
           });
         }
       case {
-            'client_id': 'fitadel-android',
-            'grant_type': 'refresh_token',
-            'refresh_token': final used,
-          }
-          when used == refreshToken:
-        return _tokens({});
+        'client_id': 'fitadel-android',
+        'grant_type': 'refresh_token',
+        'refresh_token': final token,
+      }:
+        if (token == refreshToken) return _tokens({});
+        // Looks like theft
+        if (_refreshTokens.contains(token)) end();
     }
-    end();
     return json({'error': 'invalid_grant'}, status: 400);
   }
 
-  http.Response _tokens(Map<String, Object?> more) => json({
-    'access_token': 'secret-access-${++_count}',
-    'token_type': 'Bearer',
-    'expires_in': 600,
-    'refresh_token': refreshToken = 'secret-refresh-$_count',
-    ...more,
-  });
+  http.Response _tokens(Map<String, Object?> more) {
+    _refreshTokens.add('secret-refresh-${++_count}');
+    return json({
+      'access_token': 'secret-access-$_count',
+      'token_type': 'Bearer',
+      'expires_in': 600,
+      'refresh_token': refreshToken,
+      ...more,
+    });
+  }
 
   http.Response _revoke(Map<String, String> sent) {
-    // Any token of the sign-in will do, also one that was used already
-    if (sent['client_id'] == 'fitadel-android') end();
+    // Any token of the sign-in will do, also one that was used already. The
+    // answer to any other is the same.
+    if (sent case {'client_id': 'fitadel-android', 'token': final token}
+        when _refreshTokens.contains(token)) {
+      end();
+    }
     return http.Response('', 200);
   }
 

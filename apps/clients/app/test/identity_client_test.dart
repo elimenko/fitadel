@@ -36,6 +36,20 @@ void main() {
   IdentityClient withoutAnswer() =>
       IdentityClient(server, MockClient((_) => Completer<Never>().future));
 
+  /// Expects a request to fail once there was no answer for this time
+  void expectPatience(Duration patience, Future<void> Function() request) =>
+      fakeAsync((time) {
+        Object? error;
+        unawaited(request().then((_) {}, onError: (Object it) => error = it));
+        time.elapse(patience - const Duration(seconds: 1));
+        expect(error, isNull);
+
+        time.elapse(const Duration(seconds: 1));
+
+        expect(error, isA<SignInException>());
+        expect((error! as SignInException).problem, SignInProblem.noConnection);
+      });
+
   group('looks whether identity answers:', () {
     test('it does', () async {
       expect(await client.answers(), isTrue);
@@ -161,6 +175,15 @@ void main() {
       );
     });
 
+    test('no answer for half a minute', () {
+      final (:page, :finish) = withoutAnswer().begin(language: 'en');
+
+      expectPatience(
+        const Duration(seconds: 30),
+        () => finish(identity.signIn(page)),
+      );
+    });
+
     test('a code that no longer works', () async {
       final (:page, :finish) = client.begin(language: 'en');
       final back = identity.signIn(page);
@@ -217,34 +240,59 @@ void main() {
       );
     });
 
-    test('no answer for half a minute', () {
+    test('no answer for two minutes', () {
+      expectPatience(
+        const Duration(minutes: 2),
+        () => withoutAnswer().renew('secret-old'),
+      );
+    });
+
+    // The phone would still send it later, and use up the token
+    test('stops the request when it gives up', () {
+      final network = _Network();
+      var isStopped = false;
       fakeAsync((time) {
-        Object? error;
         unawaited(
-          withoutAnswer()
-              .renew('secret-old')
-              .then<void>((_) {}, onError: (Object it) => error = it),
+          IdentityClient(
+            server,
+            network,
+          ).renew('secret-old').then<void>((_) {}, onError: (_) {}),
         );
-        time.elapse(const Duration(seconds: 29));
-        expect(error, isNull);
+        time.flushMicrotasks();
+        final request = network.requests.single as http.Abortable;
+        unawaited(request.abortTrigger!.then((_) => isStopped = true));
+        time.elapse(const Duration(seconds: 119));
+        expect(isStopped, isFalse);
 
         time.elapse(const Duration(seconds: 1));
 
-        expect(error, isA<SignInException>());
-        expect((error! as SignInException).problem, SignInProblem.noConnection);
+        expect(isStopped, isTrue);
       });
     });
   });
 
-  test('signing out ends the sign-in', () async {
-    identity.refreshToken = 'secret-old';
+  group('signing out:', () {
+    test('ends the sign-in', () async {
+      identity.refreshToken = 'secret-old';
 
-    await client.revoke('secret-old');
+      await client.revoke('secret-old');
 
-    expect(identity.refreshToken, isNull);
-    final (what, sent) = identity.requests.single;
-    expect(what, 'token/revocation');
-    expect(sent, {'client_id': 'fitadel-android', 'token': 'secret-old'});
+      expect(identity.refreshToken, isNull);
+      final (what, sent) = identity.requests.single;
+      expect(what, 'token/revocation');
+      expect(sent, {'client_id': 'fitadel-android', 'token': 'secret-old'});
+    });
+
+    for (final status in [429, 500, 503]) {
+      test('identity refuses with $status', () async {
+        identity.answer = http.Response('no', status);
+
+        await expectLater(
+          client.revoke('secret-old'),
+          throwsProblem(.failed, reason: '$status'),
+        );
+      });
+    }
   });
 
   test('no error holds a token or a code', () async {
@@ -309,4 +357,15 @@ void main() {
       expect(message, isNot(contains('secret')));
     }
   });
+}
+
+/// Remembers what is sent, and never answers
+class _Network extends http.BaseClient {
+  final requests = <http.BaseRequest>[];
+
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) {
+    requests.add(request);
+    return Completer<Never>().future;
+  }
 }

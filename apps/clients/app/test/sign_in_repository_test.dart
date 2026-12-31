@@ -6,6 +6,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:clock/clock.dart';
+import 'package:fake_async/fake_async.dart';
 import 'package:fitadel/sign_in/browser.dart';
 import 'package:fitadel/sign_in/identity_client.dart';
 import 'package:fitadel/sign_in/sign_in.dart';
@@ -82,6 +83,23 @@ void main() {
     expect(browser.authTabs, isEmpty);
   });
 
+  test('a new sign-in is there once it is stored', () async {
+    final repository = await open();
+    final storing = Completer<void>();
+    phone.delay = storing.future;
+    final signingIn = repository.signIn(language: 'en');
+    await pumpEventQueue();
+    identity.requests.clear();
+
+    expect(repository.email, isNull);
+    expect(await outcome(repository.accessToken()), SignInProblem.ended);
+    expect(identity.requests, isEmpty);
+
+    storing.complete();
+    expect(await signingIn, 'anna@example.com');
+    expect(await repository.accessToken(), startsWith('secret-access'));
+  });
+
   test('uses an ordinary tab after one was closed', () async {
     final repository = await open();
     browser.person = (_) => null;
@@ -143,6 +161,47 @@ void main() {
     expect({await first, await second, await third}, hasLength(1));
     expect(identity.requests, hasLength(1));
     expect(identity.refreshToken, isNotNull);
+  });
+
+  test('renews before the access token has ended, if asked to', () async {
+    final repository = await openSignedIn();
+    final first = await repository.accessToken();
+    final onTheWay = Completer<void>();
+    identity.delay = onTheWay.future;
+
+    final renewed = repository.renew();
+
+    // Whoever only needs a good access token doesn't wait for it
+    expect(await repository.accessToken(), first);
+    onTheWay.complete();
+    expect(await renewed, isNot(first));
+    expect(await repository.accessToken(), await renewed);
+  });
+
+  test('an answer comes later than anyone waits for it', () {
+    fakeAsync((time) {
+      late SignInRepository repository;
+      unawaited(openSignedIn().then((it) => repository = it));
+      time.flushMicrotasks();
+      final onTheWay = Completer<void>();
+      identity.delay = onTheWay.future;
+      Object? first;
+      unawaited(outcome(repository.accessToken()).then((it) => first = it));
+      time.elapse(const Duration(seconds: 29));
+      expect(first, isNull);
+      time.elapse(const Duration(seconds: 1));
+      expect(first, SignInProblem.noConnection);
+
+      Object? next;
+      unawaited(outcome(repository.accessToken()).then((it) => next = it));
+      time.elapse(const Duration(seconds: 20));
+      onTheWay.complete();
+      time.flushMicrotasks();
+
+      expect(next, startsWith('secret-access'));
+      expect(identity.requests, hasLength(1));
+      expect(storedToken(), identity.refreshToken);
+    });
   });
 
   test('stores a refresh token before anyone gets the access token', () async {
@@ -228,6 +287,23 @@ void main() {
 
       expect(repository.email, isNull);
       expect(phone.signIn, isNull);
+    });
+
+    test('identity refuses', () async {
+      final repository = await openSignedIn();
+      identity.answer = http.Response('no', 503);
+      final log = <String>[];
+
+      await runZoned(
+        repository.signOut,
+        zoneSpecification: ZoneSpecification(
+          print: (_, _, _, line) => log.add(line),
+        ),
+      );
+
+      expect(repository.email, isNull);
+      expect(phone.signIn, isNull);
+      expect(log, ['SignInException: failed, identity says 503']);
     });
 
     test('a renewal that finishes later stores nothing', () async {
