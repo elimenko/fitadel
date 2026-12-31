@@ -46,6 +46,10 @@ header {
 header .action { margin-left: auto; }
 main { display: grid; gap: var(--space-xxl); }
 form { display: grid; gap: var(--space-lg); }
+/* Few letters fit on a line, as with large letters or a zoomed page: long words may break */
+@media (max-width: 16em) {
+  main { hyphens: auto; overflow-wrap: anywhere; }
+}
 
 .icon {
   flex: none;
