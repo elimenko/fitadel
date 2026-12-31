@@ -190,6 +190,15 @@ export function createProvider({
       Grant: daysFor({ app: 365, others: 14 }),
     },
 
+    // Only the grant of this very sign-in counts, because every sign-in gets its own
+    // (InteractionController.consent). The engine would start from the browser's last one
+    // and ask for what that lacks: a new grant with only the rest lacks the other half,
+    // and so on without end.
+    loadExistingGrant: async ({ oidc }) => {
+      const grantId = oidc.result?.consent?.grantId;
+      return grantId ? oidc.provider.Grant.find(grantId) : undefined;
+    },
+
     // Our own screens (InteractionController) instead of the built-in development ones
     interactions: {
       policy: signInPolicy(prisma),
