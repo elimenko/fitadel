@@ -87,11 +87,15 @@ When the provider needs the user, it redirects the browser to `/interaction/<uid
   `fonttools ttLib.woff2 compress` (from the Python package `fonttools[woff]`).
   `google-sans.woff2` is only for Google's button (see Sign-in with Google).
 - **The provider's own pages**, for signing out and for errors with no app to go back to,
-  are made of the same components ([provider-pages.tsx](src/oidc/provider-pages.tsx)).
+  are made of the same components ([provider-pages.tsx](src/oidc/provider-pages.tsx)). One stays
+  as the provider makes it: a page that sends itself on, mostly when somebody signs in where the
+  browser still knows another person. It's blank, with an English title, and only a browser
+  without JavaScript shows more of it.
 - **They speak English and Russian.** The app says which in `ui_locales`, the standard
-  parameter for it, and the provider keeps it for the whole sign-in. Without it, or once the
-  sign-in has expired, the browser's languages decide, and English is for everyone else
-  ([language.ts](src/language/language.ts)).
+  parameter for it, and the provider keeps it for the whole sign-in. It isn't known when an app
+  doesn't say it, when a sign-in can't go on (it has expired, for example, or came back from
+  Google too late), and after signing out. Then the browser's languages decide, and English is
+  for everyone else ([language.ts](src/language/language.ts)).
 - **All words are in one file per language** ([en.tsx](src/language/en.tsx),
   [ru.tsx](src/language/ru.tsx)); pages and controllers only name what they need. A text that
   is missing in one of them doesn't compile. A further language needs its code in `LANGUAGES`,

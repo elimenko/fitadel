@@ -19,8 +19,8 @@ const resetForm = z.object({
 });
 
 /**
- * The link in the reset email: /reset-password#token=…. Like the verification link it
- * works in any browser, and the server only sees the token in the POST body.
+ * The link in the reset email: /reset-password?lang=ru#token=…. Like the verification link
+ * it works in any browser, and the server only sees the token in the POST body.
  */
 @Controller('reset-password')
 export class ResetPasswordController {

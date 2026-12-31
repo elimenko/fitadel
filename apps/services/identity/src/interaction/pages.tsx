@@ -291,7 +291,11 @@ export function ErrorPage({
   return (
     <Layout title={error.title} icon="problem">
       <p>{error[reason]}</p>
-      {detail && <p className="hint">{detail}</p>}
+      {detail && (
+        <p className="hint" lang="en">
+          {detail}
+        </p>
+      )}
     </Layout>
   );
 }
