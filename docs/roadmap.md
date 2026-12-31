@@ -53,8 +53,8 @@ UI/UX is designed mobile-first on every platform.
 - [ ] Barcode scanning with the camera
 - [ ] Web version signed in through a backend-for-frontend (BFF)
 - [ ] English and Russian localization
-- [ ] Appearance settings: dark or light theme, sky gradient or a plain background
-- [ ] App icon, start screen and browser tab icon, all made from one drawing of the logo:
+- [x] Appearance settings: dark or light theme, sky gradient or a plain background
+- [x] App icon, start screen and browser tab icon, all made from one drawing of the logo:
       a new logo changes one file
 
 ### Phase 6: Infrastructure as code
