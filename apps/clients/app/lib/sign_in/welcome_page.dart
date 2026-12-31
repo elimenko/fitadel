@@ -37,7 +37,7 @@ class const WelcomePage({super.key}) extends ConsumerWidget {
               ),
             ),
       children: [
-        const SizedBox(height: 120),
+        const SizedBox(height: AppSpacing.xxl * 5),
         const Align(child: AppLogo(width: 132)),
         Column(
           spacing: AppSpacing.sm,

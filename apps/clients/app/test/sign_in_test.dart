@@ -63,6 +63,19 @@ void main() {
       );
     });
 
+    scenario('the logo is where its colours can be seen', (tester) async {
+      // In a browser, and on phones with a low and a high status bar. The
+      // design system checks these colours from 160 to 320 px down.
+      for (final statusBar in [0.0, 24.0, 52.0]) {
+        tester.view.padding = FakeViewPadding(top: statusBar);
+        await openApp(tester, signedIn: false);
+
+        final logo = tester.getRect(find.byType(AppLogo));
+        expect(logo.top, greaterThanOrEqualTo(160), reason: '$statusBar');
+        expect(logo.bottom, lessThanOrEqualTo(320), reason: '$statusBar');
+      }
+    });
+
     scenario('The web version', (tester) async {
       await openApp(tester, signedIn: false);
       await tester.pumpWidget(
@@ -135,6 +148,21 @@ void main() {
       expect(browser.authTabs, hasLength(1));
       final button = find.widgetWithText(MainButton, 'Signing in…');
       expect(tester.widget<MainButton>(button).onPressed, isNull);
+    });
+
+    scenario('the app is opened again meanwhile', (tester) async {
+      await openApp(tester, signedIn: false);
+      final storing = Completer<void>();
+      storage.delay = storing.future;
+      await signIn(tester);
+      expect(identity.refreshToken, isNotNull);
+
+      leaveApp(tester);
+      await returnToApp(tester);
+      storing.complete();
+      await tester.pumpAndSettle();
+
+      expectDiary(tester);
     });
 
     scenario('asks for pages in the language of the app', (tester) async {
@@ -278,9 +306,8 @@ void main() {
     await tester.pumpAndSettle();
     leaveApp(tester);
     identity.end();
-    // Until then, an access token is good for what it was made for
-    await tester.pump(const Duration(minutes: 10));
 
+    // It has an access token that is still good for some minutes
     await returnToApp(tester);
 
     expectWelcomePage(tester, message: signedOut);
@@ -393,7 +420,6 @@ void main() {
       await openQuestion(tester);
       leaveApp(tester);
       identity.end();
-      await tester.pump(const Duration(minutes: 10));
 
       await returnToApp(tester);
 

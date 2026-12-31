@@ -77,15 +77,27 @@ class SignInRepository(
     }
   }
 
-  /// A token for requests to Fitadel's services. While a new one is on its way,
-  /// everyone who asks waits for it, because a refresh token works only once.
+  /// A token for requests to Fitadel's services
   Future<String> accessToken() async {
     final tokens = _tokens;
     if (tokens != null && clock.now().isBefore(tokens.accessEnds)) {
       return tokens.access;
     }
-    return await (_renewal ??= _renew().whenComplete(() => _renewal = null));
+    return await renew().timeout(
+      const Duration(seconds: 30),
+      // Only whoever asked gives up. The renewal goes on, see IdentityClient.
+      onTimeout: () =>
+          throw const SignInException(.noConnection, 'no new token yet'),
+    );
   }
+
+  /// Gets a new access token, also while the last one is still good: only
+  /// identity knows whether the sign-in has ended meanwhile.
+  ///
+  /// There is one renewal at a time, and everyone who asks gets its result,
+  /// because a refresh token works only once.
+  Future<String> renew() =>
+      _renewal ??= _renew().whenComplete(() => _renewal = null);
 
   Future<String> _renew() async {
     final signIn = _signIn;
@@ -109,10 +121,11 @@ class SignInRepository(
   /// it. If Android ended the app in between, the next start would otherwise
   /// use the old one again, and identity would end the sign-in.
   Future<void> _keep(Tokens tokens, String email) async {
+    final before = _signIn;
     final signIn = (refreshToken: tokens.refresh, email: email);
-    _signIn = signIn;
     await _storage.write(signIn);
-    if (_signIn != signIn) throw _nobody;
+    if (_signIn != before) throw _nobody;
+    _signIn = signIn;
     _tokens = tokens;
   }
 

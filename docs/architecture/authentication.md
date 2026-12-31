@@ -155,7 +155,7 @@ sequenceDiagram
     A->>I: POST /oidc/token with code and code_verifier
     I-->>A: access token (aud = API), ID token, refresh token
     A->>A: check iss, aud, exp and nonce of the ID token,<br/>store the refresh token, encrypted
-    loop when a request needs an access token and the last one has expired
+    loop each time the app opens, and when a request needs an access token and the last one has expired
         A->>I: POST /oidc/token with the refresh token
         alt the sign-in is valid
             I-->>A: access token, new refresh token

@@ -92,23 +92,39 @@ class IdentityClient(Uri server, final http.Client _http) {
     );
   }
 
-  /// Exchanges a refresh token for new tokens
-  Future<Tokens> renew(String refreshToken) => _ask(() async {
-    final old = oauth2.Credentials(
-      '',
-      refreshToken: refreshToken,
-      tokenEndpoint: _at('token'),
-    );
-    return _tokensIn(await old.refresh(identifier: _id, httpClient: _http));
-  }, invalidGrant: .ended);
+  /// Exchanges a refresh token for new tokens.
+  ///
+  /// It waits longer than the other requests, because the answer holds the only
+  /// token that still works. When it gives up, it also stops the request. The
+  /// phone could send it later otherwise, after the next one, and identity ends
+  /// a sign-in when a token comes twice.
+  Future<Tokens> renew(String refreshToken) {
+    final isOver = Completer<void>();
+    final http = _StoppableClient(_http, isOver.future);
+    return _ask(
+      () async {
+        final old = oauth2.Credentials(
+          '',
+          refreshToken: refreshToken,
+          tokenEndpoint: _at('token'),
+        );
+        return _tokensIn(await old.refresh(identifier: _id, httpClient: http));
+      },
+      invalidGrant: .ended,
+      patience: const Duration(minutes: 2),
+    ).whenComplete(isOver.complete);
+  }
 
   /// Ends the sign-in that a refresh token belongs to, with all of its tokens
-  Future<void> revoke(String refreshToken) => _ask(
-    () => _http.post(
+  Future<void> revoke(String refreshToken) => _ask(() async {
+    final answer = await _http.post(
       _at('token/revocation'),
       body: {'client_id': _id, 'token': refreshToken},
-    ),
-  );
+    );
+    if (answer.statusCode != 200) {
+      throw SignInException(.failed, 'identity says ${answer.statusCode}');
+    }
+  });
 
   Tokens _tokensIn(oauth2.Credentials answer) => switch (answer) {
     oauth2.Credentials(
@@ -155,9 +171,10 @@ class IdentityClient(Uri server, final http.Client _http) {
   Future<T> _ask<T>(
     Future<T> Function() request, {
     SignInProblem invalidGrant = .failed,
+    Duration patience = const Duration(seconds: 30),
   }) async {
     try {
-      return await request().timeout(const Duration(seconds: 30));
+      return await request().timeout(patience);
     } on SignInException {
       rethrow;
     } on oauth2.AuthorizationException catch (error) {
@@ -177,4 +194,15 @@ class IdentityClient(Uri server, final http.Client _http) {
     final random = Random.secure();
     return base64Url.encode(.generate(24, (_) => random.nextInt(256)));
   }
+}
+
+/// Sends requests that stop for good when [_stop] completes
+class _StoppableClient(final http.Client _http, final Future<void> _stop)
+    extends http.BaseClient {
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) => _http.send(
+    http.AbortableRequest(request.method, request.url, abortTrigger: _stop)
+      ..headers.addAll(request.headers)
+      ..bodyBytes = (request as http.Request).bodyBytes,
+  );
 }
