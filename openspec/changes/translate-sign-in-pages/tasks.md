@@ -45,14 +45,14 @@
 
 ## 4. Checks and review
 
-- [ ] 4.1 Run `pnpm nx affected -t lint test build`, `pnpm nx run identity:integration`,
+- [x] 4.1 Run `pnpm nx affected -t lint test build`, `pnpm nx run identity:integration`,
       `pnpm exec openspec validate translate-sign-in-pages --strict`,
       `node tools/docs/check-mermaid.mjs` and `pnpm exec prettier --check .`. Verify: all pass.
-- [ ] 4.2 Go through the scenarios in a browser against the local stack, from the address that the
+- [x] 4.2 Go through the scenarios in a browser against the local stack, from the address that the
       app opens: a wrong password, a new account whose email from Mailpit opens in a browser in
       English, a new password, an app with an unknown name, a sign-in that has expired. Verify:
       each does what the spec says and looks like prototype.md.
-- [ ] 4.3 Run `openspec-verify-change translate-sign-in-pages` and ask the change-reviewer subagent
+- [x] 4.3 Run `openspec-verify-change translate-sign-in-pages` and ask the change-reviewer subagent
       to review `translate-sign-in-pages`; fix or record every finding. Verify: no unresolved
       blocker or critical finding.
 

@@ -51,7 +51,7 @@ export class GoogleController {
 
   @Get('google/callback')
   async callback(@Req() req: Request, @Res() res: Response) {
-    // For errors only. They mean that we don't know the sign-in, nor the app's language.
+    // For errors only: then nothing here says which sign-in it was, nor the app's language
     const language = languageFor(req);
     if (!this.federation.googleEnabled) {
       return renderPage(res, 404, language, <ErrorPage reason="expired" />);

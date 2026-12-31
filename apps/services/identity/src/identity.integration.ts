@@ -1406,6 +1406,25 @@ describe('signing in from an app', () => {
   const pagesOf = (html: string) =>
     signInForm(html)?.replace('/login', '') ?? '';
 
+  /** What Google's callback leaves for this sign-in, which began just now */
+  const backFromGoogle = (
+    pages: string,
+    result: {
+      outcome: string;
+      accountId?: string;
+      issuer?: string;
+      subject?: string;
+    },
+  ) =>
+    db.federationResult.create({
+      data: {
+        ...result,
+        interactionUid: pages.split('/').at(-1) ?? '',
+        startedAt: new Date(),
+        expiresAt: new Date(Date.now() + 60_000),
+      },
+    });
+
   /** A request an app makes by itself, without the browser */
   async function ask(path: string, form: Record<string, string>) {
     const response = await fetch(`${origin}/oidc${path}`, {
@@ -1717,18 +1736,6 @@ describe('signing in from an app', () => {
     const aSecondLater = () =>
       new Promise((resolve) => setTimeout(resolve, 1010));
 
-    /** What Google's callback leaves for this sign-in, which began just now */
-    const backFromGoogle = (pages: string, accountId: string) =>
-      db.federationResult.create({
-        data: {
-          interactionUid: pages.split('/').at(-1) ?? '',
-          outcome: 'signed_in',
-          accountId,
-          startedAt: new Date(),
-          expiresAt: new Date(Date.now() + 60_000),
-        },
-      });
-
     /** Back to the page where they enter both, as its links do; what the app gets then */
     async function goOn(pages: string, email: string, password: string) {
       await aSecondLater();
@@ -1781,7 +1788,9 @@ describe('signing in from an app', () => {
         const { html } = await browser.open(startSignIn(APP).page);
         const pages = pagesOf(html);
         // Somebody who got in this way waits with the last step
-        if (way === 'Google') await backFromGoogle(pages, id);
+        if (way === 'Google') {
+          await backFromGoogle(pages, { outcome: 'signed_in', accountId: id });
+        }
         const last =
           way === 'Google'
             ? await browser.visit(`${pages}/google`)
@@ -1801,7 +1810,10 @@ describe('signing in from an app', () => {
     it('goes on after signing in with Google', async () => {
       const { id } = await createAccount('ida@fitadel.local');
       const { html } = await browser.open(startSignIn(APP).page);
-      await backFromGoogle(pagesOf(html), id);
+      await backFromGoogle(pagesOf(html), {
+        outcome: 'signed_in',
+        accountId: id,
+      });
 
       const { location } = await browser.open(`${pagesOf(html)}/google`);
 
@@ -1812,7 +1824,10 @@ describe('signing in from an app', () => {
       const email = 'jonas@fitadel.local';
       const { id } = await createAccount(email);
       const { html } = await browser.open(startSignIn(APP).page);
-      await backFromGoogle(pagesOf(html), id);
+      await backFromGoogle(pagesOf(html), {
+        outcome: 'signed_in',
+        accountId: id,
+      });
       await service.get(PasswordResetService).request(email, 'en');
       expect(await choosePassword(email)).toMatchObject({ status: 200 });
 
@@ -1881,17 +1896,83 @@ describe('signing in from an app', () => {
       expect(headingOf(sent)).toEqual(['ru', 'Проверьте почту']);
     });
 
-    it('stays the same after a mistake', async () => {
+    it.each<{
+      mistake: string;
+      page: string;
+      form: Record<string, string>;
+      title: string;
+      says: string;
+    }>([
+      {
+        mistake: 'a wrong password',
+        page: 'login',
+        form: { email: ANNA, password: 'wrong password' },
+        title: 'Вход',
+        says: 'Неверная почта или пароль.',
+      },
+      {
+        mistake: 'a sign-in without a password',
+        page: 'login',
+        form: { email: ANNA },
+        title: 'Вход',
+        says: 'Введите адрес почты и пароль.',
+      },
+      {
+        mistake: 'a new account without an address',
+        page: 'register',
+        form: { password },
+        title: 'Создайте аккаунт',
+        says: 'Проверьте адрес почты и пароль.',
+      },
+      {
+        mistake: 'a new account with a short password',
+        page: 'register',
+        form: { email: 'katja@fitadel.local', password: 'short' },
+        title: 'Создайте аккаунт',
+        says: 'Нужно не меньше',
+      },
+      {
+        mistake: 'a forgotten password without an address',
+        page: 'forgot',
+        form: {},
+        title: 'Сброс пароля',
+        says: 'Проверьте адрес почты.',
+      },
+    ])('stays the same after $mistake', async ({ page, form, title, says }) => {
       const { pages } = await openIn('en', 'ru');
 
-      const { html } = await browser.open(`${pages}/login`, {
-        email: ANNA,
-        password: 'wrong password',
-      });
+      const { html } = await browser.open(`${pages}/${page}`, form);
 
-      expect(headingOf(html)).toEqual(['ru', 'Вход']);
-      expect(html).toContain('Неверная почта или пароль.');
+      expect(headingOf(html)).toEqual(['ru', title]);
+      expect(html).toContain(says);
     });
+
+    it.each([
+      { outcome: 'link_required', title: 'Подключите Google' },
+      { outcome: 'email_unverified', title: 'Вход' },
+      { outcome: 'failed', title: 'Вход' },
+    ])(
+      'stays the same on the way back from Google, with $outcome',
+      async ({ outcome, title }) => {
+        const { pages } = await openIn('en', 'ru');
+        const { id } = await db.account.findUniqueOrThrow({
+          where: { email: ANNA },
+        });
+        await backFromGoogle(pages, {
+          outcome,
+          // Only the question to connect Google is about an account
+          ...(outcome === 'link_required' && {
+            accountId: id,
+            issuer: 'https://accounts.google.com',
+            subject: '4000004',
+          }),
+        });
+
+        const { html } = await browser.open(`${pages}/google`);
+
+        expect(headingOf(html)).toEqual(['ru', title]);
+      },
+    );
 
     it('says how long to wait after too many attempts', async () => {
       const { pages } = await openIn('en', 'ru');
@@ -1917,7 +1998,8 @@ describe('signing in from an app', () => {
 
       expect(answer.status).toBe(400);
       expect(headingOf(answer.html)).toEqual(['ru', 'Что-то пошло не так']);
-      expect(answer.html).toContain('invalid_client');
+      // The technical line stays English, and tells a screen reader so
+      expect(answer.html).toMatch(/<p [^>]*lang="en"[^>]*>invalid_client/);
     });
 
     it('is known to the question before signing out', async () => {
@@ -1956,6 +2038,15 @@ describe('signing in from an app', () => {
       expect(answer.status).toBe(400);
       expect(headingOf(answer.html)).toEqual(['ru', 'Что-то пошло не так']);
       expect(answer.html).toContain('начните заново');
+    });
+
+    it("is the browser's when somebody comes from Google without a sign-in", async () => {
+      const { status, html } = await new Browser(origin, {}, 'ru').visit(
+        '/interaction/google/callback',
+      );
+
+      expect(status).toBe(404);
+      expect(headingOf(html)).toEqual(['ru', 'Что-то пошло не так']);
     });
 
     describe('goes on in the emails', () => {
@@ -2069,6 +2160,33 @@ describe('signing in from an app', () => {
 
         expect(headingOf(html)).toEqual(['ru', 'Придумайте новый пароль']);
         expect(await newestSubject(ANNA)).toBe('Сброс пароля Fitadel');
+      });
+
+      it.each(['/verify-email', '/reset-password'])(
+        'to %s, also when the link no longer works',
+        async (page) => {
+          const { status, html } = await new Browser(origin, {}, 'en').visit(
+            `${page}?lang=ru`,
+            { token: 'x'.repeat(43), password },
+          );
+
+          expect(status).toBe(400);
+          expect(headingOf(html)).toEqual([
+            'ru',
+            'Эта ссылка больше не работает',
+          ]);
+        },
+      );
+
+      it('to a new password that is refused', async () => {
+        await service.get(PasswordResetService).request(BORIS, 'ru');
+        const link = await linkFor(db, BORIS, 'reset-password');
+
+        const choose = ['ru', 'Придумайте новый пароль'];
+        expect(await follow(link, 'en', { password: 'short' })).toEqual([
+          choose,
+          choose,
+        ]);
       });
 
       it.each([

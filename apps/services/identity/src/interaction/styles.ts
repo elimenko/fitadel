@@ -44,11 +44,14 @@ header {
   font: var(--text-heading);
 }
 header .action { margin-left: auto; }
-main { display: grid; gap: var(--space-xxl); }
+/* A word that is wider than the screen breaks. Always, not only below: the browser inside
+   other Android apps enlarges just the letters, and a media query doesn't notice that */
+main { display: grid; gap: var(--space-xxl); overflow-wrap: anywhere; }
 form { display: grid; gap: var(--space-lg); }
-/* Few letters fit on a line, as with large letters or a zoomed page: long words may break */
+/* Few letters fit on a line, as on a zoomed page: long words are divided by the rules of
+   their language */
 @media (max-width: 16em) {
-  main { hyphens: auto; overflow-wrap: anywhere; }
+  main { hyphens: auto; }
 }
 
 .icon {
@@ -77,7 +80,7 @@ h1 {
 }
 h1 + p { margin-top: calc(-1 * var(--space-md)); }
 p { text-wrap: pretty; }
-strong { font-weight: 600; overflow-wrap: anywhere; }
+strong { font-weight: 600; }
 .hint { font: var(--text-label); color: var(--color-text-soft); }
 .links { text-align: center; }
 .links .action { margin-bottom: var(--space-sm); }

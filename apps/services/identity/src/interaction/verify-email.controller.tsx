@@ -11,9 +11,9 @@ import { LINK_TOKEN_SCRIPT_HASH } from './scripts';
 const confirmForm = z.object({ token: z.string().regex(/^[\w-]{43}$/) });
 
 /**
- * The link in the verification email: /verify-email#token=…. It works in any browser
- * (often another device), so unlike the sign-in pages it needs no interaction cookie:
- * the token is the proof. The server only ever sees the token in the POST body.
+ * The link in the verification email: /verify-email?lang=ru#token=…. It works in any
+ * browser (often another device), so unlike the sign-in pages it needs no interaction
+ * cookie: the token is the proof. The server only ever sees the token in the POST body.
  */
 @Controller('verify-email')
 export class VerifyEmailController {
