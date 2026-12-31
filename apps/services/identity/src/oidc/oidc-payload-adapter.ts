@@ -2,6 +2,9 @@ import { createHash } from 'node:crypto';
 import type { Adapter, AdapterFactory, AdapterPayload } from 'oidc-provider';
 import type { Prisma, PrismaClient } from '../generated/prisma/client';
 
+/** Models whose id is a secret that works by itself */
+const SECRET_IDS = new Set(['AuthorizationCode', 'RefreshToken']);
+
 /**
  * oidc-provider's storage in the oidc_payload table, one adapter per model
  * (AuthorizationCode, RefreshToken, Session, Grant, …).
@@ -30,6 +33,8 @@ export class OidcPayloadAdapter implements Adapter {
       payload: {
         ...payload,
         consumed: undefined,
+        // The engine writes the id into the payload, too; find() puts it back
+        ...(SECRET_IDS.has(this.model) && { jti: undefined }),
       } as unknown as Prisma.InputJsonObject,
       grantId: payload.grantId ?? null,
       uid: payload.uid ?? null,
@@ -44,11 +49,12 @@ export class OidcPayloadAdapter implements Adapter {
   }
 
   async find(id: string) {
-    return toPayload(
+    const payload = toPayload(
       await this.prisma.oidcPayload.findFirst({
         where: { model: this.model, id: digest(id), ...notExpired() },
       }),
     );
+    return payload && { ...payload, jti: id };
   }
 
   async findByUid(uid: string) {

@@ -127,7 +127,9 @@ Codes, sessions, grants and refresh tokens live in `oidc_payload`
 ([oidc-payload-adapter.ts](src/oidc/oidc-payload-adapter.ts)):
 
 - **Ids are stored as SHA-256 digests.** A code's or refresh token's id is the secret
-  itself; a `CHECK` accepts only 32-byte digests.
+  itself; a `CHECK` accepts only 32-byte digests. The engine writes the id into the
+  payload as well (`jti`), so it's left out there. A session's stays: its cookie is only
+  good with our signature (`OIDC_COOKIE_KEYS`).
 - **Codes and refresh tokens are consumed atomically** (`UPDATE … WHERE consumed_at IS
 NULL`). Of two concurrent requests with the same code, one gets tokens; the other
   gets `invalid_grant` and the whole grant is revoked, as on any reuse.

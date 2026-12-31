@@ -106,9 +106,14 @@ async function linkTokenFor(
 
 /** What a browser does: keeps cookies and asks for HTML */
 class Browser {
-  private readonly cookies = new Map<string, string>();
+  private readonly cookies: Map<string, string>;
 
-  constructor(private readonly origin: string) {}
+  constructor(
+    private readonly origin: string,
+    cookies: Record<string, string> = {},
+  ) {
+    this.cookies = new Map(Object.entries(cookies));
+  }
 
   /** One request; redirects are followed by hand */
   async visit(path: string, form?: Record<string, string>) {
@@ -252,7 +257,7 @@ describe('oidc-provider storage', () => {
     const id = token();
     await adapterFor('RefreshToken').upsert(
       id,
-      { accountId: 'a', grantId: 'g' },
+      { jti: id, accountId: 'a', grantId: 'g' },
       60,
     );
 
@@ -264,6 +269,7 @@ describe('oidc-provider storage', () => {
     expect(rows[0].id).toEqual(createHash('sha256').update(id).digest());
     expect(rows[0].payload).not.toContain(id);
     expect(await adapterFor('RefreshToken').find(id)).toEqual({
+      jti: id,
       accountId: 'a',
       grantId: 'g',
     });
@@ -1428,6 +1434,37 @@ describe('signing in from an app', () => {
       aud: env.OIDC_API_AUDIENCE,
       scope: 'api',
     });
+  });
+
+  it('stores no code or token that whoever reads the database could use', async () => {
+    const { code, id_token, access_token, refresh_token } = await signIn();
+
+    const { rows } = await queryAs(
+      urls.app,
+      'SELECT payload::text AS payload FROM oidc_payload',
+    );
+    const stored = rows.map(({ payload }) => payload).join('\n');
+    expect(stored).toContain('fitadel-android');
+    for (const secret of [code, id_token, access_token, refresh_token]) {
+      expect(secret).toBeTruthy();
+      expect(stored).not.toContain(secret);
+    }
+  });
+
+  it("doesn't know a session without our signature on its cookie", async () => {
+    await signIn('fitadel-dev');
+    const { rows } = await queryAs(
+      urls.app,
+      "SELECT payload->>'jti' AS id FROM oidc_payload WHERE model = 'Session'",
+    );
+    expect(rows).not.toHaveLength(0);
+
+    for (const { id } of rows) {
+      const { html } = await new Browser(origin, { _session: id }).open(
+        startSignIn('fitadel-dev', { prompt: undefined }).page,
+      );
+      expect(signInForm(html)).toBeDefined();
+    }
   });
 
   it('sends nobody to another address in the name of the app', async () => {
