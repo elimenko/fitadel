@@ -64,7 +64,9 @@ function targets(dir, pubspec) {
     // connected.
     result['build-android'] = target(
       ['flutter build apk --no-pub --debug --target-platform android-arm64'],
-      ['{projectRoot}/build/app/outputs/flutter-apk'],
+      // Only its own files: the cache would also keep a release version that lies next to
+      // them, and put it back later in place of a newer one
+      ['{projectRoot}/build/app/outputs/flutter-apk/app-debug.apk*'],
     );
     builds.push('build-android');
   }
