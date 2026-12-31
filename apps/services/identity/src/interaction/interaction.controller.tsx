@@ -355,8 +355,8 @@ export class InteractionController {
 
   /**
    * Every client is ours (first-party), so consent is given without a screen: the
-   * grant gets whatever the request is missing. A third-party client would get a
-   * consent page here instead.
+   * grant gets what the request asks for. A third-party client would get a consent page
+   * here instead.
    *
    * Every sign-in gets a grant of its own, also in a browser that was signed in before:
    * so each lasts its full time, and ending one leaves the others alone.

@@ -140,11 +140,11 @@ class Browser {
 
   /**
    * Goes on by itself, over redirects and pages that send their own form, up to a page
-   * for people or to an address of an app
+   * for people or to an address of an app. Gives up after 20 of them, as browsers do.
    */
   async open(path: string, form?: Record<string, string>) {
     let answer = await this.visit(path, form);
-    for (;;) {
+    for (let times = 0; times < 20; times++) {
       if (answer.location) {
         const { origin } = new URL(answer.location, this.origin);
         if (origin !== this.origin) return answer;
@@ -163,6 +163,7 @@ class Browser {
         return answer;
       }
     }
+    throw new Error('Too many redirects');
   }
 }
 
@@ -1389,8 +1390,12 @@ describe('signing in from an app', () => {
   const ENDED = { status: 400, body: { error: 'invalid_grant' } };
 
   /** From the app to the page, with email and password back to the app, to its tokens */
-  async function signIn(client: ClientId = APP, email = ANNA) {
-    const { page, verifier } = startSignIn(client);
+  async function signIn(
+    client: ClientId = APP,
+    email = ANNA,
+    params: Record<string, string> = {},
+  ) {
+    const { page, verifier } = startSignIn(client, params);
     const { html } = await browser.open(page);
     const { location } = await browser.open(signInForm(html) ?? '', {
       email,
@@ -1434,6 +1439,16 @@ describe('signing in from an app', () => {
       aud: env.OIDC_API_AUDIENCE,
       scope: 'api',
     });
+  });
+
+  it('gives the app all it asks for, where an earlier sign-in asked for less', async () => {
+    await signIn(APP, ANNA, { scope: 'openid' });
+
+    const { id_token, access_token, refresh_token } = await signIn();
+
+    expect(decodeJwt(id_token)).toMatchObject({ email: ANNA });
+    expect(decodeJwt(access_token)).toMatchObject({ scope: 'api' });
+    expect(refresh_token).toBeTruthy();
   });
 
   it('stores no code or token that whoever reads the database could use', async () => {
