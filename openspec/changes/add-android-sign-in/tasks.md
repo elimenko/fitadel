@@ -77,14 +77,14 @@
 
 ## 6. Checks and review
 
-- [ ] 6.1 Run `pnpm nx affected -t lint test build`, `pnpm nx run identity:integration`,
+- [x] 6.1 Run `pnpm nx affected -t lint test build`, `pnpm nx run identity:integration`,
       `pnpm exec openspec validate add-android-sign-in --strict`,
       `node tools/docs/check-mermaid.mjs` and `pnpm exec prettier --check .`. Verify: all pass.
-- [ ] 6.2 Go through every scenario on a phone, in a release build: a password, a new account
+- [x] 6.2 Go through every scenario on a phone, in a release build: a password, a new account
       with its email in Mailpit, a new password on the computer, no connection, signing out.
       Verify: each does what the spec says, and neither `adb logcat` nor identity's log contains
       a token, a code or a password.
-- [ ] 6.3 Run `openspec-verify-change add-android-sign-in` and ask the change-reviewer subagent to
+- [x] 6.3 Run `openspec-verify-change add-android-sign-in` and ask the change-reviewer subagent to
       review `add-android-sign-in`; fix or record every finding. Verify: no unresolved blocker
       or critical finding.
 

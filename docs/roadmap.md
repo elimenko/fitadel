@@ -86,6 +86,8 @@ UI/UX is designed mobile-first on every platform.
 ### Phase 8: Android release
 
 - [ ] Play Store test track
+- [ ] A round through the whole app with TalkBack, Android's screen reader
+- [ ] A round on an older Android as well: Fitadel runs on Android 8 and later
 - [ ] Verified sign-in links (App Links), which need the public domain from Phase 6
 
 ## After the MVP

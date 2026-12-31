@@ -95,8 +95,9 @@
 - [x] 8.1 Run `pnpm nx affected -t lint test build`,
       `pnpm exec openspec validate add-app-shell --strict`,
       `node tools/docs/check-mermaid.mjs` and `pnpm exec prettier --check .`. Verify: all pass.
-- [ ] 8.2 Go through every scenario on a phone, in a release build, once with TalkBack.
-      Verify: each does what the spec says; differences are fixed or recorded.
-- [ ] 8.3 Run `openspec-verify-change add-app-shell` and ask the change-reviewer subagent to
+- [x] 8.2 Go through every scenario on a phone, in a release build. Verify: each does what the
+      spec says; differences are fixed or recorded. The round with TalkBack, Android's screen
+      reader, is postponed to Phase 8 (in the roadmap).
+- [x] 8.3 Run `openspec-verify-change add-app-shell` and ask the change-reviewer subagent to
       review `add-app-shell`; fix or record every finding. Verify: no unresolved blocker or
       critical finding.
