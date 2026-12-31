@@ -33,11 +33,11 @@ who is asking. An App Link on our own domain will (Phase 8).
 
 ## Tokens
 
-| Token         | Audience   | Format                       | Lifetime                                                                       | Checked by           |
-| ------------- | ---------- | ---------------------------- | ------------------------------------------------------------------------------ | -------------------- |
-| ID token      | The client | JWT                          | Short                                                                          | The client only      |
-| Access token  | The API    | JWT, `typ: at+jwt`, ES256    | About 10 minutes                                                               | Gateway and services |
-| Refresh token | `identity` | Opaque, stored by `identity` | 14 days, for the Android app 90; rotated on every use; reuse revokes the grant | `identity` only      |
+| Token         | Audience   | Format                                  | Lifetime                                                                       | Checked by           |
+| ------------- | ---------- | --------------------------------------- | ------------------------------------------------------------------------------ | -------------------- |
+| ID token      | The client | JWT                                     | Short                                                                          | The client only      |
+| Access token  | The API    | JWT, `typ: at+jwt`, ES256               | About 10 minutes                                                               | Gateway and services |
+| Refresh token | `identity` | Opaque; `identity` stores only its hash | 14 days, for the Android app 90; rotated on every use; reuse revokes the grant | `identity` only      |
 
 A renewal brings a new refresh token, and its days are counted anew. The grant behind it, the
 sign-in itself, doesn't get longer: it ends after 14 days, for the Android app after a year.
