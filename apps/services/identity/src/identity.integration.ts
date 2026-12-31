@@ -1136,13 +1136,26 @@ describe('sign-in with Google (a fake Google)', () => {
 
     // Another sign-in, even with a changed email at Google: the same account
     await signInWithGoogle('uid-new-2', alice({ email: 'alice@new.example' }));
-    expect(await federation.resultFor('uid-new-2')).toEqual({
+    expect(await federation.resultFor('uid-new-2')).toMatchObject({
       outcome: 'signed_in',
       accountId,
     });
     expect(
       await db.account.count({ where: { email: 'alice@new.example' } }),
     ).toBe(0);
+  });
+
+  it('dates a sign-in with its start, however long they take at Google', async () => {
+    const start = new Date();
+    const later = new Date(start.getTime() + 9 * 60_000);
+    const { url, state } = await federation.startGoogle('uid-slow', start);
+
+    await federation.finishGoogle(googleSignsIn(url, alice()), state, later);
+
+    expect(await federation.resultFor('uid-slow', later)).toMatchObject({
+      outcome: 'signed_in',
+      startedAt: start,
+    });
   });
 
   it('links an existing account only after its password sign-in', async () => {
@@ -1177,7 +1190,7 @@ describe('sign-in with Google (a fake Google)', () => {
     ).toMatchObject([{ subject: '2000002' }]);
 
     await signInWithGoogle('uid-link-3', bob);
-    expect(await federation.resultFor('uid-link-3')).toEqual({
+    expect(await federation.resultFor('uid-link-3')).toMatchObject({
       outcome: 'signed_in',
       accountId: owner.id,
     });
@@ -1679,6 +1692,18 @@ describe('signing in from an app', () => {
     const aSecondLater = () =>
       new Promise((resolve) => setTimeout(resolve, 1010));
 
+    /** What Google's callback leaves for this sign-in, which began just now */
+    const backFromGoogle = (pages: string, accountId: string) =>
+      db.federationResult.create({
+        data: {
+          interactionUid: pages.split('/').at(-1) ?? '',
+          outcome: 'signed_in',
+          accountId,
+          startedAt: new Date(),
+          expiresAt: new Date(Date.now() + 60_000),
+        },
+      });
+
     /** Back to the page where they enter both, as its links do; what the app gets then */
     async function goOn(pages: string, email: string, password: string) {
       await aSecondLater();
@@ -1731,16 +1756,7 @@ describe('signing in from an app', () => {
         const { html } = await browser.open(startSignIn(APP).page);
         const pages = pagesOf(html);
         // Somebody who got in this way waits with the last step
-        if (way === 'Google') {
-          await db.federationResult.create({
-            data: {
-              interactionUid: pages.split('/').at(-1) ?? '',
-              outcome: 'signed_in',
-              accountId: id,
-              expiresAt: new Date(Date.now() + 60_000),
-            },
-          });
-        }
+        if (way === 'Google') await backFromGoogle(pages, id);
         const last =
           way === 'Google'
             ? await browser.visit(`${pages}/google`)
@@ -1756,6 +1772,31 @@ describe('signing in from an app', () => {
         expect(signInForm(answer.html)).toBeDefined();
       },
     );
+
+    it('goes on after signing in with Google', async () => {
+      const { id } = await createAccount('ida@fitadel.local');
+      const { html } = await browser.open(startSignIn(APP).page);
+      await backFromGoogle(pagesOf(html), id);
+
+      const { location } = await browser.open(`${pagesOf(html)}/google`);
+
+      expect(new URL(location).searchParams.get('code')).toBeTruthy();
+    });
+
+    it("doesn't count one that was at Google when the password changed", async () => {
+      const email = 'jonas@fitadel.local';
+      const { id } = await createAccount(email);
+      const { html } = await browser.open(startSignIn(APP).page);
+      await backFromGoogle(pagesOf(html), id);
+      await service.get(PasswordResetService).request(email);
+      expect(await choosePassword(email)).toMatchObject({ status: 200 });
+
+      await aSecondLater();
+      const answer = await browser.open(`${pagesOf(html)}/google`);
+
+      expect(answer.location).toBe('');
+      expect(signInForm(answer.html)).toBeDefined();
+    });
 
     it("doesn't count one whose password was checked just before", async () => {
       const email = 'hugo@fitadel.local';

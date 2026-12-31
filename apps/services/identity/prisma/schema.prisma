@@ -188,6 +188,8 @@ model FederationAttempt {
   /// PKCE verifier and nonce for this attempt; the provider only ever sees derived values
   codeVerifier   String   @map("code_verifier")
   nonce          String
+  /// When the person pressed "Continue with Google"
+  startedAt      DateTime @default(now()) @map("started_at") @db.Timestamptz
   expiresAt      DateTime @map("expires_at") @db.Timestamptz
 
   @@index([expiresAt])
@@ -209,6 +211,9 @@ model FederationResult {
   /// The external identity to link (link_required only)
   issuer         String?
   subject        String?
+  /// The attempt's start. The sign-in is dated with it: one that began before a new
+  /// password doesn't count, however late the browser comes back
+  startedAt      DateTime @default(now()) @map("started_at") @db.Timestamptz
   expiresAt      DateTime @map("expires_at") @db.Timestamptz
 
   @@index([accountId])

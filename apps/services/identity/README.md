@@ -207,8 +207,8 @@ starts it, the emailed link finishes it.
   already issued work until they expire, within 10 minutes. People reset when they
   think someone got in; this gets them out.
 - **A sign-in from before the new password doesn't count,** also one that was under way at
-  that moment: it's dated with the moment its password was checked, and the engine asks
-  again if the account's password is newer (`signInPolicy` in
+  that moment: it's dated with the moment the person sent their password or went to
+  Google, and the engine asks again if the account's password is newer (`signInPolicy` in
   [provider.ts](src/oidc/provider.ts)).
 - **The sign-in page where the password was forgotten goes on,** also in a browser that was
   signed in: the page only forgets the session it began with.
