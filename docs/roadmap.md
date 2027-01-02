@@ -52,7 +52,7 @@ UI/UX is designed mobile-first on every platform.
       kcal, and replaces the one against fixed maintenance calories
 - [ ] Barcode scanning with the camera
 - [ ] Web version signed in through a backend-for-frontend (BFF)
-- [ ] English and Russian localization
+- [x] English and Russian localization
 - [x] Appearance settings: dark or light theme, sky gradient or a plain background
 - [x] App icon, start screen and browser tab icon, all made from one drawing of the logo:
       a new logo changes one file
