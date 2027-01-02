@@ -69,12 +69,22 @@ The service trusts the gateway's `X-Forwarded-For` entry as the client IP
 When the provider needs the user, it redirects the browser to `/interaction/<uid>`
 ([interaction.controller.tsx](src/interaction/interaction.controller.tsx)):
 
-- **Pages are React components rendered to HTML on the server**, with no client
-  JavaScript ([pages.tsx](src/interaction/pages.tsx), made of
+- **Pages are React components rendered to HTML on the server**
+  ([pages.tsx](src/interaction/pages.tsx), made of
   [components.tsx](src/interaction/components.tsx)). React escapes every value, and the
-  Content Security Policy allows no scripts, only the pages' own stylesheet (by its hash)
-  and the font and pictures of this service. The one exception is the script for emailed
-  links (see Registration), allowed by its hash on their pages alone.
+  Content Security Policy allows only what is ours: the pages' stylesheet (by its hash), the
+  font and pictures of this service, and two short scripts
+  ([scripts.ts](src/interaction/scripts.ts)).
+- **A page allows exactly the scripts that are on it,** by their hashes. `<Script>`
+  ([render.tsx](src/interaction/render.tsx)) puts one on the page and notes it down for the
+  policy. One of them shows a password (next point), the other is for emailed links (see
+  Registration). Most pages have none.
+- **The eye in a password field shows what was typed there,** and nothing else. A saved password
+  that the browser fills in stays hidden until the field has been emptied: otherwise one press
+  would be enough to read it on an unlocked phone. The password is hidden again before it is
+  sent and when people leave the page. While it's shown, the field says `autocomplete="off"`,
+  or Chrome would write the text to the disk. Without JavaScript there is no eye, and signing
+  in works all the same.
 - **They look like the app.** The stylesheet ([styles.ts](src/interaction/styles.ts)) takes
   colours, text styles and distances from the
   [design tokens](../../../libs/shared/design-tokens/README.md); only Google's button has
@@ -193,9 +203,8 @@ starts it, the emailed link finishes it.
   (deleted hourly).
 - **The link's token** is 32 random bytes, stored as SHA-256 only, works once.
 - **It travels in the fragment** (`/verify-email?lang=ru#token=…`), which browsers never
-  send: no access log, trace, gateway or load balancer can record it. The confirmation page
-  has one script, allowed by its hash on that page alone, that copies it into the form
-  and removes it from the address bar.
+  send: no access log, trace, gateway or load balancer can record it. A script on the
+  confirmation page copies it into the form and removes it from the address bar.
 - **`lang` is the language of the email,** which is that of the page where it was asked for.
   With it, the pages behind the link speak the same language on any device. A link without it,
   from before, follows the browser.
@@ -215,7 +224,8 @@ starts it, the emailed link finishes it.
   transaction and one email either way, so the page and its timing reveal nothing.
 - **The link works once, for 30 minutes**: a leaked reset token takes over the
   account, unlike a verification token. Same token handling as registration (stored as
-  SHA-256, in the fragment, one hashed script on the page), and the same `lang` in the link.
+  SHA-256, in the fragment, put into the form by the same script), and the same `lang` in the
+  link.
 - **The new password passes the same rules** (length, breach check). After a rejected
   one the token comes back in the page body, so the user can try again.
 - **A reset signs the account out everywhere:** its sessions, grants, refresh tokens

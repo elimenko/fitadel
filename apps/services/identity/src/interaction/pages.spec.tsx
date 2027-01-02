@@ -19,7 +19,7 @@ import {
   SignOutPage,
 } from './pages';
 import { toHtml } from './render';
-import { LINK_TOKEN_SCRIPT } from './scripts';
+import { LINK_TOKEN_SCRIPT, SHOW_PASSWORD_SCRIPT } from './scripts';
 import { STYLES, STYLES_HASH } from './styles';
 
 const render = (page: ReactElement) => toHtml('en', page).body;
@@ -95,11 +95,63 @@ describe('every page', () => {
 
   it('forbids everything but its styles, font and pictures', () => {
     expect(
-      toHtml('en', <SignInPage uid="u" />).headers['Content-Security-Policy'],
+      toHtml('en', <ForgotPasswordPage uid="u" />).headers[
+        'Content-Security-Policy'
+      ],
     ).toBe(
       `default-src 'none'; style-src ${STYLES_HASH}; font-src 'self'; ` +
         "img-src 'self'; base-uri 'none'; frame-ancestors 'none'",
     );
+  });
+});
+
+describe('the password field', () => {
+  const withPassword = PAGES.map(
+    (page) => [page.type.name, page, render(page)] as const,
+  ).filter(([, , html]) => html.includes('type="password"'));
+
+  /** The tag with this id; React chooses the order of its attributes */
+  const tag = (html: string, id: string) =>
+    new RegExp(`<[^>]* id="${id}"[^>]*>`).exec(html)?.[0];
+
+  it('is on three pages', () => {
+    expect(withPassword.map(([name]) => name)).toEqual([
+      'SignInPage',
+      'RegisterPage',
+      'ResetPasswordPage',
+    ]);
+  });
+
+  it.each(withPassword)(
+    'has a button on %s, which a screen reader can name',
+    (_, page) => {
+      for (const language of ['en', 'ru'] as const) {
+        const button = tag(toHtml(language, page).body, 'show-password');
+
+        expect(button).toContain(
+          `aria-label="${WORDS[language].showPassword}"`,
+        );
+        expect(button).toContain('aria-pressed="false"');
+        // Enter in the field signs in, and doesn't press this one
+        expect(button).toContain('type="button"');
+      }
+    },
+  );
+
+  it.each(withPassword)(
+    'shows the button on %s only when its script runs',
+    (_, _page, html) => {
+      expect(tag(html, 'show-password')).toContain('hidden=""');
+      expect(html).toContain(`<script>${SHOW_PASSWORD_SCRIPT}</script>`);
+    },
+  );
+
+  it.each(withPassword)('has nothing corrected on %s', (_, _page, html) => {
+    const field = tag(html, 'password');
+
+    expect(field).toContain('autoCapitalize="none"');
+    expect(field).toContain('autoCorrect="off"');
+    expect(field).toContain('spellCheck="false"');
   });
 });
 
@@ -213,8 +265,8 @@ describe('SignInPage', () => {
       />,
     );
 
-    expect(html).not.toContain('<script>');
-    expect(html).toContain('&quot;&gt;&lt;script&gt;');
+    expect(html).not.toContain('<script>alert');
+    expect(html).toContain('&quot;&gt;&lt;script&gt;alert');
     expect(html).toContain('role="alert"');
   });
 
@@ -271,9 +323,7 @@ describe('password reset pages', () => {
     expect(html).toContain('<input type="hidden" id="token" name="token"/>');
     expect(html).toMatch(/<button[^>]*disabled/);
     expect(html).toContain('autoComplete="new-password"');
-    expect(/<script>([\s\S]*?)<\/script>/.exec(html)?.[1]).toBe(
-      LINK_TOKEN_SCRIPT,
-    );
+    expect(html).toContain(`<script>${LINK_TOKEN_SCRIPT}</script>`);
   });
 
   it('keeps the token in the page body after a rejected password', () => {

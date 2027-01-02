@@ -20,6 +20,8 @@ export const en = {
   cancel: 'Cancel',
   email: 'Email',
   password: 'Password',
+  /** The button with the eye. Screen readers say by themselves whether it's on */
+  showPassword: 'Show password',
   newPasswordHint: `At least ${PASSWORD_MIN_LENGTH} characters. A few unrelated words are easy to remember and hard to guess.`,
   /** The link to the sign-in page after a question, such as "Remembered it?" */
   signInLink: 'Sign in',

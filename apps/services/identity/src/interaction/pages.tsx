@@ -12,6 +12,7 @@ import {
   type IconName,
   Layout,
   NewPasswordField,
+  PasswordField,
 } from './components';
 import { Script } from './render';
 import { LINK_TOKEN_SCRIPT } from './scripts';
@@ -55,12 +56,9 @@ export function SignInPage({
       )}
       <form method="post" action={`/interaction/${uid}/login`}>
         <EmailField email={email} autoFocus={!email} error={error} />
-        <Field
-          name="password"
+        <PasswordField
           label={password}
-          type="password"
           autoComplete="current-password"
-          required
           autoFocus={Boolean(email)}
           error={error}
         />

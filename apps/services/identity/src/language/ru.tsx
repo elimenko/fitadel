@@ -16,6 +16,7 @@ export const ru: Words = {
   cancel: 'Отмена',
   email: 'Электронная почта',
   password: 'Пароль',
+  showPassword: 'Показать пароль',
   newPasswordHint: `Не меньше ${PASSWORD_MIN_LENGTH} символов. Несколько не связанных между собой слов легко запомнить и трудно подобрать.`,
   signInLink: 'Войдите',
 

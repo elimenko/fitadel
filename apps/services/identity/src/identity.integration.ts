@@ -1862,6 +1862,20 @@ describe('signing in from an app', () => {
     });
   });
 
+  it('comes back with an empty and hidden password after a wrong one', async () => {
+    const { html } = await browser.open(startSignIn(APP).page);
+
+    const answer = await browser.open(signInForm(html) ?? '', {
+      email: ANNA,
+      password: 'wrong password',
+    });
+
+    expect(answer.html).toContain('That email and password don');
+    const [field] = /<input [^>]*id="password"[^>]*>/.exec(answer.html) ?? [];
+    expect(field).toContain('type="password"');
+    expect(field).not.toContain('value=');
+  });
+
   describe('the language of the pages', () => {
     /** The language a page says it is in, for screen readers, and its title */
     const headingOf = (html: string) => [
