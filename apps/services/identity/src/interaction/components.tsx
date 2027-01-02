@@ -4,6 +4,8 @@ import { BAR_COLORS } from '../generated/design-tokens';
 import { type Problem, useLanguage, useWords } from '../language/words';
 import { ASSETS_PATH } from './assets';
 import { Logo } from './logo';
+import { Script } from './render';
+import { SHOW_PASSWORD_SCRIPT } from './scripts';
 import { STYLES } from './styles';
 
 /** Every page: the header, the title, and what the page is about below it */
@@ -73,14 +75,16 @@ const ICONS = {
   done: 'M4.8 12.6l4.8 4.8 9.6-10.8',
   problem:
     'M3.3 12a8.7 8.7 0 1 0 17.4 0a8.7 8.7 0 1 0-17.4 0M12 7.6v5.2M12 16.3v.01',
+  eye: 'M2.6 12C4.9 8 8.1 5.9 12 5.9s7.1 2.1 9.4 6.1c-2.3 4-5.5 6.1-9.4 6.1S4.9 16 2.6 12zM9.1 12a2.9 2.9 0 1 0 5.8 0a2.9 2.9 0 1 0-5.8 0',
 };
 
 export type IconName = keyof typeof ICONS;
 
-function Icon({ name }: { name: IconName }) {
+function Icon({ name, children }: { name: IconName; children?: ReactNode }) {
   return (
     <svg className="icon" viewBox="0 0 24 24" aria-hidden="true">
       <path d={ICONS[name]} />
+      {children}
     </svg>
   );
 }
@@ -107,6 +111,7 @@ export function Field({
   hint,
   error,
   autoFocus,
+  children,
   ...input
 }: {
   name: string;
@@ -118,6 +123,8 @@ export function Field({
    * unchanged.
    */
   error?: Problem;
+  /** Stands in the field, at its end */
+  children?: ReactNode;
 } & ComponentProps<'input'>) {
   const hintId = `${name}-hint`;
   const describedBy = [autoFocus && error && ERROR_ID, hint && hintId]
@@ -133,6 +140,7 @@ export function Field({
         aria-describedby={describedBy || undefined}
         {...input}
       />
+      {children}
       {hint && (
         <p id={hintId} className="hint">
           {hint}
@@ -163,6 +171,45 @@ export function EmailField({
   );
 }
 
+/**
+ * A password, with a button that shows what was typed. There is one to a page: the script finds
+ * both by their ids.
+ */
+export function PasswordField(
+  field: Omit<ComponentProps<typeof Field>, 'name' | 'children'>,
+) {
+  return (
+    <>
+      <Field
+        name="password"
+        type="password"
+        required
+        // Nothing corrects a password, also while it's shown, and no spelling check gets it
+        autoCapitalize="none"
+        autoCorrect="off"
+        spellCheck={false}
+        {...field}
+      >
+        <button
+          type="button"
+          id="show-password"
+          className="show"
+          aria-label={useWords().showPassword}
+          aria-pressed="false"
+          // Until the script runs: without it, the button would do nothing
+          hidden
+        >
+          <Icon name="eye">
+            {/* Crosses the eye out while the password is shown */}
+            <path className="strike" d="M4.6 4.6l14.8 14.8" />
+          </Icon>
+        </button>
+      </Field>
+      <Script code={SHOW_PASSWORD_SCRIPT} />
+    </>
+  );
+}
+
 export function NewPasswordField(field: {
   label: string;
   autoFocus: boolean;
@@ -170,13 +217,10 @@ export function NewPasswordField(field: {
 }) {
   return (
     // No maxLength: it would silently cut a pasted password; the server checks
-    <Field
-      name="password"
+    <PasswordField
       hint={useWords().newPasswordHint}
-      type="password"
       autoComplete="new-password"
       minLength={PASSWORD_MIN_LENGTH}
-      required
       {...field}
     />
   );

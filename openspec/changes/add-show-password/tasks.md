@@ -10,20 +10,20 @@
 
 ## 2. The button
 
-- [ ] 2.1 Make the password field one component with its button and script, used by the three pages,
+- [x] 2.1 Make the password field one component with its button and script, used by the three pages,
       with the button's name in both languages and the look of prototype.md (decisions 5, 6 and 8).
       Verify: unit tests for "Choosing a password", "With a screen reader" and "A browser without
       JavaScript": each of the pages has the button, hidden until the script runs, named in the
       language of the page; for "A keyboard that means well": the field switches capital letters,
       corrections and spelling off. An integration test for "A page that comes back": after a wrong
       password the field is empty and hidden. Mutation: the browser may check the spelling.
-- [ ] 2.2 Write the script (decisions 2, 3, 4 and 7). Verify: unit tests run it against a stand-in
+- [x] 2.2 Write the script (decisions 2, 3, 4 and 7). Verify: unit tests run it against a stand-in
       for the page: "Looking for a typing mistake", "Hiding it again", "A saved password", "Typing
       it after all", "Sending it", "Leaving the page", "A browser that reopens its pages".
       Mutations: pressing always shows; one letter typed after a saved password brings the button
       back; Firefox's way of filling in counts as typing; `autocomplete` stays as it is while the
       password is shown; sending doesn't hide; leaving doesn't hide.
-- [ ] 2.3 Say in identity's README what the button does and how a page allows its scripts, and
+- [x] 2.3 Say in identity's README what the button does and how a page allows its scripts, and
       correct what calls the script for emailed links the only one. Verify: no sentence and no
       comment says any more that the sign-in page has no script.
 

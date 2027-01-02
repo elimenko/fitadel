@@ -112,6 +112,15 @@ input {
   color: inherit;
   font: var(--text-field);
 }
+/* The button that shows a password stands in the field, at its end */
+.field input, .show { grid-area: 2 / 1; }
+#password { padding-right: 48px; }
+/* Only what a person has typed can be shown (scripts.ts). What the browser fills in, or offers
+   without telling the script, is marked: it's drawn as dots, and there is no button */
+#password:autofill { -webkit-text-security: disc; }
+#password:autofill + .show { display: none; }
+/* Edge has a button of its own */
+#password::-ms-reveal { display: none; }
 
 button {
   width: 100%;
@@ -126,10 +135,10 @@ button {
   font: var(--text-button);
   cursor: pointer;
 }
-button:not(.google, :disabled):hover {
+button:not(.google, .show, :disabled):hover {
   background: color-mix(in srgb, var(--color-accent), var(--color-accent-edge) 15%);
 }
-button:not(.google, :disabled):active {
+button:not(.google, .show, :disabled):active {
   transform: translateY(3px);
   box-shadow: 0 1px var(--color-accent-edge);
 }
@@ -157,10 +166,25 @@ button:disabled {
   .google { border-color: #8e918f; background: #131314; color: #e3e3e3; }
 }
 .google:hover { border-color: currentColor; }
+.show {
+  justify-self: end;
+  width: 48px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border-radius: var(--radius-small);
+  background: none;
+  color: var(--color-text-soft);
+  box-shadow: none;
+}
+.show:hover { color: var(--color-text); }
+.show .icon { display: block; width: 22px; margin: auto; stroke-width: 1.7; }
+.show[aria-pressed='false'] .strike { display: none; }
 
 :focus-visible { outline: 2px solid var(--color-text); outline-offset: 2px; }
 input:focus-visible { outline-offset: -1px; }
 button:focus-visible { outline-offset: 4px; }
+.show:focus-visible { outline-offset: -4px; }
 
 .error {
   display: flex;
@@ -184,8 +208,7 @@ button:focus-visible { outline-offset: 4px; }
 `;
 
 /**
- * The Content Security Policy allows exactly this stylesheet by its hash, and no
- * scripts, so injected markup can't run code. The only script is the one for emailed
- * links (scripts.ts), allowed by its hash on their pages alone.
+ * The Content Security Policy allows exactly this stylesheet, by its hash. What it says about
+ * scripts depends on the page (Script in render.tsx).
  */
 export const STYLES_HASH = `'sha256-${createHash('sha256').update(STYLES).digest('base64')}'`;
