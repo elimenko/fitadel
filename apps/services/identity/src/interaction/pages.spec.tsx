@@ -19,7 +19,7 @@ import {
   SignOutPage,
 } from './pages';
 import { toHtml } from './render';
-import { LINK_TOKEN_SCRIPT, LINK_TOKEN_SCRIPT_HASH } from './scripts';
+import { LINK_TOKEN_SCRIPT } from './scripts';
 import { STYLES, STYLES_HASH } from './styles';
 
 const render = (page: ReactElement) => toHtml('en', page).body;
@@ -75,6 +75,23 @@ describe('every page', () => {
       [...names(/var\((--[\w-]+)\)/g)].filter((name) => !defined.has(name)),
     ).toEqual([]);
   });
+
+  it.each(PAGES.map((page) => [page.type.name, page] as const))(
+    '%s allows its own scripts and no others',
+    (_, page) => {
+      const { headers, body } = toHtml('en', page);
+      const hashes = [
+        ...body.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g),
+      ].map(
+        ([, code]) =>
+          `'sha256-${createHash('sha256').update(code).digest('base64')}'`,
+      );
+
+      expect(
+        /script-src ([^;]*)/.exec(headers['Content-Security-Policy'])?.[1],
+      ).toBe(hashes.join(' ') || undefined);
+    },
+  );
 
   it('forbids everything but its styles, font and pictures', () => {
     expect(
@@ -233,15 +250,9 @@ describe('registration pages', () => {
     expect(html).toMatch(/<button[^>]*disabled/);
   });
 
-  it('includes exactly the script its Content Security Policy allows', () => {
-    const html = render(<ConfirmEmailPage />);
-    const script = /<script>([\s\S]*?)<\/script>/.exec(html)?.[1];
-
-    expect(script).toBe(LINK_TOKEN_SCRIPT);
-    expect(LINK_TOKEN_SCRIPT_HASH).toBe(
-      `'sha256-${createHash('sha256')
-        .update(script ?? '')
-        .digest('base64')}'`,
+  it('has the script that gets the token from the link', () => {
+    expect(render(<ConfirmEmailPage />)).toContain(
+      `<script>${LINK_TOKEN_SCRIPT}</script>`,
     );
   });
 });

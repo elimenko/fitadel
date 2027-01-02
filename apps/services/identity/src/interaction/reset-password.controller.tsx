@@ -9,7 +9,6 @@ import {
 import { type Language, languageFor } from '../language/language';
 import { NoticePage, ResetPasswordPage } from './pages';
 import { renderPage } from './render';
-import { LINK_TOKEN_SCRIPT_HASH } from './scripts';
 
 const resetForm = z.object({
   /** 32 random bytes in base64url; anything else can't be one of our tokens */
@@ -35,9 +34,7 @@ export class ResetPasswordController {
     @Res() res: Response,
     @Query('lang') lang: unknown,
   ) {
-    renderPage(res, 200, languageFor(req, lang), <ResetPasswordPage />, {
-      scriptHash: LINK_TOKEN_SCRIPT_HASH,
-    });
+    renderPage(res, 200, languageFor(req, lang), <ResetPasswordPage />);
   }
 
   @Post()
@@ -63,7 +60,6 @@ export class ResetPasswordController {
         400,
         language,
         <ResetPasswordPage token={token} error={problem} />,
-        { scriptHash: LINK_TOKEN_SCRIPT_HASH },
       );
     }
 

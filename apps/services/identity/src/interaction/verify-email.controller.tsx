@@ -5,7 +5,6 @@ import { RegistrationService } from '../account/registration.service';
 import { type Language, languageFor } from '../language/language';
 import { ConfirmEmailPage, NoticePage } from './pages';
 import { renderPage } from './render';
-import { LINK_TOKEN_SCRIPT_HASH } from './scripts';
 
 /** 32 random bytes in base64url; anything else can't be one of our tokens */
 const confirmForm = z.object({ token: z.string().regex(/^[\w-]{43}$/) });
@@ -25,9 +24,7 @@ export class VerifyEmailController {
     @Res() res: Response,
     @Query('lang') lang: unknown,
   ) {
-    renderPage(res, 200, languageFor(req, lang), <ConfirmEmailPage />, {
-      scriptHash: LINK_TOKEN_SCRIPT_HASH,
-    });
+    renderPage(res, 200, languageFor(req, lang), <ConfirmEmailPage />);
   }
 
   @Post()

@@ -2,7 +2,7 @@
 
 ## 1. The scripts of a page
 
-- [ ] 1.1 Let a page allow exactly the scripts that its components put on it, and take the hash out
+- [x] 1.1 Let a page allow exactly the scripts that its components put on it, and take the hash out
       of the three calls that hand it over today (design.md, decision 1). Nothing that people see
       changes. Verify: a unit test renders every page and compares its scripts with its policy, and
       a page without a script has no `script-src`; the tests of the pages behind emailed links pass
