@@ -184,10 +184,13 @@ export function PasswordField(
         name="password"
         type="password"
         required
-        // Nothing corrects a password, also while it's shown, and no spelling check gets it
+        // Nothing corrects a password or goes on with it, also while it's shown, and no spelling
+        // check gets it
         autoCapitalize="none"
         autoCorrect="off"
         spellCheck={false}
+        // React's types don't know this one yet
+        {...{ writingsuggestions: 'false' }}
         {...field}
       >
         <button
