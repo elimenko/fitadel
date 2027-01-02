@@ -67,8 +67,8 @@ browser or a password manager filled in SHALL stay hidden until the field has be
 
 ### Requirement: No trace of a shown password
 
-Showing a password SHALL leave nothing more of it in the browser or on the device than typing it
-hidden.
+Showing a password SHALL NOT make the browser save, send or learn more of it than typing it hidden
+does. Pictures that a device takes of its own screen are the exception: a page can't prevent them.
 
 #### Scenario: Sending it
 
@@ -93,4 +93,5 @@ hidden.
 
 - **GIVEN** the password is shown
 - **WHEN** they type on
-- **THEN** nothing adds a capital letter, corrects a word or checks the spelling
+- **THEN** nothing adds a capital letter, corrects a word, checks the spelling or suggests how to
+  go on
