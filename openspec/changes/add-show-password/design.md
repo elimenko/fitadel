@@ -11,8 +11,8 @@ Without a script a page can't switch a field between dots and text. Only Microso
 a button of its own for it.
 
 What this design relies on was tried with the recorded pages of the service and a prototype of the
-script, in Chrome 159, in Edge 159 and in the engine of Safari, on a Mac. The results stand with
-the decisions.
+script, in Chrome 159, in Edge 159 and in the engine of Safari, on a Mac, and again with the
+finished pages. The results stand with the decisions.
 
 ## Diagrams
 
@@ -28,8 +28,8 @@ stateDiagram-v2
     [*] --> Hidden: the page opens
     Hidden --> Shown: press the button
     Shown --> Hidden: press it again, send the form or leave the page
-    Hidden --> Filled: the browser fills in a saved password
-    Shown --> Filled: the browser fills in a saved password
+    Hidden --> Filled: the browser fills in a saved password, or an undo leaves text in the field
+    Shown --> Filled: the browser fills in a saved password, or an undo leaves text in the field
     Filled --> Hidden: the field is emptied
 ```
 
@@ -55,6 +55,10 @@ is rendered, every script of ours is noted down, and the page's policy is made o
 what was noted. So a page that gets a password field gets the permission with it, and a page
 without a script goes on allowing none. The three calls that hand a hash over today no longer do.
 
+What is noted down is allowed, so it must never hold anything that somebody has typed. The
+compiler sees to that: a page takes only our two constants as scripts, and no text that is put
+together from something else.
+
 - _Handing the hash over wherever such a page is rendered_, as today: that would be fourteen
   places. If one is forgotten, the button silently isn't there, because browsers report it only
   in their console.
@@ -69,20 +73,33 @@ If the button also showed a saved password, anyone with an unlocked phone could 
 page, let the browser fill it in, and read it with one press. That was easy with the first
 prototype. Chrome itself may ask for the fingerprint before it shows a saved password.
 
-So the button disappears as soon as something other than typing or pasting fills the field, and
-comes back when the field is empty. Edge has
+So the button disappears as soon as the field changes in any other way than by typing, pasting,
+dropping or deleting text, and comes back when the field is empty. Edge has
 [the same rule](https://learn.microsoft.com/en-us/microsoft-edge/web-platform/password-reveal) for
 its own button: otherwise one changed letter would be enough to read the rest.
 
 The page can tell: when a person types or pastes, the browser says so (`inputType`). When Chrome
-filled in a saved password, it said nothing, and Firefox
+filled in a saved password, it said nothing. Safari on an iPhone
+[doesn't either](https://github.com/WebKit/WebKit/blob/main/Source/WebCore/editing/cocoa/AutofillElements.cpp),
+and Firefox
 [says](https://github.com/mozilla-firefox/firefox/blob/main/dom/html/TextControlState.cpp) that it
-replaces the text. Tried with a saved login in Chrome: with the rule, no added or removed letter
-makes it readable.
+replaces the text (both from their sources).
+
+"Undo" is one of the other ways. In Chrome it brings a saved password back into a field that was
+emptied, and with the prototype's script one press then showed it.
+
+The price of the rule: in rare cases the button goes away although the person has typed
+everything, until they empty the field. That happens after an "undo", and when Safari on a Mac puts
+an accent on a letter that is already there (tried in its engine). Signing in works all the same.
+
+Tried with a saved login in Chrome: with the rule, no added or removed letter and no "undo" makes
+it readable.
 
 - _Hiding the button with CSS while the browser marks the field as filled in_ isn't enough: the
-  mark goes away with the first changed letter. It's only used for the moment before the first
-  touch, when Chrome shows a password that the page can't see yet.
+  mark goes away with the first changed letter. It's only used for what the script isn't told:
+  Chrome draws a saved password into the field when the page opens, and also when it only offers
+  one. As long as the field has the mark, there is no button, and the text is drawn as dots even
+  if the field was shown before.
 - _Showing it there too_, as many sites do, is simpler by a few lines.
 
 ### 3. Shown means an ordinary text field, and then the browser must not remember it
@@ -108,11 +125,14 @@ Otherwise browsers and password managers may take the password for ordinary text
 does the same. When the browser refuses to send the form, because the email is missing for
 example, the password stays visible.
 
-### 5. Nothing corrects what people type
+### 5. Nothing corrects what people type, or suggests how to go on
 
-The field switches capital letters, corrections and spelling off, always and not only while the
-password is shown. Some spelling checks
+The field switches capital letters, corrections, spelling and suggestions off, always and not only
+while the password is shown. Some spelling checks
 [send the text to a server](https://www.itpro.com/security/vulnerability/370010/what-is-spell-jacking).
+Edge [predicts text](https://blogs.windows.com/msedgedev/2024/04/23/improving-text-editing-on-the-web/):
+by the [HTML standard](https://html.spec.whatwg.org/multipage/interaction.html#writing-suggestions)
+never in a password field, but in ordinary ones, and a shown password is in one of those.
 On Android, Chrome tells the keyboard by itself that such a field
 [holds a visible password](https://chromium.googlesource.com/chromium/src/+/main/content/public/android/java/src/org/chromium/content/browser/input/ImeUtils.java),
 so the keyboard knows not to learn it.
@@ -146,10 +166,11 @@ key people reach the button as any other.
   as it is. People nearby can read a shown password, so it's hidden until the person asks, on
   every page again.
 - **Input validation:** not applicable: the forms send the same fields.
-- **Injection:** the script is a constant without any value in it, and React escapes the name of
-  the button. The policy still refuses every other script (decision 1); a test goes through all
-  pages and compares their scripts with their policies. Our script only changes the field and the
-  button. It sends nothing, and the policy allows it no connection.
+- **Injection:** the script is a constant without any value in it, the compiler accepts no other
+  text as a script, and React escapes the name of the button. The policy still refuses every other
+  script (decision 1); a test goes through all pages and compares their scripts with their
+  policies. Our script only changes the field and the button. It sends nothing, and the policy
+  allows it no connection.
 - **API behavior:** not applicable: pages, no API.
 - **Errors and logging:** nothing new is logged. The password goes to the server as before, in the
   body of the form.
@@ -167,14 +188,20 @@ key people reach the button as any other.
   reader people have to leave the field to reach it.
 - [Someone wants to see the saved password that the browser filled in] → They find it in the
   browser's settings, which can ask for the fingerprint, or empty the field and type.
-- [Something fills in a password and makes it look like typing] → Then the button is there, as on
-  many sites. Chrome doesn't, tried; Firefox doesn't, from its source. Not tried: Safari itself,
-  and password managers from other makers.
+- [A phone takes pictures of its open apps and tabs, for the lists in which people switch between
+  them] → A shown password may be in one, as anything else on the screen, and Chrome for Android
+  [writes them to the disk](https://chromium.googlesource.com/chromium/src/+/main/chrome/browser/thumbnail/cc/thumbnail_cache.cc).
+  A page isn't asked before, and can't forbid it, so the spec names it as the exception. People
+  can hide the password again first. To be looked at in the next round on the phone.
+- [Something fills in a password and makes it look like typing, or changes the field without any
+  sign] → Then the button is there, as on many sites. Chrome doesn't do that, tried. From their
+  sources, neither do Firefox, Safari on an iPhone, and the password managers Bitwarden and
+  KeePassXC. Not tried: Safari itself, and other password managers.
 - [Chrome suggests a strong password and shows it itself] → Our button isn't there then, like for
   every password that was filled in. Nothing is lost.
 - [Not tried on a phone] → On the list for the next round there: the keyboard stays open, and
   suggests nothing while the password is shown.
 - [No test in CI opens a browser] → The script is tested in CI against a stand-in for the page, as
   the other one is. The checks in real browsers are done by a script for this change (tasks.md).
-- Cost, failures, scaling: about 2 kB more for each of these pages, and no further request. If the
-  script fails, the page is what it is today.
+- Cost, failures, scaling: 2.6 kB more for each of these pages, 0.9 kB for the others, which have
+  the same styles, and no further request. If the script fails, the page is what it is today.

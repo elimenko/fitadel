@@ -44,4 +44,5 @@
 ## Workflow follow-up
 
 - In the next round on a phone: pressing the eye leaves the keyboard open, the keyboard suggests
-  nothing while the password is shown, and a saved login has no eye (design.md, Risks).
+  nothing while the password is shown, a saved login has no eye, and whether a shown password can
+  be read in the lists of open apps and tabs (design.md, Risks).
