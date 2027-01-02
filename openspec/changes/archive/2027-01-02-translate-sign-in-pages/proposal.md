@@ -66,6 +66,6 @@ None. `app/language` is about what the app itself says.
 
 - `apps/services/identity`: the words of pages and emails in both languages, the rule that picks
   one, the language in emailed links, one rule in the stylesheet, tests, and its README.
-- The page on [authentication](../../../docs/architecture/authentication.md): how the language
+- The page on [authentication](../../../../docs/architecture/authentication.md): how the language
   gets from the app to the pages and the emails.
 - No change to the app, the gateway or a database, and no new package.
