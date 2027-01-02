@@ -1,5 +1,3 @@
-import { createHash } from 'node:crypto';
-
 /**
  * The only script, on the pages emailed links open (email confirmation, password
  * reset). Emailed links carry their token in the fragment
@@ -16,6 +14,3 @@ if (token) {
   history.replaceState(null, '', location.pathname + location.search);
 }
 `;
-
-/** Allowed by its hash in these pages' Content Security Policy; nothing else may run */
-export const LINK_TOKEN_SCRIPT_HASH = `'sha256-${createHash('sha256').update(LINK_TOKEN_SCRIPT).digest('base64')}'`;

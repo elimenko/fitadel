@@ -13,6 +13,7 @@ import {
   Layout,
   NewPasswordField,
 } from './components';
+import { Script } from './render';
 import { LINK_TOKEN_SCRIPT } from './scripts';
 
 export interface SignInPageProps {
@@ -208,7 +209,7 @@ function LinkTokenScript() {
       <noscript>
         <ErrorMessage error="no_javascript" />
       </noscript>
-      <script dangerouslySetInnerHTML={{ __html: LINK_TOKEN_SCRIPT }} />
+      <Script code={LINK_TOKEN_SCRIPT} />
     </>
   );
 }
