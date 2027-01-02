@@ -18,7 +18,7 @@ import {
   SignInPage,
   SignOutPage,
 } from './pages';
-import { toHtml } from './render';
+import { Script, toHtml } from './render';
 import { LINK_TOKEN_SCRIPT, SHOW_PASSWORD_SCRIPT } from './scripts';
 import { STYLES, STYLES_HASH } from './styles';
 
@@ -93,6 +93,20 @@ describe('every page', () => {
     },
   );
 
+  it("can't have a script that its policy doesn't know about", () => {
+    const script = <Script code={LINK_TOKEN_SCRIPT} />;
+
+    expect(() => renderToStaticMarkup(script)).toThrow('without a policy');
+  });
+
+  it("can't have a script made from what somebody has typed", () => {
+    const email = 'a@b.c';
+
+    // The compiler checks this, not Jest
+    // @ts-expect-error Only the scripts in scripts.ts are allowed
+    toHtml('en', <Script code={`const email = '${email}';`} />);
+  });
+
   it('forbids everything but its styles, font and pictures', () => {
     expect(
       toHtml('en', <ForgotPasswordPage uid="u" />).headers[
@@ -141,8 +155,29 @@ describe('the password field', () => {
   it.each(withPassword)(
     'shows the button on %s only when its script runs',
     (_, _page, html) => {
+      const script = html.indexOf(`<script>${SHOW_PASSWORD_SCRIPT}</script>`);
+
       expect(tag(html, 'show-password')).toContain('hidden=""');
-      expect(html).toContain(`<script>${SHOW_PASSWORD_SCRIPT}</script>`);
+      // It runs at once, and has to find both
+      expect(script).toBeGreaterThan(html.indexOf('id="password"'));
+      expect(script).toBeGreaterThan(html.indexOf('id="show-password"'));
+    },
+  );
+
+  it.each(withPassword)(
+    'has styles on %s for what the browser does without telling the script',
+    (_, _page, html) => {
+      // Chrome draws a saved password when the page opens, and when it only offers one
+      expect(html).toContain(
+        '#password:autofill { -webkit-text-security: disc; }',
+      );
+      expect(html).toContain('#password:autofill + .show { display: none; }');
+      // "+" is the element right after the field
+      expect(html).toContain(
+        `${tag(html, 'password')}${tag(html, 'show-password')}`,
+      );
+      // Edge has a button of its own
+      expect(html).toContain('#password::-ms-reveal { display: none; }');
     },
   );
 
@@ -152,6 +187,7 @@ describe('the password field', () => {
     expect(field).toContain('autoCapitalize="none"');
     expect(field).toContain('autoCorrect="off"');
     expect(field).toContain('spellCheck="false"');
+    expect(field).toContain('writingsuggestions="false"');
   });
 });
 

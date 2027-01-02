@@ -46,11 +46,11 @@ describe('the script behind an emailed link', () => {
 
 describe('the button that shows a password', () => {
   /** Runs the script on a stand-in for the page, and does what people and browsers do there */
-  function openPage() {
+  function openPage({ autocomplete = 'current-password' } = {}) {
     const window = new EventTarget();
     const field = Object.assign(new EventTarget(), {
       type: 'password',
-      autocomplete: 'current-password',
+      autocomplete,
       value: '',
     });
     const attributes: Record<string, string> = { 'aria-pressed': 'false' };
@@ -75,6 +75,7 @@ describe('the button that shows a password', () => {
         field.dispatchEvent(Object.assign(new Event('input'), { inputType }));
       },
       press() {
+        if (button.hidden) throw new Error('There is no button to press');
         const down = new Event('mousedown', { cancelable: true });
         button.dispatchEvent(down);
         button.dispatchEvent(new Event('click'));
@@ -101,6 +102,7 @@ describe('the button that shows a password', () => {
     expect(page.look()).toEqual(SHOWN);
 
     page.change('River cat', 'insertText');
+    page.change('River cats', 'insertCompositionText'); // A phone's keyboard
     page.change('River ca', 'deleteContentBackward');
     expect(page.look()).toEqual(SHOWN);
   });
@@ -146,8 +148,11 @@ describe('the button that shows a password', () => {
       page.press();
 
       page.change('saved password', inputType);
-
       expect(page.look()).toEqual(NO_BUTTON);
+
+      page.change('', 'deleteContentBackward');
+      expect(page.look()).toEqual(HIDDEN);
+      expect(page.field.autocomplete).toBe('current-password');
     });
 
     it('is back when the field is empty, for what people type then', () => {
@@ -187,15 +192,18 @@ describe('the button that shows a password', () => {
     expect(page.field.autocomplete).toBe('current-password');
   });
 
-  it('tells the browser not to save the page with the password in it', () => {
-    const page = openPage();
+  it.each(['current-password', 'new-password'])(
+    'tells the browser not to save the page with a %s in it',
+    (autocomplete) => {
+      const page = openPage({ autocomplete });
 
-    page.press();
-    expect(page.field.autocomplete).toBe('off');
+      page.press();
+      expect(page.field.autocomplete).toBe('off');
 
-    page.press();
-    expect(page.field.autocomplete).toBe('current-password');
-  });
+      page.press();
+      expect(page.field.autocomplete).toBe(autocomplete);
+    },
+  );
 
   it('fits on one page with the script behind an emailed link', () => {
     // For a new password both are there, and no name may be declared twice

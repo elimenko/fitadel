@@ -29,15 +29,15 @@
 
 ## 3. Checks and review
 
-- [ ] 3.1 Run `pnpm nx affected -t lint test build`, `pnpm nx run identity:integration`,
+- [x] 3.1 Run `pnpm nx affected -t lint test build`, `pnpm nx run identity:integration`,
       `pnpm exec openspec validate add-show-password --strict`,
       `node tools/docs/check-mermaid.mjs` and `pnpm exec prettier --check .`. Verify: all pass.
-- [ ] 3.2 Go through the scenarios in Chrome against the local stack, in both languages, also with a
+- [x] 3.2 Go through the scenarios in Chrome against the local stack, in both languages, also with a
       saved login. Look for a shown password on the disk, with an ordinary field as the control, at
       the field in Edge, and at the cursor in Safari's engine. Verify: each does what the spec says
       and looks like prototype.md; the pages without a password are the same as on `main`, pixel by
       pixel; nothing is wider than the screen (prototype.md, States).
-- [ ] 3.3 Run `openspec-verify-change add-show-password` and ask the change-reviewer subagent to
+- [x] 3.3 Run `openspec-verify-change add-show-password` and ask the change-reviewer subagent to
       review `add-show-password`; fix or record every finding. Verify: no unresolved blocker or
       critical finding.
 

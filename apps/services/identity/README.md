@@ -77,8 +77,9 @@ When the provider needs the user, it redirects the browser to `/interaction/<uid
   ([scripts.ts](src/interaction/scripts.ts)).
 - **A page allows exactly the scripts that are on it,** by their hashes. `<Script>`
   ([render.tsx](src/interaction/render.tsx)) puts one on the page and notes it down for the
-  policy. One of them shows a password (next point), the other is for emailed links (see
-  Registration). Most pages have none.
+  policy. It takes only the two from `scripts.ts`, so nothing that somebody has typed can become
+  a script that runs. One of them shows a password (next point), the other is for emailed links
+  (see Registration). Most pages have none.
 - **The eye in a password field shows what was typed there,** and nothing else. A saved password
   that the browser fills in stays hidden until the field has been emptied: otherwise one press
   would be enough to read it on an unlocked phone. The password is hidden again before it is

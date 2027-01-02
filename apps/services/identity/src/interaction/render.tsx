@@ -4,6 +4,7 @@ import { type ReactElement, createContext, useContext } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import type { Language } from '../language/language';
 import { LanguageContext } from '../language/words';
+import type { PageScript } from './scripts';
 import { STYLES_HASH } from './styles';
 
 /** Where the scripts of a page are noted down while toHtml renders it */
@@ -13,8 +14,12 @@ const ScriptsContext = createContext<Set<string> | undefined>(undefined);
  * A script of ours on a page. Being here is what allows it in the page's policy; browsers skip
  * any other script and only say so in their console.
  */
-export function Script({ code }: { code: string }) {
-  useContext(ScriptsContext)?.add(code);
+export function Script({ code }: { code: PageScript }) {
+  const scripts = useContext(ScriptsContext);
+  if (!scripts) {
+    throw new Error('A script without a policy: render its page with toHtml');
+  }
+  scripts.add(code);
   return <script dangerouslySetInnerHTML={{ __html: code }} />;
 }
 

@@ -1,4 +1,10 @@
 /**
+ * What a page may run. The type of each script is its text, so a script that is put together
+ * while a page is rendered, perhaps from what somebody has typed, doesn't compile.
+ */
+export type PageScript = typeof LINK_TOKEN_SCRIPT | typeof SHOW_PASSWORD_SCRIPT;
+
+/**
  * For the pages that emailed links open (email confirmation, password reset). Emailed links
  * carry their token in the fragment
  * (`#token=…`), which browsers never send to a server: no access log, trace, gateway
