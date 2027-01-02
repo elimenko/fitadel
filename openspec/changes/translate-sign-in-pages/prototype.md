@@ -70,14 +70,17 @@ are dark, as on a phone with a dark theme; the third one shows that light works 
   divided, in Russian by the rules of Russian.
 - Words are only divided where fewer than about 30 letters fit on a line. On every phone with
   letters of normal size, all pages look exactly as before.
+- The browser inside other Android apps, where a link from an email can open, enlarges only the
+  letters and not the page. There, a word that is wider than the screen breaks at the edge, without
+  a hyphen.
 
 ## States
 
 - **Empty, loading:** not applicable. The pages arrive complete.
 - **Error:** the messages in the pictures and in the tables; they are where they were.
 - **Long content:** the pages were measured in all of their 31 states and in both languages: 390,
-  360 and 320 wide, zoomed to twice their size, and with the browser's letters twice as large.
-  Nothing is wider than the screen.
+  360 and 320 wide, zoomed to twice their size, and with letters twice as large, both as a setting
+  of the browser and with an unchanged page around them. Nothing is wider than the screen.
 
 ## Accessibility
 

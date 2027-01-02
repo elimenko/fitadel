@@ -154,9 +154,12 @@ Fitadel sends on its own will need an answer.
   behind the `#`; a test reads the link and finds only the language in its query. The language
   comes from the request, never from an account, so neither a page nor an email tells whether an
   address has one.
-- **Input validation:** `ui_locales`, `lang` and `Accept-Language` come from outside. They are
-  only compared with the list of languages; what they contain is never shown, stored or put into
-  a link. Something unknown, repeated or very long counts as nothing.
+- **Input validation:** `ui_locales`, `lang` and `Accept-Language` come from outside. Our code
+  only compares them with the list of languages; what they contain is never shown or put into a
+  link. An unknown language counts as nothing, and so does a `ui_locales` or `lang` of more than
+  100 characters, or a `lang` that is there twice. The engine refuses a request with two
+  `ui_locales`, and keeps a single one as it was sent, with the rest of the sign-in, until that is
+  over. It did so before this change.
 - **Injection:** React escapes every value, as before. Texts with an address in bold are
   elements, not HTML in a string. The test with a name full of HTML runs for both languages.
 - **API behavior:** not applicable: pages, no API, and no more work per request.
@@ -172,14 +175,23 @@ Fitadel sends on its own will need an answer.
 - [The browser's own messages, such as the one about an empty field, are in the browser's
   language, so they can differ from the page] → They come before anything is sent, and only for
   what the browser checks itself. Switching them off would cost a round trip for every mistake.
-- [A page opened after the sign-in has expired follows the browser, not the app] → By then nobody
-  remembers what the app said. It differs only for whoever chose another language in the app
-  than on the phone.
+- [The page that asks people to start again follows the browser, not the app] → It comes when the
+  sign-in isn't found any more, and with it what the app said. Only when somebody has signed in or
+  out meanwhile in the same browser does the engine still know the language. Looking there would
+  take a query for every broken request, for a page that few people ever see. It differs only for
+  whoever chose another language in the app than on the phone.
+- [One page of the engine stays as it is, in English] → It comes when somebody signs in where the
+  browser still knows another person, and when nobody is left to sign out. It is blank and sends
+  itself on, so people see at most its title, "Submitting Callback"; only a browser without
+  JavaScript shows more. The engine has no setting for it. A page of our own would mean rewriting
+  the engine's answer, so it would be a change of its own.
 - [No test in CI measures whether the words fit] → A script measured them in a browser for this
   change (prototype.md, States) and does it again after the build. Later texts need the same
   look.
 - [Dividing Russian words was tried in Chrome on a Mac, not on Android] → A browser that can't do
-  it breaks a long word at the edge, without a hyphen. It stays readable. To be looked at in the
+  it breaks a long word at the edge, without a hyphen. It stays readable. The same happens where
+  only the letters are larger and not the whole page, as in the browser inside other Android apps:
+  the rule for hyphens goes by the width of the screen and doesn't notice. To be looked at in the
   next round on a phone.
 - Cost, failures, scaling: as before. The words are part of the program, and a page needs no
   further query or request.
